@@ -81,6 +81,8 @@ import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.ScrollDirection
 import app.simplifymy.gallery.feature.files.FileAction
 import app.simplifymy.gallery.feature.files.FileActions
+import app.simplifymy.gallery.feature.files.FolderRename
+import app.simplifymy.gallery.feature.files.FolderToRename
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.ActionBar
 import app.simplifymy.gallery.ui.component.IconAction
@@ -104,6 +106,7 @@ fun MediaScreen(
     onOpenMedium: (Medium) -> Unit,
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
+    onFolderRenamed: (FolderToRename) -> Unit,
     viewModel: MediaViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -113,13 +116,14 @@ fun MediaScreen(
     val trashLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
     ) { if (it.resultCode == Activity.RESULT_OK) viewModel.clearSelection() }
-    BackHandler(enabled = state.selecting, onBack = viewModel::clearSelection)
+    BackHandler(enabled = state.selecting && state.target == null, onBack = viewModel::clearSelection)
 
     val overlay = state.settings.overlayUi
     val gridState = rememberLazyGridState()
     var barHeight by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
     var fileAction by remember { mutableStateOf<FileAction?>(null) }
+    var renamingFolder by remember { mutableStateOf(false) }
     var dragAnchor by remember { mutableStateOf<Long?>(null) }
     var dragPoint by remember { mutableStateOf(Offset.Zero) }
     var autoScroll by remember { mutableFloatStateOf(0f) }
@@ -150,8 +154,11 @@ fun MediaScreen(
             SelectionBar(
                 count = state.selected.size,
                 island = overlay,
-                onClose = viewModel::clearSelection,
-                onSelectAll = viewModel::selectAll,
+                hint = stringResource(if (state.target != null) R.string.new_folder_hint else R.string.selection_hint_tap),
+                onClose = if (state.target != null) onBack else viewModel::clearSelection,
+                actionEnabled = state.target == null || state.selected.isNotEmpty(),
+                actionLabel = stringResource(if (state.target != null) R.string.action_create else R.string.action_select_all),
+                onAction = if (state.target != null) ({ fileAction = FileAction.Move }) else viewModel::selectAll,
             )
         } else {
             BrowseBar(
@@ -176,6 +183,7 @@ fun MediaScreen(
                             viewModel.cycleGrouping()
                         }
                         if (!state.recent) {
+                            MenuEntry(stringResource(R.string.menu_rename_folder)) { dismiss(); renamingFolder = true }
                             MenuEntry(stringResource(R.string.menu_ignore_folder)) { dismiss(); viewModel.ignoreFolder(); onBack() }
                         }
                         MenuEntry(stringResource(R.string.menu_settings)) { dismiss(); onOpenSettings() }
@@ -269,7 +277,7 @@ fun MediaScreen(
             }
         }
 
-        if (state.selecting) {
+        if (state.selecting && state.target == null) {
             ActionBar(
                 layout = state.settings.selectionBar.only { action ->
                     when (action) {
@@ -303,12 +311,20 @@ fun MediaScreen(
         }
     }
 
+    FolderRename(
+        folder = if (renamingFolder) FolderToRename(viewModel.bucketId, state.title) else null,
+        onRenamed = onFolderRenamed,
+        onDismiss = { renamingFolder = false },
+    )
+
     FileActions(
         action = fileAction,
         media = if (fileAction == null) emptyList() else viewModel.selectedMedia(),
+        target = state.target,
         onDone = {
             fileAction = null
             viewModel.clearSelection()
+            if (state.target != null) onBack()
         },
         onDismiss = { fileAction = null },
     )
@@ -344,7 +360,15 @@ private fun BrowseBar(
 }
 
 @Composable
-private fun SelectionBar(count: Int, island: Boolean, onClose: () -> Unit, onSelectAll: () -> Unit) {
+private fun SelectionBar(
+    count: Int,
+    island: Boolean,
+    hint: String,
+    onClose: () -> Unit,
+    actionEnabled: Boolean,
+    actionLabel: String,
+    onAction: () -> Unit,
+) {
     val colors = GalleryTheme.colors
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = Spacing.screen, top = islandGap(island), bottom = 14.dp),
@@ -354,13 +378,13 @@ private fun SelectionBar(count: Int, island: Boolean, onClose: () -> Unit, onSel
         IconAction(GalleryIcons.Back, onClick = onClose, modifier = Modifier.island(island))
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
             Text(stringResource(R.string.selection_count, count), style = GalleryTheme.type.title.shadowed(island), color = colors.accent)
-            Text(stringResource(R.string.selection_hint_tap), style = GalleryTheme.type.meta.shadowed(island), color = colors.textMuted)
+            Text(hint, style = GalleryTheme.type.meta.shadowed(island), color = colors.textMuted)
         }
         Text(
-            stringResource(R.string.action_select_all),
+            actionLabel,
             style = GalleryTheme.type.label,
-            color = colors.text,
-            modifier = Modifier.island(island).clickable(onClick = onSelectAll).padding(8.dp),
+            color = if (actionEnabled) colors.text else colors.textMuted,
+            modifier = Modifier.island(island).clickable(enabled = actionEnabled, onClick = onAction).padding(8.dp),
         )
     }
 }

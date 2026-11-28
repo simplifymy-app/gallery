@@ -55,6 +55,11 @@ data class FolderEntry(
     val itemCount: Int,
 )
 
+fun renamedFolderPath(relativePath: String, name: String): String? {
+    val parent = relativePath.trimEnd('/').substringBeforeLast('/', "")
+    return if (parent.isEmpty()) null else "$parent/${name.trim()}/"
+}
+
 fun mediaUri(id: Long, type: MediaType): Uri = ContentUris.withAppendedId(
     if (type == MediaType.Video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI
     else MediaStore.Images.Media.EXTERNAL_CONTENT_URI,

@@ -322,6 +322,10 @@
     <string name="files_copy_failed">No se pudieron copiar algunos archivos</string>
     <string name="files_move_failed">No se pudieron mover algunos archivos</string>
     <string name="files_rename_failed">No se pudo cambiar el nombre del archivo</string>
+    <string name="menu_rename_folder">Cambiar el nombre de la carpeta</string>
+    <string name="folders_rename_failed">No se pudo cambiar el nombre de la carpeta</string>
+    <string name="new_folder_hint">Selecciona los elementos que quieres mover a la carpeta nueva</string>
+    <string name="action_create">Crear</string>
     <string name="folder_recent">Recientes</string>
     <string name="setting_show_recent">Mostrar Recientes</string>
     <string name="setting_show_recent_hint">Todas las fotos y vídeos, los más nuevos primero, como primer mosaico</string>

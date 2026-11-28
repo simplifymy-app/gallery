@@ -322,6 +322,10 @@
     <string name="files_copy_failed">Деякі файли не вдалося скопіювати</string>
     <string name="files_move_failed">Деякі файли не вдалося перемістити</string>
     <string name="files_rename_failed">Не вдалося перейменувати файл</string>
+    <string name="menu_rename_folder">Перейменувати папку</string>
+    <string name="folders_rename_failed">Не вдалося перейменувати папку</string>
+    <string name="new_folder_hint">Виберіть файли, які треба перемістити в нову папку</string>
+    <string name="action_create">Створити</string>
     <string name="folder_recent">Нещодавні</string>
     <string name="setting_show_recent">Показувати «Нещодавні»</string>
     <string name="setting_show_recent_hint">Усі фото й відео, найновіші спершу, першою плиткою</string>

@@ -322,6 +322,10 @@
     <string name="files_copy_failed">Some items could not be copied</string>
     <string name="files_move_failed">Some items could not be moved</string>
     <string name="files_rename_failed">Couldn\'t rename the file</string>
+    <string name="menu_rename_folder">Rename folder</string>
+    <string name="folders_rename_failed">Couldn\'t rename the folder</string>
+    <string name="new_folder_hint">Select the items to move into the new folder</string>
+    <string name="action_create">Create</string>
     <string name="folder_recent">Recent</string>
     <string name="setting_show_recent">Show Recent</string>
     <string name="setting_show_recent_hint">All photos and videos, newest first, as the first tile</string>

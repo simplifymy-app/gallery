@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +44,7 @@ fun FileActions(
     media: List<Medium>,
     onDone: (FileAction) -> Unit,
     onDismiss: () -> Unit,
+    target: String? = null,
     viewModel: FileActionsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -79,6 +81,11 @@ fun FileActions(
         } else {
             withConsent { viewModel.move(media, folder, finish) }
         }
+    }
+
+    if (target != null && action != FileAction.Rename) {
+        LaunchedEffect(action) { commit(target) }
+        return
     }
 
     when {

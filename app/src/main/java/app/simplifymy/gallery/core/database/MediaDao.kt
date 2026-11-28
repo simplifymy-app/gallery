@@ -52,6 +52,12 @@ interface MediaDao {
     @Query("SELECT relative_path || name FROM media WHERE id = :id")
     suspend fun pathOf(id: Long): String?
 
+    @Query("SELECT relative_path FROM media WHERE bucket_id = :bucketId LIMIT 1")
+    suspend fun relativePathOf(bucketId: Long): String?
+
+    @Query("SELECT bucket_id FROM media WHERE relative_path = :relativePath LIMIT 1")
+    suspend fun bucketIdOf(relativePath: String): Long?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<MediumEntity>)
 

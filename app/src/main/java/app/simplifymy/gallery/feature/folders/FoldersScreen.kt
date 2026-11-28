@@ -51,7 +51,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.core.model.Folder
 import app.simplifymy.gallery.core.model.MediaFilter
+import app.simplifymy.gallery.feature.files.FolderRename
+import app.simplifymy.gallery.feature.files.FolderToRename
+import app.simplifymy.gallery.feature.files.isValidName
+import app.simplifymy.gallery.feature.files.newFolderPath
 import app.simplifymy.gallery.ui.component.GalleryIcons
+import app.simplifymy.gallery.ui.component.TextDialog
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.MediaThumbnail
 import app.simplifymy.gallery.ui.component.MenuEntry
@@ -69,6 +74,7 @@ import app.simplifymy.gallery.ui.theme.Spacing
 @Composable
 fun FoldersScreen(
     onOpenFolder: (Folder) -> Unit,
+    onNewFolder: (name: String, path: String) -> Unit,
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenIgnored: () -> Unit,
@@ -81,6 +87,8 @@ fun FoldersScreen(
         ActivityResultContracts.StartIntentSenderForResult()
     ) { viewModel.clearSelection() }
     BackHandler(enabled = state.selecting, onBack = viewModel::clearSelection)
+    var renaming by remember { mutableStateOf<FolderToRename?>(null) }
+    var creating by remember { mutableStateOf(false) }
     val labelled = state.settings.showFolderNames
     val below = state.settings.detailsPlacement == DetailsPlacement.Below
     val gap = state.settings.thumbnailSpacing.gap
@@ -142,6 +150,7 @@ fun FoldersScreen(
                 label = stringResource(R.string.action_search),
             )
             OverflowMenu(Modifier.island(overlay)) { dismiss ->
+                MenuEntry(stringResource(R.string.files_new_folder)) { dismiss(); creating = true }
                 MenuEntry(stringResource(R.string.menu_refresh)) { dismiss(); viewModel.refresh() }
                 MenuEntry(stringResource(R.string.menu_show), value = stringResource(state.settings.mediaFilter.labelRes)) { viewModel.cycleFilter() }
                 MenuEntry(stringResource(R.string.setting_ignored)) { dismiss(); onOpenIgnored() }
@@ -218,6 +227,11 @@ fun FoldersScreen(
                     onClick = viewModel::pinSelected,
                     label = stringResource(if (state.selectionPinned) R.string.action_unpin else R.string.action_pin),
                 )
+                if (state.selected.size == 1) {
+                    IconAction(GalleryIcons.Rename, label = stringResource(R.string.action_rename), onClick = {
+                        renaming = folders.firstOrNull { it.bucketId in state.selected }?.let { FolderToRename(it.bucketId, it.name) }
+                    })
+                }
                 IconAction(GalleryIcons.Hide, onClick = viewModel::ignoreSelected, label = stringResource(R.string.action_ignore))
                 IconAction(GalleryIcons.Trash, label = stringResource(R.string.action_delete), onClick = {
                     viewModel.trashSelected { sender ->
@@ -226,6 +240,25 @@ fun FoldersScreen(
                 })
             }
         }
+    }
+
+    FolderRename(
+        folder = renaming,
+        onRenamed = { viewModel.clearSelection() },
+        onDismiss = { renaming = null },
+    )
+
+    if (creating) {
+        TextDialog(
+            title = stringResource(R.string.files_new_folder),
+            initial = "",
+            isValid = ::isValidName,
+            onConfirm = { name ->
+                creating = false
+                onNewFolder(name.trim(), newFolderPath(name))
+            },
+            onDismiss = { creating = false },
+        )
     }
 }
 

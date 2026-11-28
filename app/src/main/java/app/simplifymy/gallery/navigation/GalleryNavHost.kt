@@ -9,6 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import app.simplifymy.gallery.feature.about.AboutScreen
 import app.simplifymy.gallery.feature.editor.EditorScreen
+import app.simplifymy.gallery.core.model.RECENT_BUCKET_ID
 import app.simplifymy.gallery.feature.folders.FoldersScreen
 import app.simplifymy.gallery.feature.media.MediaScreen
 import app.simplifymy.gallery.feature.search.SearchScreen
@@ -41,7 +42,7 @@ object Trash
 object About
 
 @Serializable
-data class Media(val bucketId: Long, val title: String)
+data class Media(val bucketId: Long, val title: String, val target: String? = null)
 
 @Serializable
 data class Viewer(val bucketId: Long, val mediumId: Long)
@@ -65,6 +66,7 @@ fun GalleryNavHost(start: Any = Folders, onExit: () -> Unit = {}) {
         composable<Folders> {
             FoldersScreen(
                 onOpenFolder = { navController.navigate(Media(it.bucketId, it.name)) },
+                onNewFolder = { name, path -> navController.navigate(Media(RECENT_BUCKET_ID, name, path)) },
                 onOpenSearch = { openSearch() },
                 onOpenSettings = { openSettings() },
                 onOpenIgnored = { navController.navigate(IgnoredFolders) },
@@ -77,6 +79,11 @@ fun GalleryNavHost(start: Any = Folders, onExit: () -> Unit = {}) {
                 onOpenMedium = { navController.navigate(Viewer(entry.toRoute<Media>().bucketId, it.id)) },
                 onOpenSearch = { openSearch() },
                 onOpenSettings = { openSettings() },
+                onFolderRenamed = {
+                    navController.navigate(Media(it.bucketId, it.name)) {
+                        popUpTo<Media> { inclusive = true }
+                    }
+                },
             )
         }
         composable<Viewer> {

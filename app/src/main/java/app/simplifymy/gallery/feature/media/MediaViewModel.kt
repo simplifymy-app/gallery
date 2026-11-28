@@ -41,9 +41,10 @@ data class MediaUiState(
     val selected: Set<Long> = emptySet(),
     val settings: GallerySettings = GallerySettings(),
     val recent: Boolean = false,
+    val target: String? = null,
     val refreshing: Boolean = false,
 ) {
-    val selecting: Boolean get() = selected.isNotEmpty()
+    val selecting: Boolean get() = selected.isNotEmpty() || target != null
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -57,6 +58,7 @@ class MediaViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Media>()
+    val bucketId: Long get() = route.bucketId
     private val selected = MutableStateFlow(emptySet<Long>())
     private val refreshing = MutableStateFlow(false)
     private var loaded = emptyList<Medium>()
@@ -79,6 +81,7 @@ class MediaViewModel @Inject constructor(
                 selected = picked,
                 settings = library.settings,
                 recent = route.bucketId == RECENT_BUCKET_ID,
+                target = route.target,
                 refreshing = busy,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MediaUiState(title = route.title))

@@ -322,6 +322,10 @@
     <string name="files_copy_failed">Certains fichiers n\'ont pas pu être copiés</string>
     <string name="files_move_failed">Certains fichiers n\'ont pas pu être déplacés</string>
     <string name="files_rename_failed">Impossible de renommer le fichier</string>
+    <string name="menu_rename_folder">Renommer le dossier</string>
+    <string name="folders_rename_failed">Impossible de renommer le dossier</string>
+    <string name="new_folder_hint">Sélectionnez les éléments à déplacer dans le nouveau dossier</string>
+    <string name="action_create">Créer</string>
     <string name="folder_recent">Récents</string>
     <string name="setting_show_recent">Afficher Récents</string>
     <string name="setting_show_recent_hint">Toutes les photos et vidéos, les plus récentes d\'abord, en première vignette</string>

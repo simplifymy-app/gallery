@@ -20,8 +20,10 @@ import app.simplifymy.gallery.core.model.MediaType
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.RECENT_BUCKET_ID
 import app.simplifymy.gallery.core.model.mediaUri
+import app.simplifymy.gallery.core.model.renamedFolderPath
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import javax.inject.Inject
@@ -107,6 +109,21 @@ class MediaRepository @Inject constructor(
 
     suspend fun move(items: List<Medium>, folder: String): Int = items.count { medium ->
         relocate(medium, { folder + it.substringAfterLast('/') }) { writer.move(medium, folder) }
+    }
+
+    suspend fun renamedFolderPath(bucketId: Long, name: String): String? =
+        media.relativePathOf(bucketId)?.let { renamedFolderPath(it, name) }
+
+    suspend fun renameFolder(bucketId: Long, items: List<Medium>, target: String): Long? {
+        val wasPinned = bucketId in pinned.ids().first()
+        val moved = move(items, target) == items.size
+        sync()
+        val renamed = media.bucketIdOf(target)
+        if (wasPinned && renamed != null) {
+            pinned.addAll(listOf(PinnedFolderEntity(renamed)))
+            if (moved) pinned.removeAll(listOf(bucketId))
+        }
+        return renamed.takeIf { moved }
     }
 
     suspend fun rename(medium: Medium, name: String): Boolean =
