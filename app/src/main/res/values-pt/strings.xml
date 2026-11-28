@@ -378,4 +378,36 @@
     <string name="action_delete_forever">Apagar para sempre</string>
     <string name="editor_saved_to_pictures">Guardado em Pictures</string>
     <string name="editor_save_failed">Não foi possível guardar a foto</string>
+    <string name="egg_kicker">simplify my gallery · easter egg</string>
+    <string name="egg_found">Você encontrou\no easter egg</string>
+    <string name="egg_tap_to_play">toque para jogar</string>
+    <string name="egg_credit">space duck · música: Overclocked Heart</string>
+    <string name="egg_quack">quá</string>
+    <string name="egg_mute">mudo</string>
+    <string name="egg_sound">som</string>
+    <string name="egg_exit">sair</string>
+    <string name="egg_steer">Pilotar</string>
+    <string name="egg_scroll">SIMPLIFY MY GALLERY APRESENTA ... SPACE DUCK ... VOCÊ TOCOU NO PATO CINCO VEZES E AGORA ESTÁ AQUI ... ANTERIORMENTE: ALGUÉM PUXOU A TAMPA E O BANHEIRO INTEIRO ENTROU EM ÓRBITA. O PATO COLOCOU UM CAPACETE. O PATO ESTÁ BEM ... O PATO TEM UM BLASTER DE BOLHAS. HÁ OUTRO FLUTUANDO POR AÍ - PEGUE-O PARA TER O DOBRO DE BOLHAS ... ESTOURE O SABÃO CONGELADO, DESVIE DO XAMPU, RESGATE OS PATINHOS, FIQUE LONGE DOS RALOS E NÃO CONFIE NA TAMPA ... ALAVANCA PARA VOAR, QUÁ PARA ATIRAR. OU APENAS ASSISTA, O PATO SABE O QUE FAZ ... A MÚSICA É OVERCLOCKED HEART, UMA MELODIA DE KEYGEN TOCADA AO VIVO DE UM ARQUIVO .XM ... SEM ANÚNCIOS, SEM CONTA, SEM REDE. O PATO TAMBÉM NÃO COLETA NADA, EXCETO PATINHOS ... SAUDAÇÕES A TODOS OS ASTRONAUTAS DE BANHEIRA, E A VOCÊ POR ENCONTRAR ISTO ♥ ... QUÁ</string>
+    <string name="egg_blaster_incoming">UM BLASTER VEM FLUTUANDO</string>
+    <string name="egg_plug_awakens">A TAMPA DESPERTA</string>
+    <string name="egg_spaghettified">ESPAGUETIFICADO!</string>
+    <string name="egg_double_blaster">BLASTER DUPLO!</string>
+    <string name="egg_drain_cleared">RALO DESENTUPIDO!</string>
+    <string name="egg_popped">ESTOURADOS</string>
+    <string name="egg_ducklings">PATINHOS</string>
+    <string name="egg_bath_plug">TAMPA</string>
+    <string name="egg_muted">MUDO</string>
+    <string name="egg_tap_to_squeak">TOQUE PARA GUINCHAR</string>
+    <string-array name="egg_bonks">
+        <item>BONC!</item>
+        <item>UF!</item>
+        <item>SQUIC?!</item>
+        <item>QUE GROSSO!</item>
+    </string-array>
+    <string-array name="egg_quacks">
+        <item>QUÁ!</item>
+        <item>SALVO!</item>
+        <item>PIU!</item>
+        <item>+1 PATINHO</item>
+    </string-array>
 </resources>

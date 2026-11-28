@@ -378,4 +378,36 @@
     <string name="action_delete_forever">Supprimer définitivement</string>
     <string name="editor_saved_to_pictures">Enregistré dans Pictures</string>
     <string name="editor_save_failed">Impossible d\'enregistrer la photo</string>
+    <string name="egg_kicker">simplify my gallery · easter egg</string>
+    <string name="egg_found">Vous avez trouvé\nl’easter egg</string>
+    <string name="egg_tap_to_play">touchez pour jouer</string>
+    <string name="egg_credit">space duck · musique : Overclocked Heart</string>
+    <string name="egg_quack">coin</string>
+    <string name="egg_mute">muet</string>
+    <string name="egg_sound">son</string>
+    <string name="egg_exit">quitter</string>
+    <string name="egg_steer">Diriger</string>
+    <string name="egg_scroll">SIMPLIFY MY GALLERY PRÉSENTE ... SPACE DUCK ... VOUS AVEZ TOUCHÉ LE CANARD CINQ FOIS ET VOUS VOILÀ ICI ... PRÉCÉDEMMENT : QUELQU’UN A RETIRÉ LA BONDE ET TOUTE LA SALLE DE BAIN EST PARTIE EN ORBITE. LE CANARD A MIS UN CASQUE. LE CANARD VA BIEN ... LE CANARD A UN BLASTER À BULLES. UN SECOND FLOTTE QUELQUE PART - ATTRAPEZ-LE POUR DEUX FOIS PLUS DE BULLES ... ÉCLATEZ LE SAVON GELÉ, ESQUIVEZ LE SHAMPOING, SAUVEZ LES CANETONS, RESTEZ LOIN DES SIPHONS ET NE FAITES PAS CONFIANCE À LA BONDE ... LE STICK POUR VOLER, COIN POUR TIRER. OU REGARDEZ SIMPLEMENT, LE CANARD SAIT CE QU’IL FAIT ... LA MUSIQUE EST OVERCLOCKED HEART, UN AIR DE KEYGEN JOUÉ EN DIRECT DEPUIS UN FICHIER .XM ... PAS DE PUB, PAS DE COMPTE, PAS DE RÉSEAU. LE CANARD NE COLLECTE RIEN NON PLUS, SAUF DES CANETONS ... SALUTATIONS À TOUS LES ASTRONAUTES DE BAIGNOIRE, ET À VOUS POUR AVOIR TROUVÉ CECI ♥ ... COIN</string>
+    <string name="egg_blaster_incoming">UN BLASTER FLOTTE PAR ICI</string>
+    <string name="egg_plug_awakens">LA BONDE SE RÉVEILLE</string>
+    <string name="egg_spaghettified">SPAGHETTIFIÉ !</string>
+    <string name="egg_double_blaster">DOUBLE BLASTER !</string>
+    <string name="egg_drain_cleared">SIPHON DÉBOUCHÉ !</string>
+    <string name="egg_popped">ÉCLATÉS</string>
+    <string name="egg_ducklings">CANETONS</string>
+    <string name="egg_bath_plug">BONDE</string>
+    <string name="egg_muted">MUET</string>
+    <string name="egg_tap_to_squeak">TOUCHEZ POUR COUINER</string>
+    <string-array name="egg_bonks">
+        <item>BONG !</item>
+        <item>OUF !</item>
+        <item>COUIC ?!</item>
+        <item>MALPOLI !</item>
+    </string-array>
+    <string-array name="egg_quacks">
+        <item>COIN !</item>
+        <item>SAUVÉ !</item>
+        <item>PIOU !</item>
+        <item>+1 CANETON</item>
+    </string-array>
 </resources>

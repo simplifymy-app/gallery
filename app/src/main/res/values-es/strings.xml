@@ -378,4 +378,36 @@
     <string name="action_delete_forever">Eliminar para siempre</string>
     <string name="editor_saved_to_pictures">Guardado en Pictures</string>
     <string name="editor_save_failed">No se pudo guardar la foto</string>
+    <string name="egg_kicker">simplify my gallery · huevo de pascua</string>
+    <string name="egg_found">Has encontrado\nel huevo de pascua</string>
+    <string name="egg_tap_to_play">toca para jugar</string>
+    <string name="egg_credit">space duck · música: Overclocked Heart</string>
+    <string name="egg_quack">cuac</string>
+    <string name="egg_mute">silencio</string>
+    <string name="egg_sound">sonido</string>
+    <string name="egg_exit">salir</string>
+    <string name="egg_steer">Dirigir</string>
+    <string name="egg_scroll">SIMPLIFY MY GALLERY PRESENTA ... SPACE DUCK ... HAS TOCADO EL PATO CINCO VECES Y AHORA ESTÁS AQUÍ ... ANTERIORMENTE: ALGUIEN QUITÓ EL TAPÓN Y TODO EL BAÑO ENTRÓ EN ÓRBITA. EL PATO SE PUSO UN CASCO. EL PATO ESTÁ BIEN ... EL PATO LLEVA UN BLÁSTER DE BURBUJAS. HAY OTRO FLOTANDO POR AHÍ - ATRÁPALO Y TENDRÁS EL DOBLE DE BURBUJAS ... REVIENTA EL JABÓN CONGELADO, ESQUIVA EL CHAMPÚ, RESCATA A LOS PATITOS, ALÉJATE DE LOS DESAGÜES Y NO TE FÍES DEL TAPÓN ... PALANCA PARA VOLAR, CUAC PARA DISPARAR. O SOLO MIRA, EL PATO SABE LO QUE HACE ... LA MÚSICA ES OVERCLOCKED HEART, UNA MELODÍA DE KEYGEN TOCADA EN DIRECTO DESDE UN ARCHIVO .XM ... SIN ANUNCIOS, SIN CUENTA, SIN RED. EL PATO TAMPOCO RECOPILA NADA, SALVO PATITOS ... SALUDOS A TODOS LOS ASTRONAUTAS DE BAÑERA, Y A TI POR ENCONTRAR ESTO ♥ ... CUAC</string>
+    <string name="egg_blaster_incoming">UN BLÁSTER FLOTA HACIA AQUÍ</string>
+    <string name="egg_plug_awakens">EL TAPÓN DESPIERTA</string>
+    <string name="egg_spaghettified">¡ESPAGUETIZADO!</string>
+    <string name="egg_double_blaster">¡DOBLE BLÁSTER!</string>
+    <string name="egg_drain_cleared">¡DESAGÜE DESPEJADO!</string>
+    <string name="egg_popped">REVENTADOS</string>
+    <string name="egg_ducklings">PATITOS</string>
+    <string name="egg_bath_plug">TAPÓN</string>
+    <string name="egg_muted">SILENCIADO</string>
+    <string name="egg_tap_to_squeak">TOCA PARA CHILLAR</string>
+    <string-array name="egg_bonks">
+        <item>¡PUM!</item>
+        <item>¡UF!</item>
+        <item>¿¡PIII!?</item>
+        <item>¡QUÉ MODALES!</item>
+    </string-array>
+    <string-array name="egg_quacks">
+        <item>¡CUAC!</item>
+        <item>¡A SALVO!</item>
+        <item>¡PÍO!</item>
+        <item>+1 PATITO</item>
+    </string-array>
 </resources>

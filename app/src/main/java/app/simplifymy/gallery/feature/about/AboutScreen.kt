@@ -1,7 +1,14 @@
 package app.simplifymy.gallery.feature.about
 
+import android.os.SystemClock
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,11 +30,21 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -38,6 +55,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.IconAction
@@ -45,11 +64,38 @@ import app.simplifymy.gallery.ui.component.iconSize
 import app.simplifymy.gallery.ui.theme.GalleryFont
 import app.simplifymy.gallery.ui.theme.GalleryTheme
 import app.simplifymy.gallery.ui.theme.Spacing
+import kotlinx.coroutines.delay
 
 private val Mono = FontFamily(Font(R.font.ibm_plex_mono_medium))
 private val Hand = FontFamily(Font(R.font.caveat_semibold, FontWeight.SemiBold))
 
 private const val WEBSITE_URL = "https://simplifymy.app/"
+private const val SECRET_TAPS = 5
+private const val SECRET_WINDOW_MILLIS = 5000L
+private const val HOP_MILLIS = 1100
+
+private val HopEasing = CubicBezierEasing(0.3f, 0.7f, 0.4f, 1f)
+
+private class HopFrame(val at: Float, val lift: Float, val scaleX: Float, val scaleY: Float, val flame: Float)
+
+private val HopFrames = listOf(
+    HopFrame(0f, 0f, 1f, 1f, 1f),
+    HopFrame(0.12f, 2f, 1.12f, 0.84f, 0.5f),
+    HopFrame(0.3f, -14f, 0.9f, 1.12f, 2.4f),
+    HopFrame(0.52f, -18f, 1f, 1f, 2.4f),
+    HopFrame(0.62f, -16f, 1f, 1f, 2.3f),
+    HopFrame(0.82f, 1f, 1.14f, 0.86f, 1.6f),
+    HopFrame(0.92f, -2f, 0.96f, 1.04f, 1.3f),
+    HopFrame(1f, 0f, 1f, 1f, 1f),
+)
+
+private fun hopAt(progress: Float, value: (HopFrame) -> Float): Float {
+    val next = HopFrames.indexOfFirst { it.at >= progress }.coerceAtLeast(1)
+    val from = HopFrames[next - 1]
+    val to = HopFrames[next]
+    val local = HopEasing.transform((progress - from.at) / (to.at - from.at))
+    return value(from) + (value(to) - value(from)) * local
+}
 
 private class Credit(val name: String, val by: String, val license: String)
 
@@ -76,6 +122,54 @@ fun AboutScreen(onBack: () -> Unit) {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
     }
 
+    var audio by remember { mutableStateOf<EggAudio?>(null) }
+    var duckTaps by remember { mutableIntStateOf(0) }
+    var eggOpen by rememberSaveable { mutableStateOf(false) }
+    val music = { audio ?: EggAudio(context.applicationContext).also { audio = it } }
+
+    DisposableEffect(Unit) {
+        onDispose { audio?.release() }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { audio?.setBackgrounded(true) }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { audio?.setBackgrounded(false) }
+    val tapTimes = remember { ArrayDeque<Long>() }
+    var lastTapAt by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(lastTapAt) {
+        if (lastTapAt != 0L) {
+            delay(SECRET_WINDOW_MILLIS)
+            tapTimes.clear()
+            duckTaps = 0
+        }
+    }
+
+    if (eggOpen) {
+        EasterEgg(
+            audio = music(),
+            onExit = {
+                eggOpen = false
+                audio?.stop()
+            },
+        )
+        return
+    }
+
+    val onDuckTap = {
+        val now = SystemClock.uptimeMillis()
+        tapTimes.addLast(now)
+        while (tapTimes.first() < now - SECRET_WINDOW_MILLIS) tapTimes.removeFirst()
+        if (tapTimes.size >= SECRET_TAPS) {
+            tapTimes.clear()
+            duckTaps = 0
+            lastTapAt = 0L
+            music().play()
+            eggOpen = true
+        } else {
+            duckTaps = tapTimes.size
+            lastTapAt = now
+            music().playThenFade(SECRET_WINDOW_MILLIS / 1000f)
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -96,7 +190,7 @@ fun AboutScreen(onBack: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Logo()
+            Logo(duckTaps.toFloat() / SECRET_TAPS, onDuckTap)
             Text(
                 stringResource(R.string.about_badges),
                 style = GalleryTheme.type.section,
@@ -136,10 +230,35 @@ fun AboutScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun Logo() {
+private fun Logo(thrust: Float, onDuckTap: () -> Unit) {
     val colors = GalleryTheme.colors
+    val flame by animateFloatAsState(thrust, label = "duckThrust")
+    val hop = remember { Animatable(1f) }
+    var hops by remember { mutableIntStateOf(0) }
+    LaunchedEffect(hops) {
+        if (hops > 0) {
+            hop.snapTo(0f)
+            hop.animateTo(1f, tween(HOP_MILLIS, easing = LinearEasing))
+        }
+    }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Duck(Modifier.size(width = 48.dp, height = 56.dp))
+        Duck(
+            modifier = Modifier
+                .size(width = 48.dp, height = 56.dp)
+                .pointerInput(onDuckTap) {
+                    detectTapGestures(onPress = {
+                        hops++
+                        onDuckTap()
+                    })
+                }
+                .graphicsLayer {
+                    val progress = hop.value
+                    translationY = hopAt(progress) { it.lift }.dp.toPx()
+                    scaleX = hopAt(progress) { it.scaleX }
+                    scaleY = hopAt(progress) { it.scaleY }
+                },
+            thrust = (1f + flame) * hopAt(hop.value) { it.flame } - 1f,
+        )
         Spacer(Modifier.width(10.dp))
         Box {
             Column {

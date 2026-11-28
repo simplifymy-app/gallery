@@ -378,4 +378,36 @@
     <string name="action_delete_forever">Endgültig löschen</string>
     <string name="editor_saved_to_pictures">In Pictures gespeichert</string>
     <string name="editor_save_failed">Foto konnte nicht gespeichert werden</string>
+    <string name="egg_kicker">simplify my gallery · easter egg</string>
+    <string name="egg_found">Du hast das\nEaster Egg gefunden</string>
+    <string name="egg_tap_to_play">tippen zum Spielen</string>
+    <string name="egg_credit">space duck · musik: Overclocked Heart</string>
+    <string name="egg_quack">quak</string>
+    <string name="egg_mute">stumm</string>
+    <string name="egg_sound">ton</string>
+    <string name="egg_exit">zurück</string>
+    <string name="egg_steer">Steuern</string>
+    <string name="egg_scroll">SIMPLIFY MY GALLERY PRÄSENTIERT ... SPACE DUCK ... DU HAST FÜNFMAL AUF DIE ENTE GETIPPT UND JETZT BIST DU HIER ... WAS BISHER GESCHAH: JEMAND HAT DEN STÖPSEL GEZOGEN UND DAS GANZE BADEZIMMER GING IN DEN ORBIT. DIE ENTE HAT EINEN HELM AUFGESETZT. DER ENTE GEHT ES GUT ... DIE ENTE HAT EINEN SEIFENBLASEN-BLASTER. EIN ZWEITER TREIBT IRGENDWO DA DRAUSSEN - SCHNAPP IHN DIR FÜR DOPPELT SO VIELE BLASEN ... ZERPLATZE DIE GEFRORENE SEIFE, WEICH DEM SHAMPOO AUS, RETTE DIE KÜKEN, HALTE DICH VON DEN ABFLÜSSEN FERN UND TRAU DEM STÖPSEL NICHT ... STICK ZUM FLIEGEN, QUAK ZUM SCHIESSEN. ODER SCHAU EINFACH ZU, DIE ENTE WEISS, WAS SIE TUT ... DIE MUSIK IST OVERCLOCKED HEART, EINE KEYGEN-MELODIE, LIVE AUS EINER .XM-DATEI GESPIELT ... KEINE WERBUNG, KEIN KONTO, KEIN NETZWERK. DIE ENTE SAMMELT AUCH NICHTS, AUSSER KÜKEN ... GRÜSSE AN ALLE BADEWANNEN-ASTRONAUTEN UND AN DICH, WEIL DU DAS GEFUNDEN HAST ♥ ... QUAK</string>
+    <string name="egg_blaster_incoming">EIN BLASTER TREIBT HERAN</string>
+    <string name="egg_plug_awakens">DER STÖPSEL ERWACHT</string>
+    <string name="egg_spaghettified">SPAGHETTISIERT!</string>
+    <string name="egg_double_blaster">DOPPEL-BLASTER!</string>
+    <string name="egg_drain_cleared">ABFLUSS FREI!</string>
+    <string name="egg_popped">GEPLATZT</string>
+    <string name="egg_ducklings">KÜKEN</string>
+    <string name="egg_bath_plug">STÖPSEL</string>
+    <string name="egg_muted">STUMM</string>
+    <string name="egg_tap_to_squeak">TIPPEN ZUM QUIETSCHEN</string>
+    <string-array name="egg_bonks">
+        <item>BONG!</item>
+        <item>UFF!</item>
+        <item>QUIETSCH?!</item>
+        <item>FRECH!</item>
+    </string-array>
+    <string-array name="egg_quacks">
+        <item>QUAK!</item>
+        <item>GERETTET!</item>
+        <item>PIEP!</item>
+        <item>+1 KÜKEN</item>
+    </string-array>
 </resources>

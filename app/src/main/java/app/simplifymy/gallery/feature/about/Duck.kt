@@ -51,13 +51,13 @@ private val GunGlint = svg("M-76 -57 A10 10 0 0 1 -66 -60")
 private val Muzzle = Offset(-68f, -50f)
 
 @Composable
-fun Duck(modifier: Modifier = Modifier) {
+fun Duck(modifier: Modifier = Modifier, thrust: Float = 0f) {
     Canvas(modifier) {
         val k = min(size.width / VIEW_WIDTH, size.height / VIEW_HEIGHT)
         val left = (size.width - VIEW_WIDTH * k) / 2 - VIEW_LEFT * k
         val top = (size.height - VIEW_HEIGHT * k) / 2 - VIEW_TOP * k
         translate(left, top) {
-            scale(k, k, Offset.Zero) { drawDuck() }
+            scale(k, k, Offset.Zero) { drawDuck(1f + thrust) }
         }
     }
 }
@@ -65,10 +65,10 @@ fun Duck(modifier: Modifier = Modifier) {
 private fun DrawScope.oval(cx: Float, cy: Float, rx: Float, ry: Float, color: Color) =
     drawOval(color, Offset(cx - rx, cy - ry), Size(rx * 2, ry * 2))
 
-private fun DrawScope.flame(cx: Float) {
-    oval(cx, 2f, 7f, 14f, Pink.copy(alpha = 0.85f))
-    oval(cx, -3f, 5f, 9f, Orange)
-    oval(cx, -8f, 2.5f, 5f, Cream)
+private fun DrawScope.flame(cx: Float, length: Float) {
+    oval(cx, -12f + 14f * length, 7f, 14f * length, Pink.copy(alpha = 0.85f))
+    oval(cx, -12f + 9f * length, 5f, 9f * length, Orange)
+    oval(cx, -13f + 5f * length, 2.5f, 5f * length, Cream)
 }
 
 private fun DrawScope.tube(x: Float) {
@@ -94,14 +94,14 @@ private fun DrawScope.blaster() {
     drawCircle(Color.White, 1.8f, Offset(-66f, -69f))
 }
 
-private fun DrawScope.drawDuck() {
+private fun DrawScope.drawDuck(flameLength: Float) {
     drawRoundRect(Steel, Offset(-44f, -112f), Size(88f, 52f), CornerRadius(9f))
     drawRoundRect(SteelDark, Offset(-44f, -112f), Size(88f, 52f), CornerRadius(9f), style = Stroke(3f))
     drawPath(TankStripes, SteelDark, style = Stroke(3f, cap = StrokeCap.Round))
-    flame(58f)
+    flame(58f, flameLength)
     drawPath(NozzleRight, SteelDark)
     tube(50f)
-    flame(-58f)
+    flame(-58f, flameLength)
     drawPath(NozzleLeft, SteelDark)
     tube(-66f)
     oval(52f, -44f, 14f, 20f, Wing)

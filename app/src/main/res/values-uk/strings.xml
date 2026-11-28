@@ -378,4 +378,36 @@
     <string name="action_delete_forever">Видалити назавжди</string>
     <string name="editor_saved_to_pictures">Збережено в папку Pictures</string>
     <string name="editor_save_failed">Не вдалося зберегти фото</string>
+    <string name="egg_kicker">simplify my gallery · пасхалка</string>
+    <string name="egg_found">Ви знайшли\nпасхалку</string>
+    <string name="egg_tap_to_play">торкніться, щоб грати</string>
+    <string name="egg_credit">космічна качка · музика: Overclocked Heart</string>
+    <string name="egg_quack">кря</string>
+    <string name="egg_mute">тихо</string>
+    <string name="egg_sound">звук</string>
+    <string name="egg_exit">вийти</string>
+    <string name="egg_steer">Керування</string>
+    <string name="egg_scroll">SIMPLIFY MY GALLERY ПРЕДСТАВЛЯЄ ... КОСМІЧНА КАЧКА ... ВИ ТОРКНУЛИСЯ КАЧКИ П’ЯТЬ РАЗІВ, І ОСЬ ВИ ТУТ ... У ПОПЕРЕДНІХ СЕРІЯХ: ХТОСЬ ВИСМИКНУВ ПРОБКУ, І ВСЯ ВАННА КІМНАТА ВИЙШЛА НА ОРБІТУ. КАЧКА ВДЯГЛА ШОЛОМ. З КАЧКОЮ ВСЕ ГАРАЗД ... КАЧКА ОЗБРОЄНА БУЛЬБАШКОВИМ БЛАСТЕРОМ. ДЕСЬ ПОРУЧ ПЛАВАЄ ДРУГИЙ - ЗЛОВІТЬ ЙОГО, І БУЛЬБАШОК СТАНЕ ВДВІЧІ БІЛЬШЕ ... ЛУСКАЙТЕ ЗАМЕРЗЛЕ МИЛО, УХИЛЯЙТЕСЯ ВІД ШАМПУНЮ, РЯТУЙТЕ КАЧЕНЯТ, ТРИМАЙТЕСЯ ПОДАЛІ ВІД ЗЛИВІВ І НЕ ДОВІРЯЙТЕ ПРОБЦІ ... ДЖОЙСТИК - ЛЕТІТИ, КРЯ - СТРІЛЯТИ. АБО ПРОСТО ДИВІТЬСЯ, КАЧКА ЗНАЄ, ЩО РОБИТЬ ... МУЗИКА - OVERCLOCKED HEART, КЕЙГЕН-МЕЛОДІЯ, ЯКА ГРАЄ НАЖИВО З ФАЙЛУ .XM ... БЕЗ РЕКЛАМИ, БЕЗ АКАУНТА, БЕЗ МЕРЕЖІ. КАЧКА ТЕЖ НІЧОГО НЕ ЗБИРАЄ, КРІМ КАЧЕНЯТ ... ВІТАННЯ ВСІМ ВАННИМ АСТРОНАВТАМ І ВАМ, БО ВИ ЦЕ ЗНАЙШЛИ ♥ ... КРЯ</string>
+    <string name="egg_blaster_incoming">СЮДИ ПЛИВЕ БЛАСТЕР</string>
+    <string name="egg_plug_awakens">ПРОБКА ПРОКИДАЄТЬСЯ</string>
+    <string name="egg_spaghettified">СПАГЕТИФІКАЦІЯ!</string>
+    <string name="egg_double_blaster">ПОДВІЙНИЙ БЛАСТЕР!</string>
+    <string name="egg_drain_cleared">ЗЛИВ ПРОЧИЩЕНО!</string>
+    <string name="egg_popped">ЛУСНУТО</string>
+    <string name="egg_ducklings">КАЧЕНЯТА</string>
+    <string name="egg_bath_plug">ПРОБКА</string>
+    <string name="egg_muted">БЕЗ ЗВУКУ</string>
+    <string name="egg_tap_to_squeak">ТОРКНІТЬСЯ, ЩОБ ПИСНУТИ</string>
+    <string-array name="egg_bonks">
+        <item>БАМ!</item>
+        <item>ОЙ!</item>
+        <item>ПІСК?!</item>
+        <item>ГРУБО!</item>
+    </string-array>
+    <string-array name="egg_quacks">
+        <item>КРЯ!</item>
+        <item>ВРЯТОВАНО!</item>
+        <item>ПІ!</item>
+        <item>+1 КАЧЕНЯ</item>
+    </string-array>
 </resources>

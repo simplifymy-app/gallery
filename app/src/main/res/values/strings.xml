@@ -378,4 +378,36 @@
     <string name="action_delete_forever">Delete forever</string>
     <string name="editor_saved_to_pictures">Saved to Pictures</string>
     <string name="editor_save_failed">Couldn\'t save the photo</string>
+    <string name="egg_kicker">simplify my gallery · easter egg</string>
+    <string name="egg_found">You have found\nthe Easter Egg</string>
+    <string name="egg_tap_to_play">tap to play</string>
+    <string name="egg_credit">space duck · music: Overclocked Heart</string>
+    <string name="egg_quack">quack</string>
+    <string name="egg_mute">mute</string>
+    <string name="egg_sound">sound</string>
+    <string name="egg_exit">exit</string>
+    <string name="egg_steer">Steer</string>
+    <string name="egg_scroll">SIMPLIFY MY GALLERY PRESENTS ... SPACE DUCK ... YOU TAPPED THE DUCK FIVE TIMES AND NOW YOU ARE HERE ... PREVIOUSLY: SOMEBODY PULLED THE PLUG AND THE WHOLE BATHROOM WENT INTO ORBIT. THE DUCK PUT ON A HELMET. THE DUCK IS FINE ... THE DUCK PACKS A BUBBLE BLASTER. A SECOND ONE IS FLOATING OUT THERE SOMEWHERE - GRAB IT FOR TWICE THE BUBBLES ... POP THE FROZEN SOAP, DODGE THE SHAMPOO, RESCUE THE DUCKLINGS, STAY AWAY FROM THE DRAIN HOLES AND DO NOT TRUST THE BATH PLUG ... STICK TO FLY, QUACK TO SHOOT. OR JUST WATCH, THE DUCK KNOWS WHAT IT IS DOING ... THE MUSIC IS OVERCLOCKED HEART, A KEYGEN TUNE PLAYED LIVE FROM AN .XM FILE ... NO ADS, NO ACCOUNT, NO NETWORK. THE DUCK IS NOT COLLECTING ANYTHING EITHER, EXCEPT DUCKLINGS ... GREETINGS TO EVERY BATHTUB ASTRONAUT, AND TO YOU FOR FINDING THIS ♥ ... QUACK</string>
+    <string name="egg_blaster_incoming">A BLASTER IS FLOATING THIS WAY</string>
+    <string name="egg_plug_awakens">THE BATH PLUG AWAKENS</string>
+    <string name="egg_spaghettified">SPAGHETTIFIED!</string>
+    <string name="egg_double_blaster">DOUBLE BLASTER!</string>
+    <string name="egg_drain_cleared">DRAIN CLEARED!</string>
+    <string name="egg_popped">POPPED</string>
+    <string name="egg_ducklings">DUCKLINGS</string>
+    <string name="egg_bath_plug">BATH PLUG</string>
+    <string name="egg_muted">MUTED</string>
+    <string name="egg_tap_to_squeak">TAP TO SQUEAK</string>
+    <string-array name="egg_bonks">
+        <item>BONK!</item>
+        <item>OOF!</item>
+        <item>SQUEAK?!</item>
+        <item>RUDE!</item>
+    </string-array>
+    <string-array name="egg_quacks">
+        <item>QUACK!</item>
+        <item>SAVED!</item>
+        <item>PEEP!</item>
+        <item>+1 DUCKLING</item>
+    </string-array>
 </resources>
