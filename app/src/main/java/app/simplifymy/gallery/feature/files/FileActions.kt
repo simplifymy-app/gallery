@@ -6,30 +6,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.R
@@ -37,10 +26,9 @@ import app.simplifymy.gallery.core.model.FolderEntry
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.GallerySheet
+import app.simplifymy.gallery.ui.component.SheetRow
 import app.simplifymy.gallery.ui.component.TextDialog
-import app.simplifymy.gallery.ui.component.iconSize
 import app.simplifymy.gallery.ui.formatCount
-import app.simplifymy.gallery.ui.theme.GalleryTheme
 import app.simplifymy.gallery.ui.theme.Spacing
 
 enum class FileAction(@StringRes val labelRes: Int, @StringRes val failedRes: Int) {
@@ -145,35 +133,6 @@ private fun FolderSheet(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun SheetRow(
-    title: String,
-    onClick: () -> Unit,
-    icon: ImageVector? = null,
-    subtitle: String? = null,
-    trailing: String? = null,
-) {
-    val colors = GalleryTheme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.screen),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (icon != null) Icon(icon, contentDescription = null, tint = colors.text, modifier = Modifier.iconSize(20.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = GalleryTheme.type.body, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (subtitle != null) {
-                Text(subtitle, style = GalleryTheme.type.meta, color = colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        if (trailing != null) Text(trailing, style = GalleryTheme.type.meta, color = colors.textFaint)
     }
 }
 

@@ -21,6 +21,7 @@ val BarAction.icon: ImageVector
         BarAction.Favorite -> GalleryIcons.Heart
         BarAction.Edit -> GalleryIcons.Edit
         BarAction.SetAs -> GalleryIcons.SetAs
+        BarAction.Wallpaper -> GalleryIcons.Wallpaper
         BarAction.Copy -> GalleryIcons.Duplicate
         BarAction.Move -> GalleryIcons.Move
         BarAction.Rename -> GalleryIcons.Rename

@@ -8,6 +8,8 @@ import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import app.simplifymy.gallery.core.data.MediaRepository
 import app.simplifymy.gallery.core.data.MediaWriter
+import app.simplifymy.gallery.core.data.WallpaperSetter
+import app.simplifymy.gallery.core.data.WallpaperTarget
 import app.simplifymy.gallery.core.media.MediaDetails
 import app.simplifymy.gallery.core.media.MediaDetailsLoader
 import app.simplifymy.gallery.core.media.MetadataEdit
@@ -47,6 +49,7 @@ class ViewerViewModel @Inject constructor(
     private val writer: MediaWriter,
     private val detailsLoader: MediaDetailsLoader,
     private val settings: SettingsRepository,
+    private val wallpapers: WallpaperSetter,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -86,6 +89,10 @@ class ViewerViewModel @Inject constructor(
         val saved = repository.editMetadata(medium, edit)
         if (saved) details.value = detailsLoader.load(medium.id, medium.type)
         onDone(saved)
+    }
+
+    fun setWallpaper(medium: Medium, target: WallpaperTarget, onDone: (Boolean) -> Unit) = viewModelScope.launch {
+        onDone(wallpapers.set(medium, target))
     }
 
     fun trash(medium: Medium): IntentSender = writer.trashRequest(listOf(medium), trashed = true)

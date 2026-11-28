@@ -55,7 +55,7 @@ class BarLayoutTest {
     fun hiddenActionsDisappearFromBarAndMenu() {
         val visible = BarLayout.Viewer.shown(BarAction.Edit, false).shown(BarAction.Metadata, false).only { true }
         assertEquals(listOf(BarAction.Share, BarAction.SetAs, BarAction.Delete), visible.bar)
-        assertEquals(listOf(BarAction.Copy, BarAction.Move, BarAction.Rename), visible.menu)
+        assertEquals(listOf(BarAction.Wallpaper, BarAction.Copy, BarAction.Move, BarAction.Rename), visible.menu)
     }
 
     @Test

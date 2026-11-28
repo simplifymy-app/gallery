@@ -341,6 +341,12 @@
     <string name="details_lens">Objektiv</string>
     <string name="details_focal_length">Brennweite</string>
     <string name="action_set_as">Festlegen als</string>
+    <string name="action_wallpaper">Als Hintergrund festlegen</string>
+    <string name="wallpaper_home">Startbildschirm</string>
+    <string name="wallpaper_lock">Sperrbildschirm</string>
+    <string name="wallpaper_both">Start- und Sperrbildschirm</string>
+    <string name="wallpaper_set">Hintergrund festgelegt</string>
+    <string name="wallpaper_failed">Hintergrund konnte nicht festgelegt werden</string>
     <string name="section_actions">Aktionsleisten</string>
     <string name="setting_selection_bar">Bei Auswahl</string>
     <string name="setting_viewer_bar">Beim Ansehen</string>

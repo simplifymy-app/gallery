@@ -341,6 +341,12 @@
     <string name="details_lens">Lens</string>
     <string name="details_focal_length">Focal length</string>
     <string name="action_set_as">Set as</string>
+    <string name="action_wallpaper">Set as wallpaper</string>
+    <string name="wallpaper_home">Home screen</string>
+    <string name="wallpaper_lock">Lock screen</string>
+    <string name="wallpaper_both">Home and lock screens</string>
+    <string name="wallpaper_set">Wallpaper set</string>
+    <string name="wallpaper_failed">Couldn’t set the wallpaper</string>
     <string name="section_actions">Action bars</string>
     <string name="setting_selection_bar">When selecting</string>
     <string name="setting_viewer_bar">When viewing</string>

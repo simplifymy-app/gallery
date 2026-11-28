@@ -137,6 +137,7 @@ fun ViewerScreen(
     var bottomBarHeight by remember { mutableStateOf(VIDEO_CONTROLS_BOTTOM) }
     var fileAction by remember { mutableStateOf<FileAction?>(null) }
     var metadata by remember { mutableStateOf(false) }
+    var wallpaper by remember { mutableStateOf(false) }
     var pendingEdit by remember { mutableStateOf<Pair<Medium, MetadataEdit>?>(null) }
     val pull = remember { Animatable(0f) }
     val density = LocalDensity.current
@@ -286,7 +287,7 @@ fun ViewerScreen(
         ) {
             BottomChrome(
                 scrim = state.scrim,
-                layout = state.actions.only { it != BarAction.Edit || current.type == MediaType.Image },
+                layout = state.actions.only { it !in IMAGE_ONLY || current.type == MediaType.Image },
                 onAction = { action ->
                     when (action) {
                         BarAction.Share -> context.startActivity(Intent.createChooser(shareIntent(current), null))
@@ -297,11 +298,25 @@ fun ViewerScreen(
                         BarAction.Move -> fileAction = FileAction.Move
                         BarAction.Rename -> fileAction = FileAction.Rename
                         BarAction.Metadata -> metadata = true
+                        BarAction.Wallpaper -> wallpaper = true
                         else -> Unit
                     }
                 },
             )
         }
+    }
+
+    if (wallpaper) {
+        WallpaperSheet(
+            onPick = { target ->
+                wallpaper = false
+                viewModel.setWallpaper(current, target) { done ->
+                    val message = if (done) R.string.wallpaper_set else R.string.wallpaper_failed
+                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                }
+            },
+            onDismiss = { wallpaper = false },
+        )
     }
 
     if (metadata) {
@@ -601,6 +616,8 @@ private fun DetailRow(label: String, value: String) {
         Text(value, style = GalleryTheme.type.meta, color = CHROME_TEXT)
     }
 }
+
+private val IMAGE_ONLY = setOf(BarAction.Edit, BarAction.Wallpaper)
 
 private fun mimeOf(medium: Medium) = if (medium.type == MediaType.Video) "video/*" else "image/*"
 

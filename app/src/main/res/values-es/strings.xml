@@ -341,6 +341,12 @@
     <string name="details_lens">Objetivo</string>
     <string name="details_focal_length">Distancia focal</string>
     <string name="action_set_as">Establecer como</string>
+    <string name="action_wallpaper">Establecer como fondo</string>
+    <string name="wallpaper_home">Pantalla de inicio</string>
+    <string name="wallpaper_lock">Pantalla de bloqueo</string>
+    <string name="wallpaper_both">Pantalla de inicio y de bloqueo</string>
+    <string name="wallpaper_set">Fondo establecido</string>
+    <string name="wallpaper_failed">No se pudo establecer el fondo</string>
     <string name="section_actions">Barras de acciones</string>
     <string name="setting_selection_bar">Al seleccionar</string>
     <string name="setting_viewer_bar">Al ver</string>

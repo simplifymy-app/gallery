@@ -22,6 +22,11 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import app.simplifymy.gallery.ui.theme.ControlRadius
 import app.simplifymy.gallery.ui.theme.GalleryTheme
@@ -128,11 +133,20 @@ fun <T> SegmentedPicker(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    label(option),
+                    centeredArrows(label(option)),
                     style = GalleryTheme.type.label,
                     color = if (on) colors.onAccent else colors.textMuted,
                 )
             }
         }
+    }
+}
+
+private const val ARROW = '→'
+private val ARROW_LIFT = BaselineShift(0.12f)
+
+private fun centeredArrows(text: String): AnnotatedString = buildAnnotatedString {
+    text.forEach { char ->
+        if (char == ARROW) withStyle(SpanStyle(baselineShift = ARROW_LIFT)) { append(char) } else append(char)
     }
 }

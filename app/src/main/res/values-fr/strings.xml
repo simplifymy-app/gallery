@@ -341,6 +341,12 @@
     <string name="details_lens">Objectif</string>
     <string name="details_focal_length">Focale</string>
     <string name="action_set_as">Définir comme</string>
+    <string name="action_wallpaper">Définir comme fond d’écran</string>
+    <string name="wallpaper_home">Écran d’accueil</string>
+    <string name="wallpaper_lock">Écran de verrouillage</string>
+    <string name="wallpaper_both">Écran d’accueil et de verrouillage</string>
+    <string name="wallpaper_set">Fond d’écran défini</string>
+    <string name="wallpaper_failed">Impossible de définir le fond d’écran</string>
     <string name="section_actions">Barres d’actions</string>
     <string name="setting_selection_bar">Pendant la sélection</string>
     <string name="setting_viewer_bar">Pendant l’affichage</string>

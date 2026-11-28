@@ -341,6 +341,12 @@
     <string name="details_lens">Об\'єктив</string>
     <string name="details_focal_length">Фокусна відстань</string>
     <string name="action_set_as">Встановити як</string>
+    <string name="action_wallpaper">Встановити як шпалери</string>
+    <string name="wallpaper_home">Головний екран</string>
+    <string name="wallpaper_lock">Екран блокування</string>
+    <string name="wallpaper_both">Головний екран і екран блокування</string>
+    <string name="wallpaper_set">Шпалери встановлено</string>
+    <string name="wallpaper_failed">Не вдалося встановити шпалери</string>
     <string name="section_actions">Панелі дій</string>
     <string name="setting_selection_bar">Під час вибору</string>
     <string name="setting_viewer_bar">Під час перегляду</string>

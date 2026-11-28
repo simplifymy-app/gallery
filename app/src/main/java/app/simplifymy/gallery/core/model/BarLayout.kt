@@ -8,6 +8,7 @@ enum class BarAction(@StringRes val labelRes: Int) {
     Favorite(R.string.action_favorite),
     Edit(R.string.action_edit),
     SetAs(R.string.action_set_as),
+    Wallpaper(R.string.action_wallpaper),
     Copy(R.string.action_copy_to),
     Move(R.string.action_move_to),
     Rename(R.string.action_rename),
@@ -49,7 +50,7 @@ data class BarLayout(
         )
         val Viewer = BarLayout(
             bar = listOf(BarAction.Share, BarAction.Edit, BarAction.SetAs, BarAction.Delete),
-            menu = listOf(BarAction.Copy, BarAction.Move, BarAction.Rename, BarAction.Metadata),
+            menu = listOf(BarAction.Wallpaper, BarAction.Copy, BarAction.Move, BarAction.Rename, BarAction.Metadata),
         )
 
         fun decode(raw: String?, fallback: BarLayout): BarLayout {

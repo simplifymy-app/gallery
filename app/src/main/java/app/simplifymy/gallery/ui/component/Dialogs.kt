@@ -38,6 +38,10 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.simplifymy.gallery.R
@@ -74,6 +78,35 @@ fun GallerySheet(title: String, onDismiss: () -> Unit, content: @Composable Colu
             modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.base),
         )
         content()
+    }
+}
+
+@Composable
+fun SheetRow(
+    title: String,
+    onClick: () -> Unit,
+    icon: ImageVector? = null,
+    subtitle: String? = null,
+    trailing: String? = null,
+) {
+    val colors = GalleryTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = Spacing.screen),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (icon != null) Icon(icon, contentDescription = null, tint = colors.text, modifier = Modifier.iconSize(20.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = GalleryTheme.type.body, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (subtitle != null) {
+                Text(subtitle, style = GalleryTheme.type.meta, color = colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (trailing != null) Text(trailing, style = GalleryTheme.type.meta, color = colors.textFaint)
     }
 }
 
