@@ -85,7 +85,6 @@ import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.ActionBar
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.MenuEntry
-import app.simplifymy.gallery.ui.component.MenuStepper
 import app.simplifymy.gallery.ui.component.OverflowMenu
 import app.simplifymy.gallery.ui.component.MediaThumbnail
 import app.simplifymy.gallery.ui.component.PullToRefresh
@@ -176,16 +175,6 @@ fun MediaScreen(
                         MenuEntry(stringResource(R.string.menu_group_by), value = stringResource(state.settings.grouping.labelRes)) {
                             viewModel.cycleGrouping()
                         }
-                        MenuEntry(stringResource(R.string.menu_sort_by), value = stringResource(state.settings.sorting.key.labelRes)) {
-                            viewModel.cycleSorting()
-                        }
-                        MenuStepper(
-                            label = stringResource(R.string.menu_columns),
-                            value = state.settings.mediaColumns,
-                            range = COLUMN_RANGE,
-                            modifier = Modifier.padding(horizontal = 12.dp),
-                            onChange = viewModel::setColumns,
-                        )
                         if (!state.recent) {
                             MenuEntry(stringResource(R.string.menu_ignore_folder)) { dismiss(); viewModel.ignoreFolder(); onBack() }
                         }
@@ -472,7 +461,6 @@ internal fun MediaTile(
 }
 
 private val SELECTION_BORDER = 3.dp
-private val COLUMN_RANGE = 2..6
 private val AUTO_SCROLL_EDGE = 64.dp
 private const val AUTO_SCROLL_SPEED = 24f
 

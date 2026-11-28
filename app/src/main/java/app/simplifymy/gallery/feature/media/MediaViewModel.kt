@@ -17,7 +17,6 @@ import app.simplifymy.gallery.core.model.shellQuoted
 import app.simplifymy.gallery.core.model.sortedBy
 import app.simplifymy.gallery.core.settings.GallerySettings
 import app.simplifymy.gallery.core.settings.SettingsRepository
-import app.simplifymy.gallery.core.settings.cycled
 import app.simplifymy.gallery.navigation.Media
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -119,12 +118,6 @@ class MediaViewModel @Inject constructor(
         val next = Grouping.entries[(settings.settings.first().grouping.ordinal + 1) % Grouping.entries.size]
         settings.setGrouping(next)
     }
-
-    fun cycleSorting() = viewModelScope.launch {
-        settings.setSorting(settings.settings.first().sorting.cycled())
-    }
-
-    fun setColumns(count: Int) = viewModelScope.launch { settings.setMediaColumns(count) }
 
     fun selectedMedia(): List<Medium> = loaded.filter { it.id in selected.value }
 

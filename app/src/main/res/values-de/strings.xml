@@ -17,9 +17,7 @@
     <string name="selection_hint_tap">Tippen zum Hinzufügen oder Entfernen</string>
 
     <!-- Menus -->
-    <string name="menu_sort_by">Sortieren nach</string>
     <string name="menu_show">Anzeigen</string>
-    <string name="menu_columns">Spalten</string>
     <string name="menu_group_by">Gruppieren nach</string>
     <string name="menu_ignore_folder">Ordner ignorieren</string>
     <string name="menu_refresh">Aktualisieren</string>
@@ -51,7 +49,6 @@
     <string name="section_theme">Design</string>
     <string name="section_typography">Typografie</string>
     <string name="section_language">Sprache</string>
-    <string name="section_sorting">Sortierung</string>
     <string name="section_grid">Raster</string>
     <string name="section_folders">Ordner</string>
     <string name="section_thumbnails">Vorschaubilder</string>
@@ -69,9 +66,17 @@
     <string name="setting_font">Schriftart</string>
     <string name="setting_interface_size">Größe der Oberfläche</string>
     <string name="setting_language">App-Sprache</string>
+    <string name="section_sorting">Sortierung</string>
     <string name="setting_sort_all">Alles sortieren nach</string>
-    <string name="setting_reverse">Umgekehrte Reihenfolge</string>
-    <string name="setting_reverse_hint">Größte und neueste zuerst</string>
+    <string name="setting_sort_direction">Sortierrichtung</string>
+    <string name="order_old_new">Alt → neu</string>
+    <string name="order_new_old">Neu → alt</string>
+    <string name="order_a_z">A → Z</string>
+    <string name="order_z_a">Z → A</string>
+    <string name="order_small_large">Klein → groß</string>
+    <string name="order_large_small">Groß → klein</string>
+    <string name="order_photos_gifs">Fotos → GIFs</string>
+    <string name="order_gifs_photos">GIFs → Fotos</string>
     <string name="setting_folder_columns">Ordnerspalten</string>
     <string name="setting_media_columns">Medienspalten</string>
     <string name="setting_group_media">Medien gruppieren nach</string>

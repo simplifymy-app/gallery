@@ -17,9 +17,7 @@
     <string name="selection_hint_tap">Торкніться, щоб додати або прибрати</string>
 
     <!-- Меню -->
-    <string name="menu_sort_by">Сортувати за</string>
     <string name="menu_show">Показувати</string>
-    <string name="menu_columns">Стовпці</string>
     <string name="menu_group_by">Групувати за</string>
     <string name="menu_ignore_folder">Ігнорувати теку</string>
     <string name="menu_refresh">Оновити</string>
@@ -51,7 +49,6 @@
     <string name="section_theme">Тема</string>
     <string name="section_typography">Типографіка</string>
     <string name="section_language">Мова</string>
-    <string name="section_sorting">Сортування</string>
     <string name="section_grid">Сітка</string>
     <string name="section_folders">Теки</string>
     <string name="section_thumbnails">Мініатюри</string>
@@ -69,9 +66,17 @@
     <string name="setting_font">Шрифт</string>
     <string name="setting_interface_size">Розмір інтерфейсу</string>
     <string name="setting_language">Мова застосунку</string>
+    <string name="section_sorting">Сортування</string>
     <string name="setting_sort_all">Сортувати все за</string>
-    <string name="setting_reverse">Зворотний порядок</string>
-    <string name="setting_reverse_hint">Спочатку найбільші та найновіші</string>
+    <string name="setting_sort_direction">Напрямок сортування</string>
+    <string name="order_old_new">Старі → нові</string>
+    <string name="order_new_old">Нові → старі</string>
+    <string name="order_a_z">А → Я</string>
+    <string name="order_z_a">Я → А</string>
+    <string name="order_small_large">Малі → великі</string>
+    <string name="order_large_small">Великі → малі</string>
+    <string name="order_photos_gifs">Фото → GIF</string>
+    <string name="order_gifs_photos">GIF → фото</string>
     <string name="setting_folder_columns">Стовпців тек</string>
     <string name="setting_media_columns">Стовпців медіа</string>
     <string name="setting_group_media">Групувати медіа за</string>

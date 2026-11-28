@@ -13,7 +13,6 @@ import app.simplifymy.gallery.core.model.recent
 import app.simplifymy.gallery.core.model.sortedBy
 import app.simplifymy.gallery.core.settings.GallerySettings
 import app.simplifymy.gallery.core.settings.SettingsRepository
-import app.simplifymy.gallery.core.settings.cycled
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -100,12 +99,6 @@ class FoldersViewModel @Inject constructor(
     fun trashSelected(onReady: (IntentSender) -> Unit) = viewModelScope.launch {
         val media = repository.mediaForFolders(selected.value.toList())
         if (media.isNotEmpty()) onReady(writer.trashRequest(media, trashed = true))
-    }
-
-    fun setColumns(count: Int) = viewModelScope.launch { settings.setFolderColumns(count) }
-
-    fun cycleSorting() = viewModelScope.launch {
-        settings.setSorting(settings.settings.first().sorting.cycled())
     }
 
     fun cycleFilter() = viewModelScope.launch {

@@ -55,7 +55,6 @@ import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.MediaThumbnail
 import app.simplifymy.gallery.ui.component.MenuEntry
-import app.simplifymy.gallery.ui.component.MenuStepper
 import app.simplifymy.gallery.ui.component.OverflowMenu
 import app.simplifymy.gallery.ui.component.PullToRefresh
 import app.simplifymy.gallery.ui.component.island
@@ -66,8 +65,6 @@ import app.simplifymy.gallery.ui.formatSize
 import app.simplifymy.gallery.ui.theme.DetailsPlacement
 import app.simplifymy.gallery.ui.theme.GalleryTheme
 import app.simplifymy.gallery.ui.theme.Spacing
-
-private val COLUMN_RANGE = 2..6
 
 @Composable
 fun FoldersScreen(
@@ -146,15 +143,7 @@ fun FoldersScreen(
             )
             OverflowMenu(Modifier.island(overlay)) { dismiss ->
                 MenuEntry(stringResource(R.string.menu_refresh)) { dismiss(); viewModel.refresh() }
-                MenuEntry(stringResource(R.string.menu_sort_by), value = stringResource(state.settings.sorting.key.labelRes)) { viewModel.cycleSorting() }
                 MenuEntry(stringResource(R.string.menu_show), value = stringResource(state.settings.mediaFilter.labelRes)) { viewModel.cycleFilter() }
-                MenuStepper(
-                    label = stringResource(R.string.menu_columns),
-                    value = state.settings.folderColumns,
-                    range = COLUMN_RANGE,
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                    onChange = viewModel::setColumns,
-                )
                 MenuEntry(stringResource(R.string.setting_ignored)) { dismiss(); onOpenIgnored() }
                 MenuEntry(stringResource(R.string.trash_title)) { dismiss(); onOpenTrash() }
                 MenuEntry(stringResource(R.string.menu_settings)) { dismiss(); onOpenSettings() }

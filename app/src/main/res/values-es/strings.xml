@@ -17,9 +17,7 @@
     <string name="selection_hint_tap">Toca para añadir o quitar</string>
 
     <!-- Menus -->
-    <string name="menu_sort_by">Ordenar por</string>
     <string name="menu_show">Mostrar</string>
-    <string name="menu_columns">Columnas</string>
     <string name="menu_group_by">Agrupar por</string>
     <string name="menu_ignore_folder">Ignorar carpeta</string>
     <string name="menu_refresh">Actualizar</string>
@@ -51,7 +49,6 @@
     <string name="section_theme">Tema</string>
     <string name="section_typography">Tipografía</string>
     <string name="section_language">Idioma</string>
-    <string name="section_sorting">Orden</string>
     <string name="section_grid">Cuadrícula</string>
     <string name="section_folders">Carpetas</string>
     <string name="section_thumbnails">Miniaturas</string>
@@ -69,9 +66,17 @@
     <string name="setting_font">Fuente</string>
     <string name="setting_interface_size">Tamaño de la interfaz</string>
     <string name="setting_language">Idioma de la app</string>
+    <string name="section_sorting">Orden</string>
     <string name="setting_sort_all">Ordenar todo por</string>
-    <string name="setting_reverse">Orden inverso</string>
-    <string name="setting_reverse_hint">Primero lo más grande y reciente</string>
+    <string name="setting_sort_direction">Dirección de orden</string>
+    <string name="order_old_new">Antiguo → nuevo</string>
+    <string name="order_new_old">Nuevo → antiguo</string>
+    <string name="order_a_z">A → Z</string>
+    <string name="order_z_a">Z → A</string>
+    <string name="order_small_large">Pequeño → grande</string>
+    <string name="order_large_small">Grande → pequeño</string>
+    <string name="order_photos_gifs">Fotos → GIF</string>
+    <string name="order_gifs_photos">GIF → fotos</string>
     <string name="setting_folder_columns">Columnas de carpetas</string>
     <string name="setting_media_columns">Columnas de medios</string>
     <string name="setting_group_media">Agrupar medios por</string>

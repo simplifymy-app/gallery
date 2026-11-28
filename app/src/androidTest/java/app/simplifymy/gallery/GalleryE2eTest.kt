@@ -142,10 +142,9 @@ class GalleryE2eTest {
     }
 
     @Test
-    fun overflowMenuOffersSortingColumnsAndSettings() {
+    fun overflowMenuOffersSettings() {
         compose.onNodeWithContentDescription(str(R.string.action_more)).performClick()
-        awaitText(str(R.string.menu_sort_by))
-        compose.onNodeWithText(str(R.string.menu_columns)).assertIsDisplayed()
+        awaitText(str(R.string.menu_settings))
         compose.onNodeWithText(str(R.string.menu_settings)).assertIsDisplayed()
         compose.onNodeWithText(str(R.string.setting_ignored)).assertIsDisplayed()
     }

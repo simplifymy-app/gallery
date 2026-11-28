@@ -196,8 +196,6 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     }
 }
 
-fun Sorting.cycled(): Sorting = copy(key = SortKey.entries[(key.ordinal + 1) % SortKey.entries.size])
-
 fun Context.storedLanguage(): Language =
     getSharedPreferences(BOOTSTRAP_PREFS, Context.MODE_PRIVATE)
         .getString(BOOTSTRAP_LANGUAGE, null)

@@ -172,12 +172,13 @@ fun SettingsScreen(
                     onSelect = { viewModel.setSorting(settings.sorting.copy(key = it)) },
                     modifier = Modifier.padding(horizontal = Spacing.screen, vertical = 6.dp),
                 ) { stringResource(it.labelRes) }
-                ToggleRow(
-                    stringResource(R.string.setting_reverse),
-                    stringResource(R.string.setting_reverse_hint),
-                    settings.sorting.descending,
-                    { viewModel.setSorting(settings.sorting.copy(descending = it)) },
-                )
+                PickerRow(stringResource(R.string.setting_sort_direction)) {
+                    SegmentedPicker(
+                        options = listOf(false, true),
+                        selected = settings.sorting.descending,
+                        onSelect = { viewModel.setSorting(settings.sorting.copy(descending = it)) },
+                    ) { stringResource(settings.sorting.key.directionRes(it)) }
+                }
             }
 
             Section(stringResource(R.string.section_grid)) {

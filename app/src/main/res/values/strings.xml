@@ -17,9 +17,7 @@
     <string name="selection_hint_tap">Tap to add or remove</string>
 
     <!-- Menus -->
-    <string name="menu_sort_by">Sort by</string>
     <string name="menu_show">Show</string>
-    <string name="menu_columns">Columns</string>
     <string name="menu_group_by">Group by</string>
     <string name="menu_ignore_folder">Ignore folder</string>
     <string name="menu_refresh">Refresh</string>
@@ -51,7 +49,6 @@
     <string name="section_theme">Theme</string>
     <string name="section_typography">Typography</string>
     <string name="section_language">Language</string>
-    <string name="section_sorting">Sorting</string>
     <string name="section_grid">Grid</string>
     <string name="section_folders">Folders</string>
     <string name="section_thumbnails">Thumbnails</string>
@@ -69,9 +66,17 @@
     <string name="setting_font">Font</string>
     <string name="setting_interface_size">Interface size</string>
     <string name="setting_language">App language</string>
+    <string name="section_sorting">Sorting</string>
     <string name="setting_sort_all">Sort everything by</string>
-    <string name="setting_reverse">Reverse order</string>
-    <string name="setting_reverse_hint">Largest and newest first</string>
+    <string name="setting_sort_direction">Sort direction</string>
+    <string name="order_old_new">Old → new</string>
+    <string name="order_new_old">New → old</string>
+    <string name="order_a_z">A → Z</string>
+    <string name="order_z_a">Z → A</string>
+    <string name="order_small_large">Small → large</string>
+    <string name="order_large_small">Large → small</string>
+    <string name="order_photos_gifs">Photos → GIFs</string>
+    <string name="order_gifs_photos">GIFs → photos</string>
     <string name="setting_folder_columns">Folder columns</string>
     <string name="setting_media_columns">Media columns</string>
     <string name="setting_group_media">Group media by</string>
