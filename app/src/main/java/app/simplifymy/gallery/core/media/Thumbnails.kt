@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.net.Uri
 import android.os.CancellationSignal
 import android.util.Size
+import app.simplifymy.gallery.core.codec.FfmpegFrames
 import coil3.ImageLoader
 import coil3.asImage
 import coil3.decode.DataSource
@@ -49,11 +50,14 @@ class ThumbnailFetcher(
             context.contentResolver.loadThumbnail(data.uri, size, signal)
         } catch (_: IOException) {
             null
-        }
+        } ?: videoFrame(size)
         val sharp = bitmap?.takeIf { needsSharperCrop(it, size) }?.let { centerCrop(size) }
         (sharp ?: bitmap)?.let { ImageFetchResult(it.asImage(), isSampled = true, dataSource = DataSource.DISK) }
             ?: original()
     }
+
+    private fun videoFrame(size: Size): Bitmap? =
+        if (context.contentResolver.getType(data.uri)?.startsWith("video/") == true) FfmpegFrames.frame(context, data.uri, size) else null
 
     private fun needsSharperCrop(thumbnail: Bitmap, target: Size): Boolean =
         options.scale == Scale.FILL &&

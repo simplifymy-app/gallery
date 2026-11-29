@@ -22,6 +22,10 @@ run: #installs the debug build on a device or emulator and launches it
 install: #installs the debug apk on the attached device
 	./gradlew :app:installDebug
 
+.PHONY: ffmpeg
+ffmpeg: #builds the ffmpeg video decoders the app links, needed once before the first build
+	ANDROID_HOME=$(SDK) sh scripts/ffmpeg.sh
+
 .PHONY: debug
 debug: #builds the debug apk
 	./gradlew :app:assembleDebug

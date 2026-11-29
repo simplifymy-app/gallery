@@ -9,6 +9,8 @@ design
 # Keep shared run configurations, drop per-user IDE state
 !.run/
 dist/
+ffmpeg/
+.cxx/
 screenshot.png
 keystore.properties
 *.jks

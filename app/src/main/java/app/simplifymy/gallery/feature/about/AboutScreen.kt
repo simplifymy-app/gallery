@@ -105,6 +105,7 @@ private val Credits = listOf(
     Credit("Hilt & Dagger", "Google", "Apache-2.0"),
     Credit("Media3 ExoPlayer", "Google", "Apache-2.0"),
     Credit("Coil", "Coil Contributors", "Apache-2.0"),
+    Credit("FFmpeg", "FFmpeg developers", "LGPL-2.1-or-later"),
     Credit("Telephoto", "Saket Narayan", "Apache-2.0"),
     Credit("Kotlin & kotlinx.serialization", "JetBrains", "Apache-2.0"),
     Credit("Space Grotesk", "Florian Karsten", "OFL-1.1"),

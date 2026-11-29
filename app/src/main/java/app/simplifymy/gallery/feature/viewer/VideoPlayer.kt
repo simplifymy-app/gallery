@@ -1,7 +1,10 @@
 package app.simplifymy.gallery.feature.viewer
 
 import androidx.compose.ui.res.stringResource
+import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.annotation.StringRes
 import app.simplifymy.gallery.R
@@ -15,6 +18,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +35,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -51,11 +57,15 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.compose.PlayerSurface
+import app.simplifymy.gallery.core.codec.AviFirstExtractorsFactory
+import app.simplifymy.gallery.core.codec.GalleryRenderersFactory
 import app.simplifymy.gallery.core.media.Panorama
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.MenuEntry
@@ -64,6 +74,7 @@ import app.simplifymy.gallery.ui.formatDuration
 import app.simplifymy.gallery.ui.theme.ControlRadius
 import app.simplifymy.gallery.ui.theme.GalleryTheme
 import kotlinx.coroutines.delay
+import me.saket.telephoto.zoomable.DoubleClickToZoomListener
 import me.saket.telephoto.zoomable.rememberZoomableState
 import me.saket.telephoto.zoomable.zoomable
 
@@ -71,6 +82,10 @@ private val CHROME = Color(0xFFEDEDEF)
 private val SPEEDS = List(8) { 0.25f * (it + 1) }
 internal val VIDEO_CONTROLS_BOTTOM = 96.dp
 internal val VIDEO_CONTROLS_HEIGHT = 28.dp
+private val SKIP_SECONDS = listOf(5, 10, 30, 60, 120, 300)
+private const val SKIP_CHAIN_MS = 1500L
+
+private data class Skip(val direction: Int, val level: Int, val at: Long)
 
 enum class VideoFit(@StringRes val labelRes: Int) {
     Fit(R.string.fit_fit),
@@ -95,7 +110,7 @@ fun VideoPlayer(
     scrim: Float = 0f,
 ) {
     val context = LocalContext.current
-    val player = remember(uri) { ExoPlayer.Builder(context).build() }
+    val player = remember(uri) { ExoPlayer.Builder(context, GalleryRenderersFactory(context), DefaultMediaSourceFactory(context, AviFirstExtractorsFactory())).build() }
     val currentAutoplayNext by rememberUpdatedState(autoplayNext)
     val currentOnEnded by rememberUpdatedState(onEnded)
     var playing by rememberSaveable(uri) { mutableStateOf(true) }
@@ -105,7 +120,27 @@ fun VideoPlayer(
     var ratio by remember { mutableFloatStateOf(16f / 9f) }
     var speed by rememberSaveable { mutableFloatStateOf(1f) }
     var fit by rememberSaveable { mutableStateOf(VideoFit.Fit) }
+    var failed by remember(uri) { mutableStateOf(false) }
     val zoom = rememberZoomableState()
+    var skip by remember(uri) { mutableStateOf<Skip?>(null) }
+    var viewportWidth by remember { mutableIntStateOf(0) }
+    val zoomOnDoubleTap = remember { DoubleClickToZoomListener.cycle() }
+
+    fun skip(direction: Int) {
+        val level = skip?.takeIf { it.direction == direction }?.let { (it.level + 1).coerceAtMost(SKIP_SECONDS.lastIndex) } ?: 0
+        val end = player.duration.takeIf { it > 0 } ?: Long.MAX_VALUE
+        val target = (player.currentPosition + direction * SKIP_SECONDS[level] * 1000L).coerceIn(0L, end)
+        player.seekTo(target)
+        position = target
+        skip = Skip(direction, level, SystemClock.uptimeMillis())
+    }
+
+    LaunchedEffect(skip) {
+        if (skip != null) {
+            delay(SKIP_CHAIN_MS)
+            skip = null
+        }
+    }
 
     LaunchedEffect(zoom) {
         snapshotFlow { (zoom.zoomFraction ?: 0f) > 0.01f }.collect(onZoomedChange)
@@ -134,6 +169,11 @@ fun VideoPlayer(
 
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_ENDED && currentAutoplayNext) currentOnEnded()
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                Log.w("VideoPlayer", "Playback failed: ${error.errorCodeName}", error)
+                failed = true
             }
         }
         player.addListener(listener)
@@ -165,7 +205,17 @@ fun VideoPlayer(
         if (panorama != null) {
             PanoramaVideo(player, panorama, onTap = onToggleChrome)
         } else BoxWithConstraints(
-            modifier = Modifier.fillMaxSize().clipToBounds().zoomable(zoom, onClick = { onToggleChrome() }),
+            modifier = Modifier.fillMaxSize().clipToBounds().onSizeChanged { viewportWidth = it.width }.zoomable(
+                zoom,
+                onClick = { onToggleChrome() },
+                onDoubleClick = { state, centroid ->
+                    when {
+                        centroid.x < viewportWidth / 3f -> skip(-1)
+                        centroid.x > viewportWidth * 2f / 3f -> skip(1)
+                        else -> zoomOnDoubleTap.onDoubleClick(state, centroid)
+                    }
+                },
+            ),
             contentAlignment = Alignment.Center,
         ) {
             val containerRatio = maxWidth / maxHeight
@@ -180,7 +230,32 @@ fun VideoPlayer(
             PlayerSurface(player = player, modifier = surface)
         }
 
-        AnimatedVisibility(visible = controlsVisible, enter = fadeIn(), exit = fadeOut()) {
+        if (failed) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.video_unsupported), style = GalleryTheme.type.body, color = CHROME)
+                Pill(stringResource(R.string.video_open_with)) {
+                    val view = Intent(Intent.ACTION_VIEW)
+                        .setDataAndType(uri, "video/*")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    runCatching { context.startActivity(Intent.createChooser(view, null)) }
+                }
+            }
+        }
+
+        skip?.let {
+            Text(
+                (if (it.direction < 0) "\u2212" else "+") + formatDuration(SKIP_SECONDS[it.level] * 1000L),
+                style = GalleryTheme.type.body,
+                color = CHROME,
+                modifier = Modifier
+                    .align(if (it.direction < 0) Alignment.CenterStart else Alignment.CenterEnd)
+                    .padding(horizontal = 36.dp)
+                    .background(Color(0x99000000), RoundedCornerShape(ControlRadius))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+            )
+        }
+
+        AnimatedVisibility(visible = controlsVisible && !failed, enter = fadeIn(), exit = fadeOut()) {
             Box(
                 modifier = Modifier
                     .size(64.dp)

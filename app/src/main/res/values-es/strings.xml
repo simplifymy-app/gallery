@@ -158,6 +158,8 @@
     <string name="fit_fit">Ajustar</string>
     <string name="fit_fill">Rellenar</string>
     <string name="fit_stretch">Estirar</string>
+    <string name="video_unsupported">Este vídeo no se puede reproducir aquí</string>
+    <string name="video_open_with">Abrir en otra app</string>
 
     <!-- App icon colours -->
     <string name="icon_carbon">Carbón</string>

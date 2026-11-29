@@ -1,0 +1,11 @@
+Play and preview videos the phone has no decoder for, and skip by double-tapping
+
+Some videos showed a blank thumbnail and would not play. Android only decodes what the phone's codecs support, so older formats such as XviD/DivX AVI failed silently in both the grid and the player.
+
+- Bundle FFmpeg's video decoders (LGPL, decoders only, about 2 MB per architecture) and play through them when the phone can't: XviD/DivX, DivX 3, MPEG-2, VC-1 and Motion JPEG always, H.264/HEVC only when the hardware decoder can't (for example 10-bit video)
+- Recognise AVI files before MP3, so an AVI with MP3 sound is no longer opened as an audio-only file with a black screen
+- Make thumbnails for those videos with the same decoders
+- Show a video icon instead of an empty tile when a thumbnail fails
+- Say when a video can't be played and offer to open it in another app
+- Double-tap the left or right side of a video to skip back or forward; repeated double-taps grow the step: 5, 10, 30, 60, 120, 300 seconds
+- `make ffmpeg` builds the decoders once before the first build; the release workflow does it too

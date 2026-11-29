@@ -158,6 +158,8 @@
     <string name="fit_fit">Вписати</string>
     <string name="fit_fill">Заповнити</string>
     <string name="fit_stretch">Розтягнути</string>
+    <string name="video_unsupported">Це відео не вдається відтворити тут</string>
+    <string name="video_open_with">Відкрити в іншому застосунку</string>
 
     <!-- Кольори іконки -->
     <string name="icon_carbon">Вугільний</string>

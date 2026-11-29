@@ -30,6 +30,12 @@ jobs:
             exit 1
           fi
 
+      - name: Build the FFmpeg decoders
+        run: |
+          ndk=$(sed -n 's/.*ndkVersion = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk" > /dev/null
+          sh scripts/ffmpeg.sh
+
       - name: Run unit tests
         run: ./gradlew :app:testReleaseUnitTest
 
