@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -56,6 +59,8 @@ import androidx.compose.foundation.Image
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.IconAction
+import app.simplifymy.gallery.ui.component.MenuEntry
+import app.simplifymy.gallery.ui.component.OverflowMenu
 import app.simplifymy.gallery.ui.component.iconSize
 import app.simplifymy.gallery.ui.theme.ControlRadius
 import app.simplifymy.gallery.ui.theme.GalleryTheme
@@ -390,4 +395,124 @@ fun SwatchDot(color: Int, selected: Boolean, onClick: () -> Unit, size: Dp = 28.
             if (selected) drawCircle(colors.accent, radius = radius + 3.dp.toPx(), style = DrawStroke(width = 2.dp.toPx()))
         }
     }
+}
+
+@Composable
+fun EditorTopBar(
+    canSave: Boolean,
+    canUndo: Boolean,
+    canRedo: Boolean,
+    closeMenu: Boolean,
+    onClose: () -> Unit,
+    onDismissCloseMenu: () -> Unit,
+    onDiscard: () -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onReset: () -> Unit,
+    onSave: () -> Unit,
+) {
+    val colors = GalleryTheme.colors
+    Box(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 8.dp)) {
+        Box(Modifier.align(Alignment.CenterStart)) {
+            IconAction(GalleryIcons.Close, onClick = onClose, label = stringResource(R.string.action_close))
+            DropdownMenu(
+                expanded = closeMenu,
+                onDismissRequest = onDismissCloseMenu,
+                shape = RoundedCornerShape(6.dp),
+                containerColor = colors.surfaceAlt,
+            ) {
+                MenuEntry(stringResource(R.string.editor_save_changes), onClick = onSave)
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.editor_discard_changes), style = GalleryTheme.type.body, color = colors.danger) },
+                    onClick = onDiscard,
+                )
+                MenuEntry(stringResource(R.string.action_cancel), onClick = onDismissCloseMenu)
+            }
+        }
+        Row(Modifier.align(Alignment.Center)) {
+            IconAction(
+                GalleryIcons.Undo,
+                onClick = onUndo,
+                label = stringResource(R.string.action_undo),
+                tint = colors.textMuted,
+                enabled = canUndo,
+            )
+            IconAction(
+                GalleryIcons.Redo,
+                onClick = onRedo,
+                label = stringResource(R.string.action_redo),
+                tint = colors.textMuted,
+                enabled = canRedo,
+            )
+        }
+        Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
+            OverflowMenu(tint = colors.textMuted) { dismiss ->
+                MenuEntry(stringResource(R.string.editor_reset_all)) {
+                    onReset()
+                    dismiss()
+                }
+            }
+            Text(
+                stringResource(R.string.action_save),
+                style = GalleryTheme.type.label.copy(fontWeight = FontWeight.SemiBold),
+                color = colors.onAccent,
+                modifier = Modifier
+                    .padding(start = 4.dp)
+                    .alpha(if (canSave) 1f else DISABLED)
+                    .clip(RoundedCornerShape(ControlRadius))
+                    .background(colors.accent)
+                    .clickable(enabled = canSave, onClick = onSave)
+                    .padding(horizontal = 16.dp, vertical = 9.dp),
+            )
+        }
+    }
+}
+
+@Composable
+fun <T> TabBar(
+    tabs: List<T>,
+    selected: T,
+    onPick: (T) -> Unit,
+    label: @Composable (T) -> String,
+    icon: (T) -> ImageVector,
+) {
+    val colors = GalleryTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawTopHairline(colors.hairline),
+    ) {
+        tabs.forEach { tab ->
+            val on = tab == selected
+            val name = label(tab)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(58.dp)
+                    .then(if (on) Modifier.drawTopHairline(colors.accent, 2.dp) else Modifier)
+                    .clickable { onPick(tab) },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Icon(
+                    icon(tab),
+                    contentDescription = name,
+                    tint = if (on) colors.accent else colors.textFaint,
+                    modifier = Modifier.iconSize(19.dp),
+                )
+                Box(Modifier.height(5.dp))
+                Text(
+                    name,
+                    style = GalleryTheme.type.label.scaled(0.74f),
+                    color = if (on) colors.accent else colors.textFaint,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+private fun Modifier.drawTopHairline(color: Color, thickness: Dp = 1.dp) = drawWithContent {
+    drawContent()
+    drawRect(color = color, size = Size(size.width, thickness.toPx()))
 }

@@ -1,0 +1,12 @@
+Edit videos: looks, adjustments, trim, rotate and save a copy
+
+The Edit button in the viewer now opens a video editor for videos too, instead of being shown for photos  only. Saving never touches the original; the edited copy goes beside it, or into Movies/ when that folder  can't be written.
+
+- Presets and the colour adjustments from the photo editor (exposure, brightness, contrast, highlights, shadows, whites, blacks, saturation, vibrance, temperature, tint, fade), baked into a colour lookup table so the video gets the same look as a photo; hold the preview to compare with the original
+- Trim with grips on a strip of frames, at least one second long; playback loops inside the trimmed part
+- Rotate left or right, mirror and flip
+- Mute removes the sound from the saved copy
+- Choose resolution (original, 1080p, 720p, 480p, never larger than the source) and quality before saving, with the estimated file size; saving shows progress and can be cancelled
+- Undo, redo and reset, like the photo editor, which now shares its top bar and tab bar with the video
+editor
+- Export uses Media3 Transformer and Effect; the About page and README credit them

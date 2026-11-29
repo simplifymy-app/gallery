@@ -70,6 +70,11 @@ object GalleryIcons {
     val Reset = icon("M4 10a6 6 0 1 0 1.9-4.4M3.4 3.6v3.4h3.4")
     val RotateLeft = icon("M4.2 10a5.8 5.8 0 1 0 1.8-4.2M3.6 4v3.4h3.4")
     val RotateRight = icon("M15.8 10a5.8 5.8 0 1 1-1.8-4.2M16.4 4v3.4h-3.4")
+    val Trim = icon(
+        "M6 6m-2.2 0a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0" +
+            "M6 14m-2.2 0a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0" +
+            "M7.8 7.3L16.5 14M7.8 12.7L16.5 6"
+    )
     val Mirror = icon("M10 2.5v15M7.2 6.8L4 10l3.2 3.2M12.8 6.8L16 10l-3.2 3.2")
     val FlipVertical = icon("M2.5 10h15M6.8 7.2L10 4l3.2 3.2M6.8 12.8L10 16l3.2-3.2")
     val Straighten = icon("M3 15h14M3 15L15.5 7.5M9.5 15a6.5 6.5 0 0 0-.93-3.34")

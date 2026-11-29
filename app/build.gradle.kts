@@ -22,8 +22,8 @@ android {
         applicationId = "app.simplifymy.gallery"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 49
-        versionName = "1.7.0"
+        versionCode = 50
+        versionName = "1.8.0"
         testInstrumentationRunner = "app.simplifymy.gallery.GalleryTestRunner"
         vectorDrawables.useSupportLibrary = true
         ndk {
@@ -136,5 +136,7 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui.compose)
     implementation(libs.media3.session)
+    implementation(libs.media3.transformer)
+    implementation(libs.media3.effect)
     implementation(libs.androidx.exifinterface)
 }

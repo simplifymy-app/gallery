@@ -7,16 +7,13 @@ import android.graphics.Paint
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
@@ -31,8 +28,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,9 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -55,18 +48,11 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.ui.component.GalleryIcons
-import app.simplifymy.gallery.ui.component.IconAction
-import app.simplifymy.gallery.ui.component.MenuEntry
-import app.simplifymy.gallery.ui.component.OverflowMenu
-import app.simplifymy.gallery.ui.component.iconSize
-import app.simplifymy.gallery.ui.theme.ControlRadius
 import app.simplifymy.gallery.ui.theme.GalleryTheme
 import java.util.Locale
 
@@ -159,7 +145,13 @@ fun EditorScreen(
         }
 
         when (state.tool) {
-            null -> TabBar(state.tab, viewModel::pickTab)
+            null -> TabBar(
+                tabs = EditorTab.entries,
+                selected = state.tab,
+                onPick = viewModel::pickTab,
+                label = { stringResource(it.labelRes) },
+                icon = { it.icon },
+            )
             EditorTool.Camera -> ToolFooter(
                 title = state.edits.camera?.let { stringResource(it.labelRes) } ?: "",
                 onCancel = viewModel::cancelTool,
@@ -196,66 +188,18 @@ private fun overlayOf(state: EditorUiState): Overlay = when {
 
 @Composable
 private fun TopBar(state: EditorUiState, viewModel: EditorViewModel) {
-    val colors = GalleryTheme.colors
-    val canSave = state.original != null && !state.saving
-    Box(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 8.dp)) {
-        Box(Modifier.align(Alignment.CenterStart)) {
-            IconAction(GalleryIcons.Close, onClick = viewModel::requestClose, label = stringResource(R.string.action_close))
-            DropdownMenu(
-                expanded = state.closeMenu,
-                onDismissRequest = viewModel::dismissCloseMenu,
-                shape = RoundedCornerShape(6.dp),
-                containerColor = colors.surfaceAlt,
-            ) {
-                MenuEntry(stringResource(R.string.editor_save_changes), onClick = viewModel::save)
-                CloseEntry(stringResource(R.string.editor_discard_changes), colors.danger, viewModel::discard)
-                MenuEntry(stringResource(R.string.action_cancel), onClick = viewModel::dismissCloseMenu)
-            }
-        }
-        Row(Modifier.align(Alignment.Center)) {
-            IconAction(
-                GalleryIcons.Undo,
-                onClick = viewModel::undo,
-                label = stringResource(R.string.action_undo),
-                tint = colors.textMuted,
-                enabled = state.canUndo,
-            )
-            IconAction(
-                GalleryIcons.Redo,
-                onClick = viewModel::redo,
-                label = stringResource(R.string.action_redo),
-                tint = colors.textMuted,
-                enabled = state.canRedo,
-            )
-        }
-        Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
-            OverflowMenu(tint = colors.textMuted) { dismiss ->
-                MenuEntry(stringResource(R.string.editor_reset_all)) {
-                    viewModel.reset()
-                    dismiss()
-                }
-            }
-            Text(
-                stringResource(R.string.action_save),
-                style = GalleryTheme.type.label.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.onAccent,
-                modifier = Modifier
-                    .padding(start = 4.dp)
-                    .alpha(if (canSave) 1f else DISABLED)
-                    .clip(RoundedCornerShape(ControlRadius))
-                    .background(colors.accent)
-                    .clickable(enabled = canSave, onClick = viewModel::save)
-                    .padding(horizontal = 16.dp, vertical = 9.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun CloseEntry(label: String, color: Color, onClick: () -> Unit) {
-    androidx.compose.material3.DropdownMenuItem(
-        text = { Text(label, style = GalleryTheme.type.body, color = color) },
-        onClick = onClick,
+    EditorTopBar(
+        canSave = state.original != null && !state.saving,
+        canUndo = state.canUndo,
+        canRedo = state.canRedo,
+        closeMenu = state.closeMenu,
+        onClose = viewModel::requestClose,
+        onDismissCloseMenu = viewModel::dismissCloseMenu,
+        onDiscard = viewModel::discard,
+        onUndo = viewModel::undo,
+        onRedo = viewModel::redo,
+        onReset = viewModel::reset,
+        onSave = viewModel::save,
     )
 }
 
@@ -414,48 +358,6 @@ private fun strokeOf(points: List<Offset>, tool: MarkupTool, ink: Int, nib: Floa
 private fun liveStroke(points: List<Offset>, tool: MarkupTool, ink: Int, nib: Float, canvas: Size, window: Rect) =
     if (tool == MarkupTool.Eraser || points.size < 2 || canvas.minDimension <= 0f) emptyList()
     else listOf(strokeOf(points, tool, ink, nib, canvas, window))
-
-@Composable
-private fun TabBar(selected: EditorTab, onPick: (EditorTab) -> Unit) {
-    val colors = GalleryTheme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .drawTopHairline(colors.hairline),
-    ) {
-        EditorTab.entries.forEach { tab ->
-            val on = tab == selected
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(58.dp)
-                    .then(if (on) Modifier.drawTopHairline(colors.accent, 2.dp) else Modifier)
-                    .clickable { onPick(tab) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Icon(
-                    tab.icon,
-                    contentDescription = stringResource(tab.labelRes),
-                    tint = if (on) colors.accent else colors.textFaint,
-                    modifier = Modifier.iconSize(19.dp),
-                )
-                Box(Modifier.height(5.dp))
-                Text(
-                    stringResource(tab.labelRes),
-                    style = GalleryTheme.type.label.scaled(0.74f),
-                    color = if (on) colors.accent else colors.textFaint,
-                    maxLines = 1,
-                )
-            }
-        }
-    }
-}
-
-private fun Modifier.drawTopHairline(color: Color, thickness: Dp = 1.dp) = drawWithContent {
-    drawContent()
-    drawRect(color = color, size = Size(size.width, thickness.toPx()))
-}
 
 private val EditorTab.icon
     get() = when (this) {

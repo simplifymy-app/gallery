@@ -9,6 +9,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import app.simplifymy.gallery.feature.about.AboutScreen
 import app.simplifymy.gallery.feature.editor.EditorScreen
+import app.simplifymy.gallery.feature.editor.VideoEditorScreen
+import app.simplifymy.gallery.core.model.MediaType
 import app.simplifymy.gallery.core.model.RECENT_BUCKET_ID
 import app.simplifymy.gallery.feature.folders.FoldersScreen
 import app.simplifymy.gallery.feature.media.MediaScreen
@@ -50,6 +52,9 @@ data class Viewer(val bucketId: Long, val mediumId: Long)
 @Serializable
 data class Editor(val mediumId: Long)
 
+@Serializable
+data class VideoEditor(val mediumId: Long)
+
 @Composable
 fun GalleryNavHost(start: Any = Folders, onExit: () -> Unit = {}) {
     val navController = rememberNavController()
@@ -89,11 +94,14 @@ fun GalleryNavHost(start: Any = Folders, onExit: () -> Unit = {}) {
         composable<Viewer> {
             ViewerScreen(
                 onBack = back,
-                onEdit = { navController.navigate(Editor(it.id)) },
+                onEdit = { navController.navigate(if (it.type == MediaType.Video) VideoEditor(it.id) else Editor(it.id)) },
             )
         }
         composable<Editor> {
             EditorScreen(onBack = back)
+        }
+        composable<VideoEditor> {
+            VideoEditorScreen(onBack = back)
         }
         composable<Search> {
             SearchScreen(

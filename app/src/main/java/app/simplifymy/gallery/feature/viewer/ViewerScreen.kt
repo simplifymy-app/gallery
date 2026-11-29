@@ -287,7 +287,7 @@ fun ViewerScreen(
         ) {
             BottomChrome(
                 scrim = state.scrim,
-                layout = state.actions.only { it !in IMAGE_ONLY || current.type == MediaType.Image },
+                layout = state.actions.only { it.fits(current.type) },
                 onAction = { action ->
                     when (action) {
                         BarAction.Share -> context.startActivity(Intent.createChooser(shareIntent(current), null))
@@ -617,7 +617,11 @@ private fun DetailRow(label: String, value: String) {
     }
 }
 
-private val IMAGE_ONLY = setOf(BarAction.Edit, BarAction.Wallpaper)
+private fun BarAction.fits(type: MediaType) = when (this) {
+    BarAction.Edit -> type != MediaType.Gif
+    BarAction.Wallpaper -> type == MediaType.Image
+    else -> true
+}
 
 private fun mimeOf(medium: Medium) = if (medium.type == MediaType.Video) "video/*" else "image/*"
 

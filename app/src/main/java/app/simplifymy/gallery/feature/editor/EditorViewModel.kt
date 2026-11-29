@@ -89,7 +89,7 @@ class EditorViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Editor>()
-    private val history = EditHistory()
+    private val history = EditHistory<PhotoEdits>()
     private var gestureStart: PhotoEdits? = null
     private var toolStart: PhotoEdits? = null
     private val _state = MutableStateFlow(EditorUiState())
@@ -339,7 +339,7 @@ class EditorViewModel @Inject constructor(
             val notice = when (place) {
                 null -> R.string.editor_save_failed
                 CopyPlace.Pictures -> R.string.editor_saved_to_pictures
-                CopyPlace.BesideOriginal -> null
+                CopyPlace.BesideOriginal, CopyPlace.Movies -> null
             }
             _state.update { it.copy(saving = false, finished = place != null, notice = notice) }
         }

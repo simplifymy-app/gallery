@@ -91,7 +91,7 @@ feature/search    search by file name
 feature/settings  every setting, ignored folders
 ```
 
-Kotlin and Jetpack Compose in a single `:app` module, with Hilt, Room, DataStore, Coil, Media3 ExoPlayer and Telephoto for zoom. Photos and videos are queried from their own MediaStore collections, never from `MediaStore.Files`, which silently drops videos under the granular media permissions. Ships in English, Ukrainian, German, Spanish, French and Portuguese; every language always has the same keys.
+Kotlin and Jetpack Compose in a single `:app` module, with Hilt, Room, DataStore, Coil, Media3 ExoPlayer, Media3 Transformer for video export and Telephoto for zoom. Photos and videos are queried from their own MediaStore collections, never from `MediaStore.Files`, which silently drops videos under the granular media permissions. Ships in English, Ukrainian, German, Spanish, French and Portuguese; every language always has the same keys.
 
 ## 📄 License
 

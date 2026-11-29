@@ -14,7 +14,7 @@ class EditHistoryTest {
 
     @Test
     fun undoAndRedoWalkTheHistory() {
-        val history = EditHistory()
+        val history = EditHistory<PhotoEdits>()
         history.record(first)
         history.record(second)
         assertEquals(second, history.undo(third))
@@ -27,7 +27,7 @@ class EditHistoryTest {
 
     @Test
     fun aNewEditClearsRedo() {
-        val history = EditHistory()
+        val history = EditHistory<PhotoEdits>()
         history.record(first)
         history.undo(second)
         assertTrue(history.canRedo)
@@ -37,7 +37,7 @@ class EditHistoryTest {
 
     @Test
     fun historyIsCapped() {
-        val history = EditHistory(limit = 3)
+        val history = EditHistory<PhotoEdits>(limit = 3)
         repeat(5) { history.record(PhotoEdits().with(Adjustment.Exposure, it)) }
         var undone = 0
         var current = PhotoEdits()

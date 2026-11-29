@@ -19,9 +19,10 @@ import java.io.OutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
-enum class CopyPlace { BesideOriginal, Pictures }
+enum class CopyPlace { BesideOriginal, Pictures, Movies }
 
 private val PICTURES = "${android.os.Environment.DIRECTORY_PICTURES}/"
+private val MOVIES = "${android.os.Environment.DIRECTORY_MOVIES}/"
 
 @Singleton
 class MediaWriter @Inject constructor(
@@ -39,15 +40,33 @@ class MediaWriter @Inject constructor(
         MediaStore.createWriteRequest(resolver, media.map(Medium::uri)).intentSender
 
     suspend fun saveCopy(source: Medium, bitmap: Bitmap): CopyPlace? = withContext(Dispatchers.IO) {
+        saveBeside(source, MediaType.Image, editedName(source.name, "jpg"), "image/jpeg", PICTURES, CopyPlace.Pictures) { output ->
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 95, output)
+        }
+    }
+
+    suspend fun saveVideoCopy(source: Medium, video: File): CopyPlace? = withContext(Dispatchers.IO) {
+        saveBeside(source, MediaType.Video, editedName(source.name, "mp4"), "video/mp4", MOVIES, CopyPlace.Movies) { output ->
+            video.inputStream().use { it.copyTo(output) }
+        }
+    }
+
+    private fun saveBeside(
+        source: Medium,
+        type: MediaType,
+        name: String,
+        mime: String,
+        fallback: String,
+        fallbackPlace: CopyPlace,
+        write: (OutputStream) -> Unit,
+    ): CopyPlace? {
         val beside = resolver.query(source.uri, arrayOf(MediaStore.MediaColumns.RELATIVE_PATH), null, null, null)
             ?.use { if (it.moveToFirst()) it.getString(0) else null }
-            ?: PICTURES
-        val name = editedName(source.name)
-        val write = { output: OutputStream -> bitmap.compress(Bitmap.CompressFormat.JPEG, 95, output); Unit }
-        when {
-            insert(MediaType.Image, name, "image/jpeg", beside, write) != null ->
-                if (beside == PICTURES) CopyPlace.Pictures else CopyPlace.BesideOriginal
-            insert(MediaType.Image, name, "image/jpeg", PICTURES, write) != null -> CopyPlace.Pictures
+            ?: fallback
+        return when {
+            insert(type, name, mime, beside, write) != null ->
+                if (beside == fallback) fallbackPlace else CopyPlace.BesideOriginal
+            insert(type, name, mime, fallback, write) != null -> fallbackPlace
             else -> null
         }
     }
@@ -106,7 +125,7 @@ class MediaWriter @Inject constructor(
     }
 }
 
-private fun editedName(name: String): String {
+private fun editedName(name: String, extension: String): String {
     val stem = name.substringBeforeLast('.', name)
-    return "${stem}_edited_${System.currentTimeMillis()}.jpg"
+    return "${stem}_edited_${System.currentTimeMillis()}.$extension"
 }

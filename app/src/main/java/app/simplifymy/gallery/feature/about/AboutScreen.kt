@@ -103,7 +103,7 @@ private val Credits = listOf(
     Credit("Jetpack Compose & Material 3", "Google", "Apache-2.0"),
     Credit("AndroidX Room, DataStore, Navigation", "Google", "Apache-2.0"),
     Credit("Hilt & Dagger", "Google", "Apache-2.0"),
-    Credit("Media3 ExoPlayer", "Google", "Apache-2.0"),
+    Credit("Media3 ExoPlayer, Transformer & Effect", "Google", "Apache-2.0"),
     Credit("Coil", "Coil Contributors", "Apache-2.0"),
     Credit("FFmpeg", "FFmpeg developers", "LGPL-2.1-or-later"),
     Credit("Telephoto", "Saket Narayan", "Apache-2.0"),
