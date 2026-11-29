@@ -54,7 +54,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("testing")
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.findByName("testing")
         }
     }
 
