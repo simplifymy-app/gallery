@@ -66,7 +66,7 @@
     <string name="setting_font">Tipo de letra</string>
     <string name="setting_interface_size">Tamanho da interface</string>
     <string name="setting_language">Idioma da app</string>
-    <string name="section_sorting">Ordenação</string>
+    <string name="section_sorting">Ordenação predefinida</string>
     <string name="setting_sort_all">Ordenar tudo por</string>
     <string name="setting_sort_direction">Direção da ordem</string>
     <string name="order_old_new">Antigo → novo</string>
@@ -180,6 +180,7 @@
     <string name="editor_saturation">Saturação</string>
     <string name="editor_saved">Guardado como cópia</string>
     <string name="action_save">Guardar</string>
+    <string name="action_next">Seguinte</string>
     <string name="action_reset">Repor</string>
     <string name="action_close">Fechar</string>
     <string name="action_rotate_left">Rodar para a esquerda</string>
@@ -428,4 +429,40 @@
         <item>PIU!</item>
         <item>+1 PATINHO</item>
     </string-array>
+
+    <string name="menu_sort_layout">Ordenação e vista</string>
+
+    <string name="menu_sort">Ordenar por</string>
+    <string name="sort_reset">Repor predefinição</string>
+    <string name="sort_reset_hint">Ordenação, agrupamento e colunas das Definições</string>
+    <string name="level_brightness">Brilho</string>
+    <string name="level_volume">Volume</string>
+    <string name="action_private">Mover para privado</string>
+    <string name="vault_title">Pastas privadas</string>
+    <string name="vault_hint">Ocultas das outras apps neste telemóvel</string>
+    <string name="vault_empty">Ainda não há nada. Selecione fotos ou pastas e escolha Mover para privado.</string>
+    <string name="vault_new_folder">Nova pasta privada</string>
+    <string name="vault_moving">A mover para privado…</string>
+    <string name="vault_moving_hint">A copiar os ficheiros; depois o Android pede para remover os originais</string>
+    <string name="vault_move_failed">Não foi possível mover alguns itens</string>
+    <string name="vault_restore_failed">Não foi possível restaurar alguns itens</string>
+    <string name="vault_delete_title">Apagar para sempre?</string>
+    <string name="vault_delete_message">Os itens selecionados serão removidos do telemóvel. Não é possível anular.</string>
+    <string name="lock_pin">PIN</string>
+    <string name="lock_password">Palavra-passe</string>
+    <string name="lock_pattern">Padrão</string>
+    <string name="lock_enter_pin">Introduza o PIN</string>
+    <string name="lock_enter_password">Introduza a palavra-passe</string>
+    <string name="lock_draw_pattern">Desenhe o padrão</string>
+    <string name="lock_choose">Bloquear pastas privadas</string>
+    <string name="lock_confirm">Repita para confirmar</string>
+    <string name="lock_too_short">Pelo menos 4 dígitos, caracteres ou pontos</string>
+    <string name="lock_mismatch">Não coincide. Comece de novo</string>
+    <string name="lock_wrong">Incorreto. Tente novamente</string>
+    <string name="lock_fingerprint">Desbloquear com impressão digital</string>
+    <string name="lock_fingerprint_hint">O PIN, a palavra-passe ou o padrão continuam a funcionar</string>
+    <string name="lock_use_fingerprint">Usar impressão digital</string>
+    <string name="lock_forgot">Esqueceu-se?</string>
+    <string name="lock_reset_title">Confirme que é você para definir um novo bloqueio</string>
+    <string name="lock_change">Alterar bloqueio</string>
 </resources>

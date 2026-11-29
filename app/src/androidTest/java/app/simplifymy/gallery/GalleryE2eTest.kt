@@ -6,6 +6,12 @@ import android.content.res.Configuration
 import android.os.LocaleList
 import java.util.Locale
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.TouchInjectionScope
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.pinch
+import kotlinx.coroutines.flow.first
+import kotlin.math.abs
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -247,6 +253,48 @@ class GalleryE2eTest {
         compose.onAllNodesWithContentDescription(str(R.string.editor_exposure)).onFirst()
             .performTouchInput { click(percentOffset(0.8f, 0.5f)) }
         awaitText("+", substring = true)
+    }
+
+    @Test
+    fun pinchingTheFoldersGridChangesFolderColumnsInSettings() {
+        val settings = SettingsRepository(context)
+        val before = runBlocking { settings.settings.first().folderColumns }
+        runBlocking { settings.setFolderColumns(3) }
+        try {
+            awaitText(MediaSeed.FOLDER)
+            compose.onRoot().performTouchInput { pinchOneStep(closer = true) }
+            compose.waitUntil(TIMEOUT) { runBlocking { settings.settings.first().folderColumns } == 4 }
+            compose.onRoot().performTouchInput { pinchOneStep(closer = false) }
+            compose.waitUntil(TIMEOUT) { runBlocking { settings.settings.first().folderColumns } == 3 }
+        } finally {
+            runBlocking { settings.setFolderColumns(before) }
+        }
+    }
+
+    @Test
+    fun pinchingAFolderChangesItsColumnsUntilReset() {
+        awaitText(MediaSeed.FOLDER)
+        compose.onNodeWithText(MediaSeed.FOLDER).performClick()
+        awaitDescription(SEEDED.first())
+        val before = thumbnailWidth()
+        compose.onRoot().performTouchInput { pinchOneStep(closer = true) }
+        compose.waitUntil(TIMEOUT) { thumbnailWidth() < before * 0.9f }
+        compose.onNodeWithContentDescription(str(R.string.action_more)).performClick()
+        awaitText(str(R.string.menu_sort_layout))
+        compose.onNodeWithText(str(R.string.menu_sort_layout)).performClick()
+        awaitText(str(R.string.sort_reset))
+        compose.onNodeWithText(str(R.string.sort_reset)).performClick()
+        compose.waitUntil(TIMEOUT) { abs(thumbnailWidth() - before) < 2f }
+    }
+
+    private fun thumbnailWidth() =
+        compose.onAllNodesWithContentDescription(SEEDED.first()).onFirst().fetchSemanticsNode().size.width.toFloat()
+
+    private fun TouchInjectionScope.pinchOneStep(closer: Boolean) {
+        val far = Offset(width * 0.35f, 0f)
+        val near = Offset(width * 0.26f, 0f)
+        val (from, to) = if (closer) far to near else near to far
+        pinch(center - from, center - to, center + from, center + to, durationMillis = 400)
     }
 
     private fun awaitDescription(description: String) =

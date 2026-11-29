@@ -19,6 +19,10 @@ import app.simplifymy.gallery.feature.settings.ActionBarsScreen
 import app.simplifymy.gallery.feature.settings.IgnoredFoldersScreen
 import app.simplifymy.gallery.feature.settings.SettingsScreen
 import app.simplifymy.gallery.feature.trash.TrashScreen
+import app.simplifymy.gallery.feature.vault.VaultFolderScreen
+import app.simplifymy.gallery.feature.vault.VaultGate
+import app.simplifymy.gallery.feature.vault.VaultScreen
+import app.simplifymy.gallery.feature.vault.VaultViewerScreen
 import app.simplifymy.gallery.feature.viewer.ViewerScreen
 import kotlinx.serialization.Serializable
 
@@ -44,6 +48,15 @@ object Trash
 object About
 
 @Serializable
+object PrivateFolders
+
+@Serializable
+data class PrivateFolder(val folderId: Long, val name: String)
+
+@Serializable
+data class PrivateViewer(val folderId: Long, val name: String, val mediumId: Long)
+
+@Serializable
 data class Media(val bucketId: Long, val title: String, val target: String? = null)
 
 @Serializable
@@ -61,6 +74,7 @@ fun GalleryNavHost(start: Any = Folders, onExit: () -> Unit = {}) {
     val openSettings = { navController.navigate(Settings) }
     val openSearch = { navController.navigate(Search) }
     val back: () -> Unit = { if (!navController.popBackStack()) onExit() }
+    val leaveVault: () -> Unit = { navController.popBackStack<Folders>(inclusive = false) }
 
     NavHost(
         navController = navController,
@@ -76,7 +90,30 @@ fun GalleryNavHost(start: Any = Folders, onExit: () -> Unit = {}) {
                 onOpenSettings = { openSettings() },
                 onOpenIgnored = { navController.navigate(IgnoredFolders) },
                 onOpenTrash = { navController.navigate(Trash) },
+                onOpenPrivate = { navController.navigate(PrivateFolders) },
             )
+        }
+        composable<PrivateFolders> {
+            VaultGate(onCancel = navController::popBackStack) {
+                VaultScreen(
+                    onBack = navController::popBackStack,
+                    onOpenFolder = { navController.navigate(PrivateFolder(it.id, it.name)) },
+                )
+            }
+        }
+        composable<PrivateFolder> { entry ->
+            val route = entry.toRoute<PrivateFolder>()
+            VaultGate(onCancel = leaveVault) {
+                VaultFolderScreen(
+                    onBack = navController::popBackStack,
+                    onOpenMedium = { navController.navigate(PrivateViewer(route.folderId, route.name, it.id)) },
+                )
+            }
+        }
+        composable<PrivateViewer> {
+            VaultGate(onCancel = leaveVault) {
+                VaultViewerScreen(onBack = navController::popBackStack)
+            }
         }
         composable<Media> { entry ->
             MediaScreen(

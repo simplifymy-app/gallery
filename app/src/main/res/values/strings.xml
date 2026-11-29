@@ -66,7 +66,7 @@
     <string name="setting_font">Font</string>
     <string name="setting_interface_size">Interface size</string>
     <string name="setting_language">App language</string>
-    <string name="section_sorting">Sorting</string>
+    <string name="section_sorting">Default sorting</string>
     <string name="setting_sort_all">Sort everything by</string>
     <string name="setting_sort_direction">Sort direction</string>
     <string name="order_old_new">Old → new</string>
@@ -180,6 +180,7 @@
     <string name="editor_saturation">Saturation</string>
     <string name="editor_saved">Saved as a copy</string>
     <string name="action_save">Save</string>
+    <string name="action_next">Next</string>
     <string name="action_reset">Reset</string>
     <string name="action_close">Close</string>
     <string name="action_rotate_left">Rotate left</string>
@@ -428,4 +429,40 @@
         <item>PEEP!</item>
         <item>+1 DUCKLING</item>
     </string-array>
+
+    <string name="menu_sort_layout">Sort and layout</string>
+
+    <string name="menu_sort">Sort by</string>
+    <string name="sort_reset">Reset to default</string>
+    <string name="sort_reset_hint">Use sorting, grouping and columns from Settings</string>
+    <string name="level_brightness">Brightness</string>
+    <string name="level_volume">Volume</string>
+    <string name="action_private">Move to private</string>
+    <string name="vault_title">Private folders</string>
+    <string name="vault_hint">Hidden from other apps on this phone</string>
+    <string name="vault_empty">Nothing here yet. Select photos or folders and choose Move to private.</string>
+    <string name="vault_new_folder">New private folder</string>
+    <string name="vault_moving">Moving to private…</string>
+    <string name="vault_moving_hint">Copying files, then Android asks to remove the originals</string>
+    <string name="vault_move_failed">Some items couldn\'t be moved</string>
+    <string name="vault_restore_failed">Some items couldn\'t be restored</string>
+    <string name="vault_delete_title">Delete forever?</string>
+    <string name="vault_delete_message">The selected items will be removed from the phone. This can\'t be undone.</string>
+    <string name="lock_pin">PIN</string>
+    <string name="lock_password">Password</string>
+    <string name="lock_pattern">Pattern</string>
+    <string name="lock_enter_pin">Enter PIN</string>
+    <string name="lock_enter_password">Enter password</string>
+    <string name="lock_draw_pattern">Draw pattern</string>
+    <string name="lock_choose">Lock private folders</string>
+    <string name="lock_confirm">Repeat to confirm</string>
+    <string name="lock_too_short">Use at least 4 digits, characters or dots</string>
+    <string name="lock_mismatch">Didn\'t match. Start again</string>
+    <string name="lock_wrong">Wrong. Try again</string>
+    <string name="lock_fingerprint">Unlock with fingerprint</string>
+    <string name="lock_fingerprint_hint">Your PIN, password or pattern still works</string>
+    <string name="lock_use_fingerprint">Use fingerprint</string>
+    <string name="lock_forgot">Forgot?</string>
+    <string name="lock_reset_title">Confirm it\'s you to set a new lock</string>
+    <string name="lock_change">Change lock</string>
 </resources>

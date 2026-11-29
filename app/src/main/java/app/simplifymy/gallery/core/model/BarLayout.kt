@@ -14,6 +14,7 @@ enum class BarAction(@StringRes val labelRes: Int) {
     Rename(R.string.action_rename),
     CopyPath(R.string.action_copy_path),
     Metadata(R.string.action_metadata),
+    Private(R.string.action_private),
     Delete(R.string.action_delete),
 }
 
@@ -45,12 +46,12 @@ data class BarLayout(
     companion object {
         val Selection = BarLayout(
             bar = listOf(BarAction.Share, BarAction.Favorite, BarAction.Copy, BarAction.Delete),
-            menu = listOf(BarAction.Move, BarAction.Rename, BarAction.CopyPath),
+            menu = listOf(BarAction.Move, BarAction.Rename, BarAction.Private, BarAction.CopyPath),
             hidden = setOf(BarAction.CopyPath),
         )
         val Viewer = BarLayout(
             bar = listOf(BarAction.Share, BarAction.Edit, BarAction.SetAs, BarAction.Delete),
-            menu = listOf(BarAction.Wallpaper, BarAction.Copy, BarAction.Move, BarAction.Rename, BarAction.Metadata),
+            menu = listOf(BarAction.Wallpaper, BarAction.Copy, BarAction.Move, BarAction.Rename, BarAction.Metadata, BarAction.Private),
         )
 
         fun decode(raw: String?, fallback: BarLayout): BarLayout {

@@ -8,6 +8,7 @@ import app.simplifymy.gallery.core.data.MediaRepository
 import app.simplifymy.gallery.core.data.MediaWriter
 import app.simplifymy.gallery.core.model.Folder
 import app.simplifymy.gallery.core.model.MediaFilter
+import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.RECENT_BUCKET_ID
 import app.simplifymy.gallery.core.model.recent
 import app.simplifymy.gallery.core.model.sortedBy
@@ -101,8 +102,16 @@ class FoldersViewModel @Inject constructor(
         if (media.isNotEmpty()) onReady(writer.trashRequest(media, trashed = true))
     }
 
+    fun selectedForPrivate(onReady: (List<Medium>, Map<Long, String>) -> Unit) = viewModelScope.launch {
+        val folders = loaded.filter { it.bucketId in selected.value }
+        val media = repository.mediaForFolders(folders.map(Folder::bucketId))
+        if (media.isNotEmpty()) onReady(media, folders.associate { it.bucketId to it.name })
+    }
+
     fun cycleFilter() = viewModelScope.launch {
         val current = settings.settings.first().mediaFilter
         settings.setMediaFilter(MediaFilter.entries[(current.ordinal + 1) % MediaFilter.entries.size])
     }
+
+    fun setColumns(columns: Int) = viewModelScope.launch { settings.setFolderColumns(columns) }
 }

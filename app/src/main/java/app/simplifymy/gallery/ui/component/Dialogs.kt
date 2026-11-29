@@ -165,6 +165,14 @@ fun TextDialog(
 }
 
 @Composable
+fun ConfirmDialog(title: String, message: String, confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    DialogCard(title, onDismiss) {
+        Text(message, style = GalleryTheme.type.body, color = GalleryTheme.colors.textMuted, modifier = Modifier.padding(top = 10.dp))
+        DialogButtons(enabled = true, onDismiss = onDismiss, onConfirm = onConfirm, confirmLabel = confirmLabel)
+    }
+}
+
+@Composable
 fun DialogButtons(
     enabled: Boolean,
     onDismiss: () -> Unit,
@@ -182,7 +190,7 @@ fun DialogButtons(
 }
 
 @Composable
-private fun DialogButton(label: String, filled: Boolean, enabled: Boolean, onClick: () -> Unit) {
+fun DialogButton(label: String, filled: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val colors = GalleryTheme.colors
     Box(
         modifier = Modifier

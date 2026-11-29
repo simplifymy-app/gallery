@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -114,4 +115,57 @@ interface FavoriteDao {
 
     @Query("DELETE FROM favorites WHERE path = :path")
     suspend fun remove(path: String)
+}
+
+@Dao
+interface FolderViewDao {
+    @Query("SELECT * FROM folder_views WHERE bucket_id = :bucketId")
+    fun observe(bucketId: Long): Flow<FolderViewEntity?>
+
+    @Query("SELECT * FROM folder_views WHERE bucket_id = :bucketId")
+    suspend fun get(bucketId: Long): FolderViewEntity?
+
+    @Upsert
+    suspend fun upsert(view: FolderViewEntity)
+
+    @Query("DELETE FROM folder_views WHERE bucket_id = :bucketId")
+    suspend fun delete(bucketId: Long)
+
+    @Transaction
+    suspend fun update(bucketId: Long, change: (FolderViewEntity) -> FolderViewEntity) =
+        upsert(change(get(bucketId) ?: FolderViewEntity(bucketId)))
+}
+
+@Dao
+interface VaultDao {
+    @Query(
+        """
+        SELECT f.id, f.name, COUNT(m.id) AS item_count,
+               (SELECT c.file FROM vault_media c WHERE c.folder_id = f.id ORDER BY c.date_taken DESC LIMIT 1) AS cover_file
+        FROM vault_folders f LEFT JOIN vault_media m ON m.folder_id = f.id
+        GROUP BY f.id ORDER BY f.name COLLATE NOCASE
+        """
+    )
+    fun folders(): Flow<List<VaultFolderRow>>
+
+    @Query("SELECT * FROM vault_media WHERE folder_id = :folderId ORDER BY date_taken DESC")
+    fun media(folderId: Long): Flow<List<VaultMediumEntity>>
+
+    @Query("SELECT * FROM vault_media WHERE id IN (:ids)")
+    suspend fun media(ids: List<Long>): List<VaultMediumEntity>
+
+    @Query("SELECT id FROM vault_folders WHERE name = :name LIMIT 1")
+    suspend fun folderId(name: String): Long?
+
+    @Insert
+    suspend fun insert(folder: VaultFolderEntity): Long
+
+    @Insert
+    suspend fun insert(medium: VaultMediumEntity): Long
+
+    @Query("DELETE FROM vault_media WHERE id IN (:ids)")
+    suspend fun delete(ids: List<Long>)
+
+    @Query("DELETE FROM vault_folders WHERE id NOT IN (SELECT folder_id FROM vault_media)")
+    suspend fun deleteEmptyFolders()
 }

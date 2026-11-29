@@ -19,8 +19,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,9 +57,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -87,6 +82,7 @@ import app.simplifymy.gallery.ui.component.ActionBar
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.feature.files.FileAction
 import app.simplifymy.gallery.feature.files.FileActions
+import app.simplifymy.gallery.feature.vault.MoveToPrivate
 import app.simplifymy.gallery.ui.formatSize
 import app.simplifymy.gallery.ui.theme.GalleryTheme
 import app.simplifymy.gallery.ui.theme.Spacing
@@ -97,7 +93,6 @@ import me.saket.telephoto.zoomable.ZoomableState
 import me.saket.telephoto.zoomable.ZoomableImageState
 import me.saket.telephoto.zoomable.rememberZoomableImageState
 import me.saket.telephoto.zoomable.rememberZoomableState
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlinx.coroutines.launch
@@ -105,21 +100,21 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val CHROME_TEXT = Color(0xFFEDEDEF)
+internal val CHROME_TEXT = Color(0xFFEDEDEF)
 private val TOP_TINT = Color(0xAE000000)
 private val BOTTOM_TINT = Color(0xB8000000)
 
-private val TOP_INSETS
+internal val TOP_INSETS
     @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
 
-private val BOTTOM_INSETS
+internal val BOTTOM_INSETS
     @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
 
-private fun topScrim(strength: Float) = Brush.verticalGradient(
+internal fun topScrim(strength: Float) = Brush.verticalGradient(
     listOf(lerp(TOP_TINT, Color.Black, strength), lerp(Color.Transparent, Color.Black, strength)),
 )
 
-private fun bottomScrim(strength: Float) = Brush.verticalGradient(
+internal fun bottomScrim(strength: Float) = Brush.verticalGradient(
     listOf(lerp(Color.Transparent, Color.Black, strength), lerp(BOTTOM_TINT, Color.Black, strength)),
 )
 
@@ -138,6 +133,7 @@ fun ViewerScreen(
     var fileAction by remember { mutableStateOf<FileAction?>(null) }
     var metadata by remember { mutableStateOf(false) }
     var wallpaper by remember { mutableStateOf(false) }
+    var privateMove by remember { mutableStateOf(false) }
     var pendingEdit by remember { mutableStateOf<Pair<Medium, MetadataEdit>?>(null) }
     val pull = remember { Animatable(0f) }
     val density = LocalDensity.current
@@ -185,8 +181,8 @@ fun ViewerScreen(
             .fillMaxSize()
             .background(Color.Black)
             .verticalSwipe(
-                enabled = { !locked },
-                onDrag = { dy -> if (!info) scope.launch { pull.snapTo(dy.coerceAtLeast(0f)) } },
+                enabled = { start, size -> !locked && !(current.type == MediaType.Video && isSideZone(start.x, size.width)) },
+                onDrag = { _, dy -> if (!info) scope.launch { pull.snapTo(dy.coerceAtLeast(0f)) } },
                 onRelease = { dy ->
                     when {
                         dy > swipeThreshold && info -> info = false
@@ -214,6 +210,8 @@ fun ViewerScreen(
                     VideoPlayer(
                         uri = medium.uri,
                         title = medium.name,
+                        resumeAt = remember(medium.id) { viewModel.resumeAt(medium) },
+                        onLeave = { position, duration -> viewModel.savePosition(medium, position, duration) },
                         controlsVisible = chrome,
                         autoplayNext = state.autoplayNextVideo,
                         backgroundPlayback = state.backgroundPlayback,
@@ -299,11 +297,23 @@ fun ViewerScreen(
                         BarAction.Rename -> fileAction = FileAction.Rename
                         BarAction.Metadata -> metadata = true
                         BarAction.Wallpaper -> wallpaper = true
+                        BarAction.Private -> privateMove = true
                         else -> Unit
                     }
                 },
             )
         }
+    }
+
+    if (privateMove) {
+        MoveToPrivate(
+            media = remember { listOf(current) },
+            onDone = {
+                privateMove = false
+                onBack()
+            },
+            onDismiss = { privateMove = false },
+        )
     }
 
     if (wallpaper) {
@@ -404,7 +414,7 @@ private const val MAX_ZOOM_OF_SCREEN = 6f
 private const val DOUBLE_TAP_ZOOM_OF_SCREEN = 2f
 
 @Composable
-private fun ZoomablePhoto(model: Any, state: ZoomableImageState, onClick: () -> Unit) {
+internal fun ZoomablePhoto(model: Any, state: ZoomableImageState, onClick: () -> Unit) {
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val doubleTap = remember { FillScreenOnDoubleTap { viewport } }
     ZoomableAsyncImage(
@@ -435,7 +445,7 @@ private class FillScreenOnDoubleTap(private val viewport: () -> IntSize) : Doubl
 }
 
 @Composable
-private fun rememberDeepZoomState(): ZoomableImageState {
+internal fun rememberDeepZoomState(): ZoomableImageState {
     var fitScale by remember { mutableFloatStateOf(0f) }
     val zoomable = rememberZoomableState(
         zoomSpec = ZoomSpec(maxZoomFactor = max(MAX_ZOOM_OF_PIXELS, fitScale * MAX_ZOOM_OF_SCREEN)),
@@ -451,34 +461,8 @@ private fun rememberDeepZoomState(): ZoomableImageState {
 
 private val SWIPE_THRESHOLD = 80.dp
 
-private fun Modifier.verticalSwipe(
-    enabled: () -> Boolean,
-    onDrag: (Float) -> Unit,
-    onRelease: (Float) -> Unit,
-) = pointerInput(Unit) {
-    awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        var total = Offset.Zero
-        var tracking = false
-        while (true) {
-            val event = awaitPointerEvent(PointerEventPass.Initial)
-            val change = event.changes.firstOrNull { it.id == down.id }
-            if (change == null || !change.pressed || event.changes.count { it.pressed } > 1) break
-            total += change.positionChange()
-            if (!tracking) {
-                if (total.getDistance() < viewConfiguration.touchSlop) continue
-                if (!enabled() || abs(total.y) < abs(total.x) * 2) break
-                tracking = true
-            }
-            change.consume()
-            onDrag(total.y)
-        }
-        if (tracking) onRelease(total.y)
-    }
-}
-
 @Composable
-private fun SystemBars(visible: Boolean) {
+internal fun SystemBars(visible: Boolean) {
     val context = LocalContext.current
     LaunchedEffect(visible) {
         val activity = context as? Activity ?: return@LaunchedEffect
@@ -504,7 +488,7 @@ private fun SystemBars(visible: Boolean) {
 }
 
 @Composable
-private fun VideoPoster(medium: Medium, onToggleChrome: () -> Unit) {
+internal fun VideoPoster(medium: Medium, onToggleChrome: () -> Unit) {
     Box(Modifier.fillMaxSize().clickable(onClick = onToggleChrome), contentAlignment = Alignment.Center) {
         AsyncImage(
             model = medium.uri,

@@ -27,6 +27,7 @@ val BarAction.icon: ImageVector
         BarAction.Rename -> GalleryIcons.Rename
         BarAction.CopyPath -> GalleryIcons.Link
         BarAction.Metadata -> GalleryIcons.Tag
+        BarAction.Private -> GalleryIcons.Lock
         BarAction.Delete -> GalleryIcons.Trash
     }
 

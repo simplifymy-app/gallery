@@ -5,6 +5,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -148,5 +151,33 @@ private val ARROW_LIFT = BaselineShift(0.12f)
 private fun centeredArrows(text: String): AnnotatedString = buildAnnotatedString {
     text.forEach { char ->
         if (char == ARROW) withStyle(SpanStyle(baselineShift = ARROW_LIFT)) { append(char) } else append(char)
+    }
+}
+
+@Composable
+fun ToggleRow(label: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val colors = GalleryTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onChange(!checked) }
+            .padding(horizontal = Spacing.screen, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = GalleryTheme.type.body, color = colors.text)
+            Text(hint, style = GalleryTheme.type.meta, color = colors.textFaint)
+        }
+        Box(
+            modifier = Modifier
+                .size(width = 40.dp, height = 23.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(if (checked) colors.accent else colors.surfaceAlt)
+                .padding(2.5.dp),
+            contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
+        ) {
+            Box(Modifier.size(18.dp).clip(CircleShape).background(if (checked) colors.onAccent else colors.textFaint))
+        }
     }
 }

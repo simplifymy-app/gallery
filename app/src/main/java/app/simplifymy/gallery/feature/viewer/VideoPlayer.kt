@@ -108,14 +108,17 @@ fun VideoPlayer(
     panorama: Panorama? = null,
     controlsBottom: Dp = VIDEO_CONTROLS_BOTTOM,
     scrim: Float = 0f,
+    resumeAt: Long = 0L,
+    onLeave: (position: Long, duration: Long) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val player = remember(uri) { ExoPlayer.Builder(context, GalleryRenderersFactory(context), DefaultMediaSourceFactory(context, AviFirstExtractorsFactory())).build() }
     val currentAutoplayNext by rememberUpdatedState(autoplayNext)
     val currentOnEnded by rememberUpdatedState(onEnded)
+    val currentOnLeave by rememberUpdatedState(onLeave)
     var playing by rememberSaveable(uri) { mutableStateOf(true) }
     var muted by rememberSaveable { mutableStateOf(false) }
-    var position by rememberSaveable(uri) { mutableLongStateOf(0L) }
+    var position by rememberSaveable(uri) { mutableLongStateOf(resumeAt) }
     var duration by remember { mutableLongStateOf(0L) }
     var ratio by remember { mutableFloatStateOf(16f / 9f) }
     var speed by rememberSaveable { mutableFloatStateOf(1f) }
@@ -124,6 +127,10 @@ fun VideoPlayer(
     val zoom = rememberZoomableState()
     var skip by remember(uri) { mutableStateOf<Skip?>(null) }
     var viewportWidth by remember { mutableIntStateOf(0) }
+    var viewportHeight by remember { mutableIntStateOf(0) }
+    val levels = rememberLevels()
+    var shownLevel by remember { mutableStateOf<Pair<Level, Float>?>(null) }
+    var levelAtStart by remember { mutableFloatStateOf(0f) }
     val zoomOnDoubleTap = remember { DoubleClickToZoomListener.cycle() }
 
     fun skip(direction: Int) {
@@ -178,6 +185,7 @@ fun VideoPlayer(
         }
         player.addListener(listener)
         onDispose {
+            currentOnLeave(player.currentPosition, player.duration)
             player.removeListener(listener)
             player.release()
         }
@@ -189,6 +197,7 @@ fun VideoPlayer(
 
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         if (!backgroundPlayback) player.pause()
+        currentOnLeave(player.currentPosition, player.duration)
     }
 
     if (backgroundPlayback) PlaybackSessionEffect(player)
@@ -201,7 +210,23 @@ fun VideoPlayer(
         }
     }
 
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(
+        modifier
+            .fillMaxSize()
+            .onSizeChanged { viewportHeight = it.height }
+            .verticalSwipe(
+                enabled = { start, size -> panorama == null && (zoom.zoomFraction ?: 0f) < 0.01f && isSideZone(start.x, size.width) },
+                onDrag = { start, dy ->
+                    val level = if (start.x < viewportWidth / 2f) Level.Brightness else Level.Volume
+                    if (shownLevel?.first != level) levelAtStart = levels.get(level)
+                    val value = (levelAtStart - dy / viewportHeight.coerceAtLeast(1)).coerceIn(0f, 1f)
+                    levels.set(level, value)
+                    shownLevel = level to value
+                },
+                onRelease = { shownLevel = null },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
         if (panorama != null) {
             PanoramaVideo(player, panorama, onTap = onToggleChrome)
         } else BoxWithConstraints(
@@ -255,7 +280,9 @@ fun VideoPlayer(
             )
         }
 
-        AnimatedVisibility(visible = controlsVisible && !failed, enter = fadeIn(), exit = fadeOut()) {
+        shownLevel?.let { (level, value) -> LevelIndicator(level, value, Modifier.align(Alignment.TopCenter).padding(top = 96.dp)) }
+
+        AnimatedVisibility(visible = controlsVisible && !failed && shownLevel == null, enter = fadeIn(), exit = fadeOut()) {
             Box(
                 modifier = Modifier
                     .size(64.dp)
@@ -318,6 +345,27 @@ fun VideoPlayer(
                         },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun LevelIndicator(level: Level, value: Float, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .background(Color(0x99000000), RoundedCornerShape(ControlRadius))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        val icon = when {
+            level == Level.Brightness -> GalleryIcons.Brightness
+            value == 0f -> GalleryIcons.VolumeOff
+            else -> GalleryIcons.VolumeOn
+        }
+        Icon(icon, contentDescription = stringResource(level.labelRes), tint = CHROME, modifier = Modifier.iconSize(18.dp))
+        Box(Modifier.size(width = 120.dp, height = 3.dp).background(Color(0x59EDEDEF), RoundedCornerShape(2.dp))) {
+            Box(Modifier.fillMaxWidth(value).height(3.dp).background(GalleryTheme.colors.accent, RoundedCornerShape(2.dp)))
         }
     }
 }

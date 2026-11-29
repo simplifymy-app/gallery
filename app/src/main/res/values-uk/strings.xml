@@ -66,7 +66,7 @@
     <string name="setting_font">Шрифт</string>
     <string name="setting_interface_size">Розмір інтерфейсу</string>
     <string name="setting_language">Мова застосунку</string>
-    <string name="section_sorting">Сортування</string>
+    <string name="section_sorting">Типове сортування</string>
     <string name="setting_sort_all">Сортувати все за</string>
     <string name="setting_sort_direction">Напрямок сортування</string>
     <string name="order_old_new">Старі → нові</string>
@@ -180,6 +180,7 @@
     <string name="editor_saturation">Насиченість</string>
     <string name="editor_saved">Збережено як копію</string>
     <string name="action_save">Зберегти</string>
+    <string name="action_next">Далі</string>
     <string name="action_reset">Скинути</string>
     <string name="action_close">Закрити</string>
     <string name="action_rotate_left">Повернути ліворуч</string>
@@ -428,4 +429,40 @@
         <item>ПІ!</item>
         <item>+1 КАЧЕНЯ</item>
     </string-array>
+
+    <string name="menu_sort_layout">Сортування й вигляд</string>
+
+    <string name="menu_sort">Сортувати за</string>
+    <string name="sort_reset">Скинути до типових</string>
+    <string name="sort_reset_hint">Сортування, групування й колонки з Налаштувань</string>
+    <string name="level_brightness">Яскравість</string>
+    <string name="level_volume">Гучність</string>
+    <string name="action_private">Перенести в приватне</string>
+    <string name="vault_title">Приватні папки</string>
+    <string name="vault_hint">Сховані від інших застосунків на цьому телефоні</string>
+    <string name="vault_empty">Тут поки порожньо. Виберіть фото або папки й натисніть «Перенести в приватне».</string>
+    <string name="vault_new_folder">Нова приватна папка</string>
+    <string name="vault_moving">Переносимо в приватне…</string>
+    <string name="vault_moving_hint">Копіюємо файли, потім Android попросить видалити оригінали</string>
+    <string name="vault_move_failed">Деякі елементи не вдалося перенести</string>
+    <string name="vault_restore_failed">Деякі елементи не вдалося відновити</string>
+    <string name="vault_delete_title">Видалити назавжди?</string>
+    <string name="vault_delete_message">Вибрані елементи буде видалено з телефону. Це не можна скасувати.</string>
+    <string name="lock_pin">PIN</string>
+    <string name="lock_password">Пароль</string>
+    <string name="lock_pattern">Ключ</string>
+    <string name="lock_enter_pin">Введіть PIN</string>
+    <string name="lock_enter_password">Введіть пароль</string>
+    <string name="lock_draw_pattern">Намалюйте ключ</string>
+    <string name="lock_choose">Захист приватних папок</string>
+    <string name="lock_confirm">Повторіть для підтвердження</string>
+    <string name="lock_too_short">Щонайменше 4 цифри, символи або точки</string>
+    <string name="lock_mismatch">Не збігається. Почніть спочатку</string>
+    <string name="lock_wrong">Неправильно. Спробуйте ще</string>
+    <string name="lock_fingerprint">Розблоковувати відбитком</string>
+    <string name="lock_fingerprint_hint">PIN, пароль або ключ теж працюватимуть</string>
+    <string name="lock_use_fingerprint">Відбиток пальця</string>
+    <string name="lock_forgot">Забули?</string>
+    <string name="lock_reset_title">Підтвердьте, що це ви, щоб задати новий захист</string>
+    <string name="lock_change">Змінити захист</string>
 </resources>

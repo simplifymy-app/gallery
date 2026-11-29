@@ -16,9 +16,9 @@ data class Medium(
     val type: MediaType,
     val durationMs: Long,
     val isFavorite: Boolean,
+    val uri: Uri = mediaUri(id, type),
 ) : Sortable {
     override val typeRank: Int get() = type.ordinal
-    val uri: Uri get() = mediaUri(id, type)
 }
 
 data class Folder(

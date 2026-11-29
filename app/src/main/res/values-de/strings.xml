@@ -66,7 +66,7 @@
     <string name="setting_font">Schriftart</string>
     <string name="setting_interface_size">Größe der Oberfläche</string>
     <string name="setting_language">App-Sprache</string>
-    <string name="section_sorting">Sortierung</string>
+    <string name="section_sorting">Standardsortierung</string>
     <string name="setting_sort_all">Alles sortieren nach</string>
     <string name="setting_sort_direction">Sortierrichtung</string>
     <string name="order_old_new">Alt → neu</string>
@@ -180,6 +180,7 @@
     <string name="editor_saturation">Sättigung</string>
     <string name="editor_saved">Als Kopie gespeichert</string>
     <string name="action_save">Speichern</string>
+    <string name="action_next">Weiter</string>
     <string name="action_reset">Zurücksetzen</string>
     <string name="action_close">Schließen</string>
     <string name="action_rotate_left">Nach links drehen</string>
@@ -428,4 +429,40 @@
         <item>PIEP!</item>
         <item>+1 KÜKEN</item>
     </string-array>
+
+    <string name="menu_sort_layout">Sortierung und Ansicht</string>
+
+    <string name="menu_sort">Sortieren nach</string>
+    <string name="sort_reset">Auf Standard zurücksetzen</string>
+    <string name="sort_reset_hint">Sortierung, Gruppierung und Spalten aus den Einstellungen</string>
+    <string name="level_brightness">Helligkeit</string>
+    <string name="level_volume">Lautstärke</string>
+    <string name="action_private">In Privat verschieben</string>
+    <string name="vault_title">Private Ordner</string>
+    <string name="vault_hint">Vor anderen Apps auf diesem Handy verborgen</string>
+    <string name="vault_empty">Noch nichts hier. Wähle Fotos oder Ordner und tippe auf „In Privat verschieben“.</string>
+    <string name="vault_new_folder">Neuer privater Ordner</string>
+    <string name="vault_moving">Wird nach Privat verschoben…</string>
+    <string name="vault_moving_hint">Dateien werden kopiert, dann fragt Android, ob die Originale entfernt werden dürfen</string>
+    <string name="vault_move_failed">Einige Elemente konnten nicht verschoben werden</string>
+    <string name="vault_restore_failed">Einige Elemente konnten nicht wiederhergestellt werden</string>
+    <string name="vault_delete_title">Endgültig löschen?</string>
+    <string name="vault_delete_message">Die ausgewählten Elemente werden vom Handy entfernt. Das lässt sich nicht rückgängig machen.</string>
+    <string name="lock_pin">PIN</string>
+    <string name="lock_password">Passwort</string>
+    <string name="lock_pattern">Muster</string>
+    <string name="lock_enter_pin">PIN eingeben</string>
+    <string name="lock_enter_password">Passwort eingeben</string>
+    <string name="lock_draw_pattern">Muster zeichnen</string>
+    <string name="lock_choose">Private Ordner sperren</string>
+    <string name="lock_confirm">Zur Bestätigung wiederholen</string>
+    <string name="lock_too_short">Mindestens 4 Ziffern, Zeichen oder Punkte</string>
+    <string name="lock_mismatch">Stimmt nicht überein. Neu beginnen</string>
+    <string name="lock_wrong">Falsch. Versuch es nochmal</string>
+    <string name="lock_fingerprint">Mit Fingerabdruck entsperren</string>
+    <string name="lock_fingerprint_hint">PIN, Passwort oder Muster funktionieren weiterhin</string>
+    <string name="lock_use_fingerprint">Fingerabdruck</string>
+    <string name="lock_forgot">Vergessen?</string>
+    <string name="lock_reset_title">Bestätige, dass du es bist, um eine neue Sperre festzulegen</string>
+    <string name="lock_change">Sperre ändern</string>
 </resources>

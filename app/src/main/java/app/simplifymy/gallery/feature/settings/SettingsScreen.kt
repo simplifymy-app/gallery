@@ -49,6 +49,8 @@ import app.simplifymy.gallery.R
 import app.simplifymy.gallery.core.model.Folder
 import app.simplifymy.gallery.core.model.Grouping
 import app.simplifymy.gallery.core.model.ScrollDirection
+import app.simplifymy.gallery.core.model.FOLDER_COLUMN_RANGE
+import app.simplifymy.gallery.core.model.MEDIA_COLUMN_RANGE
 import app.simplifymy.gallery.core.model.SortKey
 import app.simplifymy.gallery.core.settings.GallerySettings
 import app.simplifymy.gallery.feature.editor.ValueSlider
@@ -59,6 +61,7 @@ import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.MediaThumbnail
 import app.simplifymy.gallery.ui.component.MenuStepper
 import app.simplifymy.gallery.ui.component.SegmentedPicker
+import app.simplifymy.gallery.ui.component.ToggleRow
 import app.simplifymy.gallery.ui.component.iconSize
 import app.simplifymy.gallery.ui.formatCount
 import app.simplifymy.gallery.ui.formatSize
@@ -75,7 +78,6 @@ import app.simplifymy.gallery.ui.theme.ThemeMode
 import app.simplifymy.gallery.ui.theme.ThumbnailSpacing
 import kotlin.math.roundToInt
 
-private val COLUMN_RANGE = 2..6
 private const val CONTACT_URL = "https://www.simplifymy.app/contact/"
 
 @Composable
@@ -185,19 +187,19 @@ fun SettingsScreen(
                 MenuStepper(
                     label = stringResource(R.string.setting_folder_columns),
                     value = settings.folderColumns,
-                    range = COLUMN_RANGE,
+                    range = FOLDER_COLUMN_RANGE,
                     modifier = Modifier.padding(horizontal = Spacing.screen),
                     onChange = viewModel::setFolderColumns,
                 )
                 MenuStepper(
                     label = stringResource(R.string.setting_media_columns),
                     value = settings.mediaColumns,
-                    range = COLUMN_RANGE,
+                    range = MEDIA_COLUMN_RANGE,
                     modifier = Modifier.padding(horizontal = Spacing.screen),
                     onChange = viewModel::setMediaColumns,
                 )
                 PickerRow(stringResource(R.string.setting_group_media)) {
-                    SegmentedPicker(Grouping.entries, settings.grouping, viewModel::setGrouping) { it.name }
+                    SegmentedPicker(Grouping.entries, settings.grouping, viewModel::setGrouping) { stringResource(it.labelRes) }
                 }
                 PickerRow(stringResource(R.string.setting_scroll_direction)) {
                     SegmentedPicker(
@@ -593,33 +595,5 @@ private fun SliderRow(label: String, hint: String, percent: Int, onChange: (Int)
             onEnd = {},
             labelWidth = 0.dp,
         )
-    }
-}
-
-@Composable
-private fun ToggleRow(label: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    val colors = GalleryTheme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onChange(!checked) }
-            .padding(horizontal = Spacing.screen, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(label, style = GalleryTheme.type.body, color = colors.text)
-            Text(hint, style = GalleryTheme.type.meta, color = colors.textFaint)
-        }
-        Box(
-            modifier = Modifier
-                .size(width = 40.dp, height = 23.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(if (checked) colors.accent else colors.surfaceAlt)
-                .padding(2.5.dp),
-            contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
-        ) {
-            Box(Modifier.size(18.dp).clip(CircleShape).background(if (checked) colors.onAccent else colors.textFaint))
-        }
     }
 }

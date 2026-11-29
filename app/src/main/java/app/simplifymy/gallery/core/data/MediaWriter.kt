@@ -23,6 +23,7 @@ enum class CopyPlace { BesideOriginal, Pictures, Movies }
 
 private val PICTURES = "${android.os.Environment.DIRECTORY_PICTURES}/"
 private val MOVIES = "${android.os.Environment.DIRECTORY_MOVIES}/"
+private val DOWNLOADS = "${android.os.Environment.DIRECTORY_DOWNLOADS}/"
 
 @Singleton
 class MediaWriter @Inject constructor(
@@ -64,10 +65,17 @@ class MediaWriter @Inject constructor(
             ?.use { if (it.moveToFirst()) it.getString(0) else null }
             ?: fallback
         return when {
-            insert(type, name, mime, beside, write) != null ->
+            insert(type, name, mime, beside, write = write) != null ->
                 if (beside == fallback) fallbackPlace else CopyPlace.BesideOriginal
-            insert(type, name, mime, fallback, write) != null -> fallbackPlace
+            insert(type, name, mime, fallback, write = write) != null -> fallbackPlace
             else -> null
+        }
+    }
+
+    suspend fun restore(file: File, type: MediaType, name: String, mime: String, folder: String, dateTaken: Long): Boolean = withContext(Dispatchers.IO) {
+        val fallback = if (type == MediaType.Video) MOVIES else PICTURES
+        listOf(folder, fallback).any { target ->
+            insert(type, name, mime, target, dateTaken) { output -> file.inputStream().use { it.copyTo(output) } } != null
         }
     }
 
@@ -104,9 +112,19 @@ class MediaWriter @Inject constructor(
         }.getOrDefault(false)
     }
 
-    private fun insert(type: MediaType, name: String, mime: String, folder: String, write: (OutputStream) -> Unit): Uri? {
-        val collection = if (type == MediaType.Video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-        else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+    private fun insert(
+        type: MediaType,
+        name: String,
+        mime: String,
+        folder: String,
+        dateTaken: Long? = null,
+        write: (OutputStream) -> Unit,
+    ): Uri? {
+        val collection = when {
+            folder.startsWith(DOWNLOADS) -> MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            type == MediaType.Video -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            else -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        }
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
             put(MediaStore.MediaColumns.MIME_TYPE, mime)
@@ -120,8 +138,15 @@ class MediaWriter @Inject constructor(
             resolver.delete(uri, null, null)
             return null
         }
+        if (dateTaken != null) backdate(uri, dateTaken)
         resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
         return uri
+    }
+
+    private fun backdate(uri: Uri, time: Long) {
+        resolver.query(uri, arrayOf(MediaStore.MediaColumns.DATA), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0)?.let { File(it).setLastModified(time) }
+        }
     }
 }
 

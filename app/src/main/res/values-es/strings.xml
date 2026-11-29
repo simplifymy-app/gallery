@@ -66,7 +66,7 @@
     <string name="setting_font">Fuente</string>
     <string name="setting_interface_size">Tamaño de la interfaz</string>
     <string name="setting_language">Idioma de la app</string>
-    <string name="section_sorting">Orden</string>
+    <string name="section_sorting">Orden predeterminado</string>
     <string name="setting_sort_all">Ordenar todo por</string>
     <string name="setting_sort_direction">Dirección de orden</string>
     <string name="order_old_new">Antiguo → nuevo</string>
@@ -180,6 +180,7 @@
     <string name="editor_saturation">Saturación</string>
     <string name="editor_saved">Guardado como copia</string>
     <string name="action_save">Guardar</string>
+    <string name="action_next">Siguiente</string>
     <string name="action_reset">Restablecer</string>
     <string name="action_close">Cerrar</string>
     <string name="action_rotate_left">Girar a la izquierda</string>
@@ -428,4 +429,40 @@
         <item>¡PÍO!</item>
         <item>+1 PATITO</item>
     </string-array>
+
+    <string name="menu_sort_layout">Orden y vista</string>
+
+    <string name="menu_sort">Ordenar por</string>
+    <string name="sort_reset">Restablecer predeterminado</string>
+    <string name="sort_reset_hint">Orden, agrupación y columnas de Ajustes</string>
+    <string name="level_brightness">Brillo</string>
+    <string name="level_volume">Volumen</string>
+    <string name="action_private">Mover a privado</string>
+    <string name="vault_title">Carpetas privadas</string>
+    <string name="vault_hint">Ocultas para otras apps de este teléfono</string>
+    <string name="vault_empty">Aún no hay nada. Selecciona fotos o carpetas y elige Mover a privado.</string>
+    <string name="vault_new_folder">Nueva carpeta privada</string>
+    <string name="vault_moving">Moviendo a privado…</string>
+    <string name="vault_moving_hint">Se copian los archivos y luego Android pide quitar los originales</string>
+    <string name="vault_move_failed">No se pudieron mover algunos elementos</string>
+    <string name="vault_restore_failed">No se pudieron restaurar algunos elementos</string>
+    <string name="vault_delete_title">¿Eliminar para siempre?</string>
+    <string name="vault_delete_message">Los elementos seleccionados se quitarán del teléfono. No se puede deshacer.</string>
+    <string name="lock_pin">PIN</string>
+    <string name="lock_password">Contraseña</string>
+    <string name="lock_pattern">Patrón</string>
+    <string name="lock_enter_pin">Introduce el PIN</string>
+    <string name="lock_enter_password">Introduce la contraseña</string>
+    <string name="lock_draw_pattern">Dibuja el patrón</string>
+    <string name="lock_choose">Bloquear carpetas privadas</string>
+    <string name="lock_confirm">Repite para confirmar</string>
+    <string name="lock_too_short">Al menos 4 dígitos, caracteres o puntos</string>
+    <string name="lock_mismatch">No coincide. Empieza de nuevo</string>
+    <string name="lock_wrong">Incorrecto. Inténtalo de nuevo</string>
+    <string name="lock_fingerprint">Desbloquear con huella</string>
+    <string name="lock_fingerprint_hint">El PIN, la contraseña o el patrón siguen funcionando</string>
+    <string name="lock_use_fingerprint">Usar huella</string>
+    <string name="lock_forgot">¿Lo olvidaste?</string>
+    <string name="lock_reset_title">Confirma que eres tú para crear un bloqueo nuevo</string>
+    <string name="lock_change">Cambiar bloqueo</string>
 </resources>

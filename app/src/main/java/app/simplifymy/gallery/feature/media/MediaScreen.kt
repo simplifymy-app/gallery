@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.platform.LocalConfiguration
+import app.simplifymy.gallery.core.model.MEDIA_COLUMN_RANGE
 import app.simplifymy.gallery.core.model.GridItem
 import app.simplifymy.gallery.core.model.HeaderKind
 import java.time.format.DateTimeFormatter
@@ -83,9 +84,12 @@ import app.simplifymy.gallery.feature.files.FileAction
 import app.simplifymy.gallery.feature.files.FileActions
 import app.simplifymy.gallery.feature.files.FolderRename
 import app.simplifymy.gallery.feature.files.FolderToRename
+import app.simplifymy.gallery.feature.vault.MoveToPrivate
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.ActionBar
 import app.simplifymy.gallery.ui.component.IconAction
+import app.simplifymy.gallery.ui.component.pinchColumns
+import app.simplifymy.gallery.ui.component.rememberPinchColumns
 import app.simplifymy.gallery.ui.component.MenuEntry
 import app.simplifymy.gallery.ui.component.OverflowMenu
 import app.simplifymy.gallery.ui.component.MediaThumbnail
@@ -124,11 +128,14 @@ fun MediaScreen(
     val density = LocalDensity.current
     var fileAction by remember { mutableStateOf<FileAction?>(null) }
     var renamingFolder by remember { mutableStateOf(false) }
+    var arranging by remember { mutableStateOf(false) }
+    var privateMove by remember { mutableStateOf(false) }
     var dragAnchor by remember { mutableStateOf<Long?>(null) }
     var dragPoint by remember { mutableStateOf(Offset.Zero) }
     var autoScroll by remember { mutableFloatStateOf(0f) }
     var slid by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
+    val pinch = rememberPinchColumns(state.settings.mediaColumns, MEDIA_COLUMN_RANGE, viewModel::setColumns)
     val openOrToggle: (Medium) -> Unit = { if (state.selecting) viewModel.toggle(it.id) else onOpenMedium(it) }
     val currentTap by rememberUpdatedState<(Long) -> Unit> { id ->
         state.items.firstNotNullOfOrNull { (it as? GridItem.Item)?.medium?.takeIf { m -> m.id == id } }?.let(openOrToggle)
@@ -179,8 +186,9 @@ fun MediaScreen(
                     )
                     OverflowMenu(Modifier.island(overlay)) { dismiss ->
                         MenuEntry(stringResource(R.string.menu_refresh)) { dismiss(); viewModel.refresh() }
-                        MenuEntry(stringResource(R.string.menu_group_by), value = stringResource(state.settings.grouping.labelRes)) {
-                            viewModel.cycleGrouping()
+                        MenuEntry(stringResource(R.string.menu_sort_layout)) {
+                            dismiss()
+                            arranging = true
                         }
                         if (!state.recent) {
                             MenuEntry(stringResource(R.string.menu_rename_folder)) { dismiss(); renamingFolder = true }
@@ -212,9 +220,9 @@ fun MediaScreen(
             modifier = Modifier.weight(1f),
         ) {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(state.settings.mediaColumns),
+                columns = GridCells.Fixed(pinch.columns),
                 state = gridState,
-                modifier = Modifier.fillMaxSize().gridGestures(
+                modifier = Modifier.fillMaxSize().pinchColumns(pinch).gridGestures(
                     grid = gridState,
                     onTap = { id -> currentTap(id) },
                     onLongPress = { id ->
@@ -298,6 +306,7 @@ fun MediaScreen(
                         BarAction.Move -> fileAction = FileAction.Move
                         BarAction.Rename -> fileAction = FileAction.Rename
                         BarAction.CopyPath -> viewModel.copySelectedPaths { context.copyToClipboard(it) }
+                        BarAction.Private -> privateMove = true
                         BarAction.Delete -> trashLauncher.launch(
                             IntentSenderRequest.Builder(viewModel.trashSelected()).build()
                         )
@@ -309,6 +318,29 @@ fun MediaScreen(
                     .padding(vertical = Spacing.base),
             )
         }
+    }
+
+    if (arranging) {
+        LayoutDialog(
+            settings = state.settings,
+            custom = state.view.custom,
+            onSort = viewModel::setSorting,
+            onGroup = viewModel::setGrouping,
+            onColumns = viewModel::setColumns,
+            onReset = viewModel::resetView,
+            onDismiss = { arranging = false },
+        )
+    }
+
+    if (privateMove) {
+        MoveToPrivate(
+            media = remember { viewModel.selectedMedia() },
+            onDone = {
+                privateMove = false
+                viewModel.clearSelection()
+            },
+            onDismiss = { privateMove = false },
+        )
     }
 
     FolderRename(

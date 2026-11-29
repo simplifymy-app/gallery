@@ -7,14 +7,17 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import app.simplifymy.gallery.core.data.MediaRepository
 import app.simplifymy.gallery.core.data.MediaWriter
 import app.simplifymy.gallery.core.media.MediaPaths
+import app.simplifymy.gallery.core.model.FolderView
 import app.simplifymy.gallery.core.model.GridItem
 import app.simplifymy.gallery.core.model.Grouping
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.RECENT_BUCKET_ID
 import app.simplifymy.gallery.core.model.ScrollDirection
+import app.simplifymy.gallery.core.model.Sorting
 import app.simplifymy.gallery.core.model.grouped
 import app.simplifymy.gallery.core.model.shellQuoted
 import app.simplifymy.gallery.core.model.sortedBy
+import app.simplifymy.gallery.core.model.with
 import app.simplifymy.gallery.core.settings.GallerySettings
 import app.simplifymy.gallery.core.settings.SettingsRepository
 import app.simplifymy.gallery.navigation.Media
@@ -27,7 +30,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import androidx.navigation.toRoute
@@ -40,6 +42,7 @@ data class MediaUiState(
     val totalSize: Long = 0,
     val selected: Set<Long> = emptySet(),
     val settings: GallerySettings = GallerySettings(),
+    val view: FolderView = FolderView(),
     val recent: Boolean = false,
     val target: String? = null,
     val refreshing: Boolean = false,
@@ -65,12 +68,14 @@ class MediaViewModel @Inject constructor(
     private var positions = emptyMap<Long, Int>()
     private var rangeBase = emptySet<Long>()
 
-    private val arranged = settings.settings.flatMapLatest { config ->
+    private val view = repository.folderView(route.bucketId)
+
+    private val arranged = combine(settings.settings, view, GallerySettings::with).flatMapLatest { config ->
         repository.mediaIn(route.bucketId, config.mediaFilter).map { media -> media.arranged(config) }
     }.flowOn(Dispatchers.Default)
 
     val state: StateFlow<MediaUiState> =
-        combine(arranged, selected, refreshing) { library, picked, busy ->
+        combine(arranged, view, selected, refreshing) { library, folderView, picked, busy ->
             loaded = library.sorted
             positions = library.positions
             MediaUiState(
@@ -80,6 +85,7 @@ class MediaViewModel @Inject constructor(
                 totalSize = library.totalSize,
                 selected = picked,
                 settings = library.settings,
+                view = folderView,
                 recent = route.bucketId == RECENT_BUCKET_ID,
                 target = route.target,
                 refreshing = busy,
@@ -117,10 +123,13 @@ class MediaViewModel @Inject constructor(
     fun trashSelected(): android.content.IntentSender =
         writer.trashRequest(loaded.filter { it.id in selected.value }, trashed = true)
 
-    fun cycleGrouping() = viewModelScope.launch {
-        val next = Grouping.entries[(settings.settings.first().grouping.ordinal + 1) % Grouping.entries.size]
-        settings.setGrouping(next)
-    }
+    fun setGrouping(grouping: Grouping) = viewModelScope.launch { repository.setFolderGrouping(route.bucketId, grouping) }
+
+    fun setSorting(sorting: Sorting) = viewModelScope.launch { repository.setFolderSorting(route.bucketId, sorting) }
+
+    fun setColumns(columns: Int) = viewModelScope.launch { repository.setFolderColumns(route.bucketId, columns) }
+
+    fun resetView() = viewModelScope.launch { repository.resetFolderView(route.bucketId) }
 
     fun selectedMedia(): List<Medium> = loaded.filter { it.id in selected.value }
 

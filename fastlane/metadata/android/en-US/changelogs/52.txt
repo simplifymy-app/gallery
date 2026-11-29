@@ -1,0 +1,13 @@
+Add private folders, per-folder sorting and layout, and video gestures
+
+Photos, videos or whole folders can now be moved into private folders that other apps on the phone can't see. Each folder in the grid can also keep its own  sorting, grouping and number of columns.
+
+- Private folders: move items or whole folders out of the gallery into app storage, locked with a PIN, password or pattern and optional fingerprint; forgotten codes reset through the phone's own lock; screenshots are blocked inside and the lock comes back whenever the app goes to the background
+- Restoring puts items back in their original folder with their original date, Download/ included
+- Sort and layout: one dialog in the folder menu for sorting, grouping and media columns (2 to 8), saved per folder, with Reset to default; Settings now holds the defaults
+- Pinch to change columns on the folders screen and inside a folder; the grid follows the fingers and the new size is saved when they lift
+- Videos longer than a minute resume where they stopped; swipe up or down on the left or right third of the screen to change brightness or volume
+- Pinned folders show a bigger pin on a darker backdrop that follows the interface size and corner settings (#32)
+- Lock screens have Next, Save and Unlock buttons instead of relying on the keyboard
+- Group by labels in Settings are translated
+- Database moves to version 4 with tables for folder views and private folders

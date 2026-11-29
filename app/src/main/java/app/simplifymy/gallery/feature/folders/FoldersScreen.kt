@@ -29,8 +29,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.core.model.Folder
+import app.simplifymy.gallery.core.model.Medium
+import app.simplifymy.gallery.feature.vault.MoveToPrivate
 import app.simplifymy.gallery.core.model.MediaFilter
 import app.simplifymy.gallery.feature.files.FolderRename
 import app.simplifymy.gallery.feature.files.FolderToRename
@@ -58,6 +58,10 @@ import app.simplifymy.gallery.feature.files.newFolderPath
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.TextDialog
 import app.simplifymy.gallery.ui.component.IconAction
+import app.simplifymy.gallery.ui.component.iconSize
+import app.simplifymy.gallery.ui.component.pinchColumns
+import app.simplifymy.gallery.ui.component.rememberPinchColumns
+import app.simplifymy.gallery.core.model.FOLDER_COLUMN_RANGE
 import app.simplifymy.gallery.ui.component.MediaThumbnail
 import app.simplifymy.gallery.ui.component.MenuEntry
 import app.simplifymy.gallery.ui.component.OverflowMenu
@@ -79,6 +83,7 @@ fun FoldersScreen(
     onOpenSettings: () -> Unit,
     onOpenIgnored: () -> Unit,
     onOpenTrash: () -> Unit,
+    onOpenPrivate: () -> Unit,
     viewModel: FoldersViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -89,6 +94,7 @@ fun FoldersScreen(
     BackHandler(enabled = state.selecting, onBack = viewModel::clearSelection)
     var renaming by remember { mutableStateOf<FolderToRename?>(null) }
     var creating by remember { mutableStateOf(false) }
+    var privateMove by remember { mutableStateOf<Pair<List<Medium>, Map<Long, String>>?>(null) }
     val labelled = state.settings.showFolderNames
     val below = state.settings.detailsPlacement == DetailsPlacement.Below
     val gap = state.settings.thumbnailSpacing.gap
@@ -99,6 +105,7 @@ fun FoldersScreen(
     val folders = state.folders.map { if (it.isRecent) it.copy(name = recentName) else it }
     var barHeight by remember { mutableStateOf(0.dp) }
     val gridState = rememberLazyGridState()
+    val pinch = rememberPinchColumns(state.settings.folderColumns, FOLDER_COLUMN_RANGE, viewModel::setColumns)
     val density = LocalDensity.current
 
     val bar: @Composable () -> Unit = {
@@ -154,6 +161,7 @@ fun FoldersScreen(
                 MenuEntry(stringResource(R.string.menu_refresh)) { dismiss(); viewModel.refresh() }
                 MenuEntry(stringResource(R.string.menu_show), value = stringResource(state.settings.mediaFilter.labelRes)) { viewModel.cycleFilter() }
                 MenuEntry(stringResource(R.string.setting_ignored)) { dismiss(); onOpenIgnored() }
+                MenuEntry(stringResource(R.string.vault_title)) { dismiss(); onOpenPrivate() }
                 MenuEntry(stringResource(R.string.trash_title)) { dismiss(); onOpenTrash() }
                 MenuEntry(stringResource(R.string.menu_settings)) { dismiss(); onOpenSettings() }
             }
@@ -179,9 +187,9 @@ fun FoldersScreen(
             modifier = Modifier.weight(1f),
         ) {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(state.settings.folderColumns),
+                columns = GridCells.Fixed(pinch.columns),
                 state = gridState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().pinchColumns(pinch),
                 contentPadding = PaddingValues(start = gap, end = gap, top = if (overlay) barHeight else 0.dp),
                 horizontalArrangement = Arrangement.spacedBy(gap),
                 verticalArrangement = Arrangement.spacedBy(if (captioned && below) gap + 14.dp else gap),
@@ -196,7 +204,7 @@ fun FoldersScreen(
                         showName = labelled,
                         showDetails = state.settings.showFolderDetails,
                         below = below,
-                        compact = state.settings.folderColumns >= 4,
+                        compact = pinch.columns >= 4,
                         onClick = {
                             if (state.selecting) viewModel.toggle(folder.bucketId) else onOpenFolder(folder)
                         },
@@ -233,6 +241,9 @@ fun FoldersScreen(
                     })
                 }
                 IconAction(GalleryIcons.Hide, onClick = viewModel::ignoreSelected, label = stringResource(R.string.action_ignore))
+                IconAction(GalleryIcons.Lock, label = stringResource(R.string.action_private), onClick = {
+                    viewModel.selectedForPrivate { media, names -> privateMove = media to names }
+                })
                 IconAction(GalleryIcons.Trash, label = stringResource(R.string.action_delete), onClick = {
                     viewModel.trashSelected { sender ->
                         trashLauncher.launch(IntentSenderRequest.Builder(sender).build())
@@ -240,6 +251,18 @@ fun FoldersScreen(
                 })
             }
         }
+    }
+
+    privateMove?.let { (media, names) ->
+        MoveToPrivate(
+            media = media,
+            folderNames = names,
+            onDone = {
+                privateMove = null
+                viewModel.clearSelection()
+            },
+            onDismiss = { privateMove = null },
+        )
     }
 
     FolderRename(
@@ -318,12 +341,14 @@ private fun PinBadge(modifier: Modifier = Modifier) {
         contentDescription = stringResource(R.string.pinned),
         tint = Color(0xFFEDEDEF),
         modifier = modifier
+            .padding(6.dp)
+            .background(PIN_BACKDROP, RoundedCornerShape(GalleryTheme.corners.radius))
             .padding(5.dp)
-            .background(Color(0x8C000000), CircleShape)
-            .padding(4.dp)
-            .size(12.dp),
+            .iconSize(16.dp),
     )
 }
+
+private val PIN_BACKDROP = Color(0xB3000000)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

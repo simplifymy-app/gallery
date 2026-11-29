@@ -8,6 +8,7 @@ import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import app.simplifymy.gallery.core.data.MediaRepository
 import app.simplifymy.gallery.core.data.MediaWriter
+import app.simplifymy.gallery.core.data.PlaybackPositions
 import app.simplifymy.gallery.core.data.WallpaperSetter
 import app.simplifymy.gallery.core.data.WallpaperTarget
 import app.simplifymy.gallery.core.media.MediaDetails
@@ -16,6 +17,8 @@ import app.simplifymy.gallery.core.media.MetadataEdit
 import app.simplifymy.gallery.core.model.BarLayout
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.sortedBy
+import app.simplifymy.gallery.core.model.with
+import app.simplifymy.gallery.core.settings.GallerySettings
 import app.simplifymy.gallery.core.settings.SettingsRepository
 import app.simplifymy.gallery.navigation.Viewer
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,13 +53,14 @@ class ViewerViewModel @Inject constructor(
     private val detailsLoader: MediaDetailsLoader,
     private val settings: SettingsRepository,
     private val wallpapers: WallpaperSetter,
+    private val positions: PlaybackPositions,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Viewer>()
     private val details = MutableStateFlow(MediaDetails())
 
-    private val library = settings.settings.flatMapLatest { config ->
+    private val library = combine(settings.settings, repository.folderView(route.bucketId), GallerySettings::with).flatMapLatest { config ->
         repository.mediaIn(route.bucketId, config.mediaFilter).map { media ->
             val sorted = media.sortedBy(config.sorting)
             ViewerUiState(
@@ -94,6 +98,10 @@ class ViewerViewModel @Inject constructor(
     fun setWallpaper(medium: Medium, target: WallpaperTarget, onDone: (Boolean) -> Unit) = viewModelScope.launch {
         onDone(wallpapers.set(medium, target))
     }
+
+    fun resumeAt(medium: Medium): Long = positions.get(medium.id)
+
+    fun savePosition(medium: Medium, position: Long, duration: Long) = positions.save(medium.id, position, duration)
 
     fun trash(medium: Medium): IntentSender = writer.trashRequest(listOf(medium), trashed = true)
 }

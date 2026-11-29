@@ -12,6 +12,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import app.simplifymy.gallery.core.settings.AppIconManager
+import app.simplifymy.gallery.core.vault.VaultLock
 import app.simplifymy.gallery.feature.permission.MediaPermissionGate
 import app.simplifymy.gallery.feature.viewer.OpenedMediaScreen
 import app.simplifymy.gallery.feature.viewer.openedMedium
@@ -30,9 +31,12 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var appIcons: AppIconManager
 
+    @Inject lateinit var vaultLock: VaultLock
+
     override fun onStop() {
         super.onStop()
         appIcons.flush()
+        if (!isChangingConfigurations) vaultLock.lock()
     }
 
     override fun attachBaseContext(base: Context) {

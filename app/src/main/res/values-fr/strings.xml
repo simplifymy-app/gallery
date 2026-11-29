@@ -66,7 +66,7 @@
     <string name="setting_font">Police</string>
     <string name="setting_interface_size">Taille de l’interface</string>
     <string name="setting_language">Langue de l’app</string>
-    <string name="section_sorting">Tri</string>
+    <string name="section_sorting">Tri par défaut</string>
     <string name="setting_sort_all">Tout trier par</string>
     <string name="setting_sort_direction">Sens du tri</string>
     <string name="order_old_new">Ancien → récent</string>
@@ -180,6 +180,7 @@
     <string name="editor_saturation">Saturation</string>
     <string name="editor_saved">Enregistré comme copie</string>
     <string name="action_save">Enregistrer</string>
+    <string name="action_next">Suivant</string>
     <string name="action_reset">Réinitialiser</string>
     <string name="action_close">Fermer</string>
     <string name="action_rotate_left">Pivoter à gauche</string>
@@ -428,4 +429,40 @@
         <item>PIOU !</item>
         <item>+1 CANETON</item>
     </string-array>
+
+    <string name="menu_sort_layout">Tri et affichage</string>
+
+    <string name="menu_sort">Trier par</string>
+    <string name="sort_reset">Rétablir par défaut</string>
+    <string name="sort_reset_hint">Tri, regroupement et colonnes des Paramètres</string>
+    <string name="level_brightness">Luminosité</string>
+    <string name="level_volume">Volume</string>
+    <string name="action_private">Déplacer vers privé</string>
+    <string name="vault_title">Dossiers privés</string>
+    <string name="vault_hint">Masqués aux autres applis de ce téléphone</string>
+    <string name="vault_empty">Rien pour l’instant. Sélectionnez des photos ou des dossiers et choisissez Déplacer vers privé.</string>
+    <string name="vault_new_folder">Nouveau dossier privé</string>
+    <string name="vault_moving">Déplacement vers privé…</string>
+    <string name="vault_moving_hint">Copie des fichiers, puis Android demande de supprimer les originaux</string>
+    <string name="vault_move_failed">Certains éléments n’ont pas pu être déplacés</string>
+    <string name="vault_restore_failed">Certains éléments n’ont pas pu être restaurés</string>
+    <string name="vault_delete_title">Supprimer définitivement ?</string>
+    <string name="vault_delete_message">Les éléments sélectionnés seront supprimés du téléphone. Action irréversible.</string>
+    <string name="lock_pin">PIN</string>
+    <string name="lock_password">Mot de passe</string>
+    <string name="lock_pattern">Schéma</string>
+    <string name="lock_enter_pin">Saisissez le PIN</string>
+    <string name="lock_enter_password">Saisissez le mot de passe</string>
+    <string name="lock_draw_pattern">Dessinez le schéma</string>
+    <string name="lock_choose">Verrouiller les dossiers privés</string>
+    <string name="lock_confirm">Répétez pour confirmer</string>
+    <string name="lock_too_short">Au moins 4 chiffres, caractères ou points</string>
+    <string name="lock_mismatch">Ne correspond pas. Recommencez</string>
+    <string name="lock_wrong">Incorrect. Réessayez</string>
+    <string name="lock_fingerprint">Déverrouiller par empreinte</string>
+    <string name="lock_fingerprint_hint">Le PIN, le mot de passe ou le schéma restent valables</string>
+    <string name="lock_use_fingerprint">Empreinte</string>
+    <string name="lock_forgot">Oublié ?</string>
+    <string name="lock_reset_title">Confirmez votre identité pour définir un nouveau verrou</string>
+    <string name="lock_change">Changer le verrou</string>
 </resources>

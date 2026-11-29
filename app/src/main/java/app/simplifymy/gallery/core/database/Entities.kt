@@ -2,6 +2,7 @@ package app.simplifymy.gallery.core.database
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
@@ -27,6 +28,46 @@ data class IgnoredFolderEntity(
 
 @Entity(tableName = "pinned_folders")
 data class PinnedFolderEntity(@PrimaryKey @ColumnInfo(name = "bucket_id") val bucketId: Long)
+
+@Entity(tableName = "folder_views")
+data class FolderViewEntity(
+    @PrimaryKey @ColumnInfo(name = "bucket_id") val bucketId: Long,
+    @ColumnInfo(name = "sort_key") val sortKey: String? = null,
+    @ColumnInfo(name = "sort_descending") val sortDescending: Boolean? = null,
+    val grouping: String? = null,
+    val columns: Int? = null,
+)
+
+@Entity(tableName = "vault_folders")
+data class VaultFolderEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+)
+
+@Entity(
+    tableName = "vault_media",
+    foreignKeys = [ForeignKey(VaultFolderEntity::class, ["id"], ["folder_id"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("folder_id")],
+)
+data class VaultMediumEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "folder_id") val folderId: Long,
+    val file: String,
+    val name: String,
+    @ColumnInfo(name = "original_path") val originalPath: String,
+    val mime: String,
+    val type: Int,
+    val size: Long,
+    @ColumnInfo(name = "date_taken") val dateTaken: Long,
+    @ColumnInfo(name = "duration_ms") val durationMs: Long,
+)
+
+data class VaultFolderRow(
+    val id: Long,
+    val name: String,
+    @ColumnInfo(name = "item_count") val itemCount: Int,
+    @ColumnInfo(name = "cover_file") val coverFile: String?,
+)
 
 @Entity(tableName = "favorites")
 data class FavoriteEntity(@PrimaryKey val path: String)

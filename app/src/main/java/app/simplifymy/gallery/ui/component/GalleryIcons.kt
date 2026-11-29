@@ -110,6 +110,7 @@ object GalleryIcons {
     val AlignLeft = icon("M3.5 5h13M3.5 8.5h8M3.5 12h13M3.5 15.5h8")
     val AlignCenter = icon("M3.5 5h13M6 8.5h8M3.5 12h13M6 15.5h8")
     val AlignRight = icon("M3.5 5h13M8.5 8.5h8M3.5 12h13M8.5 15.5h8")
+    val Fingerprint = icon("M5.6 15.8A8 8 0 0 1 4 10.5a6 6 0 0 1 12 0v.5M8.3 17.2C7.5 15.5 7 13.4 7 10.5a3 3 0 0 1 6 0c0 2.4.4 4.3 1.2 5.8M10 10.5c0 2.9.6 5.2 1.8 7")
     val Add = icon("M10 4v12M4 10h12")
     val Play = icon("M7 4.5l8 5.5-8 5.5z", filled = true)
     val Trash = icon("M3 6h14M8 6V4h4v2M5.5 6l.8 10.5h7.4L14.5 6")

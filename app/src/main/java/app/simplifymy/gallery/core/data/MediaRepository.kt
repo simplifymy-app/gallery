@@ -4,6 +4,8 @@ import android.net.Uri
 
 import app.simplifymy.gallery.core.database.FavoriteDao
 import app.simplifymy.gallery.core.database.FolderRow
+import app.simplifymy.gallery.core.database.FolderViewDao
+import app.simplifymy.gallery.core.database.FolderViewEntity
 import app.simplifymy.gallery.core.database.IgnoredFolderDao
 import app.simplifymy.gallery.core.database.IgnoredFolderEntity
 import app.simplifymy.gallery.core.database.MediaDao
@@ -15,10 +17,14 @@ import app.simplifymy.gallery.core.media.MediaStoreScanner
 import app.simplifymy.gallery.core.media.MetadataEdit
 import app.simplifymy.gallery.core.model.Folder
 import app.simplifymy.gallery.core.model.FolderEntry
+import app.simplifymy.gallery.core.model.FolderView
+import app.simplifymy.gallery.core.model.Grouping
 import app.simplifymy.gallery.core.model.MediaFilter
 import app.simplifymy.gallery.core.model.MediaType
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.RECENT_BUCKET_ID
+import app.simplifymy.gallery.core.model.SortKey
+import app.simplifymy.gallery.core.model.Sorting
 import app.simplifymy.gallery.core.model.mediaUri
 import app.simplifymy.gallery.core.model.renamedFolderPath
 import kotlinx.coroutines.flow.Flow
@@ -35,6 +41,7 @@ class MediaRepository @Inject constructor(
     private val favorites: FavoriteDao,
     private val ignored: IgnoredFolderDao,
     private val pinned: PinnedFolderDao,
+    private val views: FolderViewDao,
     private val scanner: MediaStoreScanner,
     private val paths: MediaPaths,
     private val writer: MediaWriter,
@@ -65,6 +72,17 @@ class MediaRepository @Inject constructor(
 
     suspend fun setPinned(bucketIds: List<Long>, pin: Boolean) =
         if (pin) pinned.addAll(bucketIds.map(::PinnedFolderEntity)) else pinned.removeAll(bucketIds)
+
+    fun folderView(bucketId: Long): Flow<FolderView> = views.observe(bucketId).map { it?.toFolderView() ?: FolderView() }
+
+    suspend fun setFolderSorting(bucketId: Long, sorting: Sorting) =
+        views.update(bucketId) { it.copy(sortKey = sorting.key.name, sortDescending = sorting.descending) }
+
+    suspend fun setFolderGrouping(bucketId: Long, grouping: Grouping) = views.update(bucketId) { it.copy(grouping = grouping.name) }
+
+    suspend fun setFolderColumns(bucketId: Long, columns: Int) = views.update(bucketId) { it.copy(columns = columns) }
+
+    suspend fun resetFolderView(bucketId: Long) = views.delete(bucketId)
 
     fun mediaIn(bucketId: Long, filter: MediaFilter): Flow<List<Medium>> =
         (if (bucketId == RECENT_BUCKET_ID) media.recent(filter.types) else media.mediaIn(bucketId, filter.types)).withFavorites()
@@ -116,12 +134,17 @@ class MediaRepository @Inject constructor(
 
     suspend fun renameFolder(bucketId: Long, items: List<Medium>, target: String): Long? {
         val wasPinned = bucketId in pinned.ids().first()
+        val view = views.get(bucketId)
         val moved = move(items, target) == items.size
         sync()
         val renamed = media.bucketIdOf(target)
-        if (wasPinned && renamed != null) {
-            pinned.addAll(listOf(PinnedFolderEntity(renamed)))
-            if (moved) pinned.removeAll(listOf(bucketId))
+        if (renamed != null) {
+            if (wasPinned) pinned.addAll(listOf(PinnedFolderEntity(renamed)))
+            if (view != null) views.upsert(view.copy(bucketId = renamed))
+            if (moved) {
+                pinned.removeAll(listOf(bucketId))
+                views.delete(bucketId)
+            }
         }
         return renamed.takeIf { moved }
     }
@@ -164,6 +187,12 @@ private fun MediumEntity.toMedium(isFavorite: Boolean) = Medium(
     type = MediaType.entries[type],
     durationMs = durationMs,
     isFavorite = isFavorite,
+)
+
+private fun FolderViewEntity.toFolderView() = FolderView(
+    sorting = SortKey.entries.firstOrNull { it.name == sortKey }?.let { Sorting(it, sortDescending ?: true) },
+    grouping = Grouping.entries.firstOrNull { it.name == grouping },
+    columns = columns,
 )
 
 private fun FolderRow.toFolder(isPinned: Boolean) = Folder(
