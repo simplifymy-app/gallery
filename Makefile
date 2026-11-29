@@ -3,6 +3,7 @@ SDK      ?= $(HOME)/Library/Android/sdk
 ADB      := $(SDK)/platform-tools/adb
 EMULATOR := $(SDK)/emulator/emulator
 VERSION  := $(shell sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+CHANGELOG := fastlane/metadata/android/en-US/changelogs/$(shell sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts).txt
 DIST     := dist
 APK      := $(DIST)/simplify-gallery-$(VERSION).apk
 AAB      := $(DIST)/simplify-gallery-$(VERSION).aab
@@ -99,6 +100,7 @@ test: #runs the unit tests
 tag: #tags HEAD as v<version> with its commit message and pushes it, which publishes a release
 	@test -z "$$(git status --porcelain --untracked-files=no)" || { echo "commit your changes first"; exit 1; }
 	@! git rev-parse -q --verify "refs/tags/v$(VERSION)" >/dev/null || { echo "v$(VERSION) already exists, bump the version first"; exit 1; }
+	@test -n "$$(git show "HEAD:$(CHANGELOG)" 2>/dev/null)" || { echo "$(CHANGELOG) is missing or empty in HEAD, write what changed and commit it"; exit 1; }
 	@git log -1 --format=%B | git tag -a "v$(VERSION)" -F -
 	@git push origin "v$(VERSION)"
 	@echo "pushed v$(VERSION), the release workflow builds and publishes it"

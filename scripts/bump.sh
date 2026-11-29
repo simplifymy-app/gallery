@@ -39,3 +39,25 @@ sed -e "s/versionName = \"$CURRENT\"/versionName = \"$NEXT\"/" \
     -e "s/versionCode = $CODE\$/versionCode = $NEXT_CODE/" $GRADLE > $GRADLE.tmp
 mv $GRADLE.tmp $GRADLE
 echo "$CURRENT ($CODE) -> $NEXT ($NEXT_CODE)"
+
+CHANGELOG=fastlane/metadata/android/en-US/changelogs/$NEXT_CODE.txt
+LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+mkdir -p "$(dirname "$CHANGELOG")"
+for sha in $(git log --no-merges --format=%H ${LAST_TAG:+"$LAST_TAG"..}HEAD); do
+  case "$(git log -1 --format=%s "$sha")" in ci:*|docs:*) continue ;; esac
+  git log -1 --format=%B "$sha" | grep -v '^- Bump version to ' || true
+  echo
+done | awk '
+  NF == 0 { blank = 1; next }
+  {
+    separator = (total > 0 && blank) ? "\n" : ""
+    if (total + length(separator) + length($0) + 1 > 500) exit
+    printf "%s%s\n", separator, $0
+    total += length(separator) + length($0) + 1
+    blank = 0
+  }' > "$CHANGELOG"
+if [ -s "$CHANGELOG" ]; then
+  echo "wrote $CHANGELOG from the commits since ${LAST_TAG:-the first commit}, review it"
+else
+  echo "created an empty $CHANGELOG, write what changed (500 characters at most) before tagging"
+fi

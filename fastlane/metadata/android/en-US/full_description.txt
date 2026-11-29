@@ -1,0 +1,33 @@
+A gallery that opens on your folders, the way they are on the phone, instead of a timeline someone sorted for you. Photos and videos are read straight from MediaStore and never leave the device: the app does not ask for internet access, so there is nothing to send and nowhere to send it.
+
+Free. No ads, no account, no analytics, no crash reporting.
+
+<b>Folders</b>
+Every folder with photos or videos, with its cover, item count and size. Pin the ones you open most, ignore the ones you never want to see. Optionally a Recent tile first, with everything newest first.
+
+<b>Media</b>
+A grid per folder or across everything, grouped by day or month, sorted by date taken, modified, name, size or type, filtered to images or videos.
+
+<b>Viewer</b>
+Pinch and double-tap zoom, swipe between items, swipe up for details with camera, exposure, size, dimensions and path, swipe down to close. Set a photo as the wallpaper.
+
+<b>Video</b>
+Built-in player with seeking, mute, playback speed from 0.25× to 2×, and autoplay of the next video in the folder.
+
+<b>Edit</b>
+Crop, rotate, mirror, straighten and fix perspective. Light and colour sliders, tone curve, colour mix, split tone. Presets, retro camera looks, film effects, markup and text. Saved as a copy, the original stays.
+
+<b>Select and manage</b>
+Long press to start, keep holding and slide to select a run. Share, favourite, copy, move or delete many at once. Create and rename folders, rename files in place. Android asks before anything you didn't create is changed.
+
+<b>Trash</b>
+Deleting goes to the system's own trash, so a deleted photo can come back.
+
+<b>Search</b>
+Find any photo or video by file name.
+
+<b>Make it yours</b>
+Light, dark or pure black, five accents, text contrast, corner radius, four fonts, text size, six app icons, grid columns, spacing, square or original thumbnails, scroll direction.
+
+<b>Language</b>
+English, Ukrainian, German, Spanish, French and Portuguese, picked in the app regardless of the system.
