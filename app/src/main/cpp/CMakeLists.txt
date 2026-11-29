@@ -8,8 +8,8 @@ endif ()
 
 add_library(galleryffmpeg SHARED ffmpeg_video.c)
 target_include_directories(galleryffmpeg PRIVATE "${FFMPEG_DIR}/include")
-target_compile_options(galleryffmpeg PRIVATE -Os -ffunction-sections -fdata-sections)
-target_link_options(galleryffmpeg PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL -Wl,-Bsymbolic)
+target_compile_options(galleryffmpeg PRIVATE -Os -ffunction-sections -fdata-sections "-ffile-prefix-map=${CMAKE_SOURCE_DIR}=cpp")
+target_link_options(galleryffmpeg PRIVATE -Wl,--build-id=none -Wl,--gc-sections -Wl,--exclude-libs,ALL -Wl,-Bsymbolic)
 target_link_libraries(galleryffmpeg
     "${FFMPEG_DIR}/lib/libavcodec.a"
     "${FFMPEG_DIR}/lib/libavutil.a"

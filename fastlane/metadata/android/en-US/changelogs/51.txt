@@ -1,0 +1,7 @@
+Make the FFmpeg decoders build reproducibly
+
+F-Droid rebuilds the app from source and compares it with the APK on the GitHub release. The two differed only in libgalleryffmpeg.so: the library carried the absolute path of the machine that built it and a build  ID derived from that path.
+
+- Map the FFmpeg source path to a fixed one when compiling, so the library no longer depends on where it was built
+- Build the native library without a build ID
+- No changes to features

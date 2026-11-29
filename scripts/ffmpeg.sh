@@ -17,6 +17,7 @@ out="$root/ffmpeg/android"
 if [ ! -d "$src" ]; then
     git clone --depth 1 --branch "$VERSION" https://github.com/FFmpeg/FFmpeg.git "$src"
 fi
+source_maps="-ffile-prefix-map=$src=ffmpeg -ffile-prefix-map=$(cd "$src" && pwd -P)=ffmpeg"
 
 decoders=""
 for decoder in $DECODERS; do decoders="$decoders --enable-decoder=$decoder"; done
@@ -37,7 +38,7 @@ for abi in $ABIS; do
             --cc="$toolchain/$target$api-clang" \
             --nm="$toolchain/llvm-nm" --ar="$toolchain/llvm-ar" \
             --ranlib="$toolchain/llvm-ranlib" --strip="$toolchain/llvm-strip" \
-            --extra-cflags="-ffunction-sections -fdata-sections" \
+            --extra-cflags="-ffunction-sections -fdata-sections $source_maps" \
             --enable-static --disable-shared --enable-pic --enable-small \
             --disable-everything --disable-autodetect --enable-pthreads \
             --disable-programs --disable-doc --disable-network \
