@@ -83,6 +83,7 @@
     <string name="setting_scroll_direction">Dirección de desplazamiento</string>
     <string name="setting_overlay_ui">Superponer la barra superior</string>
     <string name="setting_overlay_ui_hint">Los medios se desplazan bajo el título y los botones, que conservan su propio fondo</string>
+    <string name="setting_touch_feedback">Resaltado al tocar</string>
     <string name="setting_show_details">Mostrar detalles</string>
     <string name="setting_show_details_hint">Desactivado, las miniaturas se agrupan sin etiquetas</string>
     <string name="setting_folder_size">Mostrar tamaño y número de la carpeta</string>

@@ -49,6 +49,7 @@ class SettingsViewModel @Inject constructor(
     fun setFont(value: GalleryFont) = update { repository.setFont(value) }
     fun setTextScale(value: TextScale) = update { repository.setTextScale(value) }
     fun setCorners(value: CornerStyle) = update { repository.setCorners(value) }
+    fun setTouchFeedback(value: Boolean) = update { repository.setTouchFeedback(value) }
 
     fun setAppIcon(value: AppIcon) = update {
         repository.setAppIcon(value)

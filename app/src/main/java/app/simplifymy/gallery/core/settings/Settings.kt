@@ -42,6 +42,7 @@ data class GallerySettings(
     val font: GalleryFont = GalleryFont.System,
     val textScale: TextScale = TextScale.Default,
     val corners: CornerStyle = CornerStyle.Default,
+    val touchFeedback: Boolean = true,
     val appIcon: AppIcon = AppIcon.Carbon,
     val folderColumns: Int = 3,
     val mediaColumns: Int = 3,
@@ -78,6 +79,7 @@ private object Keys {
     val font = stringPreferencesKey("font")
     val textScale = stringPreferencesKey("text_scale")
     val corners = stringPreferencesKey("corners")
+    val touchFeedback = booleanPreferencesKey("touch_feedback")
     val appIcon = stringPreferencesKey("app_icon")
     val folderColumns = intPreferencesKey("folder_columns")
     val mediaColumns = intPreferencesKey("media_columns")
@@ -119,6 +121,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             font = p.enum(Keys.font, defaults.font),
             textScale = p.enum(Keys.textScale, defaults.textScale),
             corners = p.enum(Keys.corners, defaults.corners),
+            touchFeedback = p[Keys.touchFeedback] ?: defaults.touchFeedback,
             appIcon = p.enum(Keys.appIcon, defaults.appIcon),
             folderColumns = p[Keys.folderColumns] ?: defaults.folderColumns,
             mediaColumns = p[Keys.mediaColumns] ?: defaults.mediaColumns,
@@ -156,6 +159,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setFont(value: GalleryFont) = put(Keys.font, value.name)
     suspend fun setTextScale(value: TextScale) = put(Keys.textScale, value.name)
     suspend fun setCorners(value: CornerStyle) = put(Keys.corners, value.name)
+    suspend fun setTouchFeedback(value: Boolean) = put(Keys.touchFeedback, value)
     suspend fun setAppIcon(value: AppIcon) = put(Keys.appIcon, value.name)
     suspend fun setFolderColumns(value: Int) = put(Keys.folderColumns, value)
     suspend fun setMediaColumns(value: Int) = put(Keys.mediaColumns, value)

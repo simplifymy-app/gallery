@@ -138,6 +138,12 @@ fun SettingsScreen(
                 PickerRow(stringResource(R.string.setting_corner_radius)) {
                     SegmentedPicker(CornerStyle.entries, settings.corners, viewModel::setCorners) { it.label }
                 }
+                ToggleRow(
+                    stringResource(R.string.setting_touch_feedback),
+                    hint = null,
+                    settings.touchFeedback,
+                    viewModel::setTouchFeedback,
+                )
             }
 
             Section(stringResource(R.string.setting_app_icon)) {

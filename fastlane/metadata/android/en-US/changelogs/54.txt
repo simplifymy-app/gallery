@@ -1,0 +1,7 @@
+Show a highlight while buttons and rows are pressed
+
+Buttons, the back arrow, the ⋮ menu and settings rows showed no visual response to a touch. The press  highlight was drawn black at 10% opacity, which can't be seen on the dark theme and is barely visible on the light one.
+
+- Pressed controls now light up in the theme's text colour, so the highlight is visible in light, dark and black themes
+- Settings → Theme has a Touch highlight switch to turn it off; it is on by default
+- Tapping a video's poster to show or hide the controls doesn't flash the whole screen

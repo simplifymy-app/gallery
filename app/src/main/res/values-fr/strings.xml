@@ -83,6 +83,7 @@
     <string name="setting_scroll_direction">Sens de défilement</string>
     <string name="setting_overlay_ui">Superposer la barre du haut</string>
     <string name="setting_overlay_ui_hint">Les médias défilent sous le titre et les boutons, qui gardent leur propre fond</string>
+    <string name="setting_touch_feedback">Effet au toucher</string>
     <string name="setting_show_details">Afficher les détails</string>
     <string name="setting_show_details_hint">Désactivé, les vignettes sont serrées sans libellés</string>
     <string name="setting_folder_size">Afficher la taille et le nombre</string>

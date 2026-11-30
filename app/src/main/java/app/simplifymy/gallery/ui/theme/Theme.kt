@@ -1,7 +1,11 @@
 package app.simplifymy.gallery.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material.ripple.RippleAlpha
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -38,12 +42,14 @@ object GalleryTheme {
         @Composable @ReadOnlyComposable get() = Spacing.hitTarget * LocalIconScale.current
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GalleryTheme(
     mode: ThemeMode = ThemeMode.System,
     accent: Color = Accent.Indigo.color,
     contrast: Contrast = Contrast.Normal,
     corners: CornerStyle = CornerStyle.Default,
+    touchFeedback: Boolean = true,
     font: GalleryFont = GalleryFont.SpaceGrotesk,
     textScale: TextScale = TextScale.Default,
     content: @Composable () -> Unit,
@@ -59,6 +65,9 @@ fun GalleryTheme(
         LocalType provides type,
         LocalCorners provides corners,
         LocalIconScale provides textScale.iconFactor,
+        LocalRippleConfiguration provides remember(colors, touchFeedback) {
+            RippleConfiguration(colors.text, if (touchFeedback) PressGlow else NoGlow)
+        },
     ) {
         MaterialTheme(
             colorScheme = colors.toMaterial(dark),
@@ -67,6 +76,15 @@ fun GalleryTheme(
         )
     }
 }
+
+private val PressGlow = RippleAlpha(
+    pressedAlpha = 0.16f,
+    focusedAlpha = 0.12f,
+    draggedAlpha = 0.12f,
+    hoveredAlpha = 0.08f,
+)
+
+private val NoGlow = RippleAlpha(0f, 0f, 0f, 0f)
 
 private fun GalleryColors.toMaterial(dark: Boolean) = (if (dark) darkColorScheme() else lightColorScheme()).copy(
     primary = accent,

@@ -83,6 +83,7 @@
     <string name="setting_scroll_direction">Scroll direction</string>
     <string name="setting_overlay_ui">Overlay the top bar</string>
     <string name="setting_overlay_ui_hint">Media scrolls under the title and buttons, which keep their own islands</string>
+    <string name="setting_touch_feedback">Touch highlight</string>
     <string name="setting_show_details">Show details</string>
     <string name="setting_show_details_hint">Off packs the tiles together with no labels</string>
     <string name="setting_folder_size">Show folder size and count</string>

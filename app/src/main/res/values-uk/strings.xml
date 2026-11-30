@@ -83,6 +83,7 @@
     <string name="setting_scroll_direction">Напрямок прокручування</string>
     <string name="setting_overlay_ui">Панель поверх сітки</string>
     <string name="setting_overlay_ui_hint">Медіа прокручується під назвою та кнопками, які лишаються на власних острівцях</string>
+    <string name="setting_touch_feedback">Підсвітка дотику</string>
     <string name="setting_show_details">Показувати підписи</string>
     <string name="setting_show_details_hint">Вимкнено — плитки щільно, без підписів</string>
     <string name="setting_folder_size">Показувати розмір і кількість</string>

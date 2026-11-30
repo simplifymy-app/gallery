@@ -489,7 +489,7 @@ internal fun SystemBars(visible: Boolean) {
 
 @Composable
 internal fun VideoPoster(medium: Medium, onToggleChrome: () -> Unit) {
-    Box(Modifier.fillMaxSize().clickable(onClick = onToggleChrome), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().clickable(interactionSource = null, indication = null, onClick = onToggleChrome), contentAlignment = Alignment.Center) {
         AsyncImage(
             model = medium.uri,
             contentDescription = null,

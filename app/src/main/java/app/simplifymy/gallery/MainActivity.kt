@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
                 accent = Color(settings.accentArgb),
                 contrast = settings.contrast,
                 corners = settings.corners,
+                touchFeedback = settings.touchFeedback,
                 font = settings.font,
                 textScale = settings.textScale,
             ) {

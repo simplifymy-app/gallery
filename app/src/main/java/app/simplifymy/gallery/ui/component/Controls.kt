@@ -155,7 +155,7 @@ private fun centeredArrows(text: String): AnnotatedString = buildAnnotatedString
 }
 
 @Composable
-fun ToggleRow(label: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+fun ToggleRow(label: String, hint: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     val colors = GalleryTheme.colors
     Row(
         modifier = Modifier
@@ -167,7 +167,7 @@ fun ToggleRow(label: String, hint: String, checked: Boolean, onChange: (Boolean)
     ) {
         Column(Modifier.weight(1f)) {
             Text(label, style = GalleryTheme.type.body, color = colors.text)
-            Text(hint, style = GalleryTheme.type.meta, color = colors.textFaint)
+            if (hint != null) Text(hint, style = GalleryTheme.type.meta, color = colors.textFaint)
         }
         Box(
             modifier = Modifier
