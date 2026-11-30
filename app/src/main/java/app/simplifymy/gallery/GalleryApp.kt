@@ -6,6 +6,7 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.gif.AnimatedImageDecoder
 import coil3.request.crossfade
+import coil3.svg.SvgDecoder
 import coil3.video.VideoFrameDecoder
 import dagger.hilt.android.HiltAndroidApp
 import app.simplifymy.gallery.core.media.Thumbnail
@@ -40,6 +41,7 @@ class GalleryApp : Application(), SingletonImageLoader.Factory {
                 add(ThumbnailFetcher.Factory(context), Thumbnail::class)
                 add(ThumbnailKeyer(), Thumbnail::class)
                 add(AnimatedImageDecoder.Factory())
+                add(SvgDecoder.Factory())
                 add(VideoFrameDecoder.Factory())
             }
             .crossfade(true)

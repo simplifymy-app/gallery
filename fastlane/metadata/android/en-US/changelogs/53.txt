@@ -1,0 +1,6 @@
+Show SVG images
+
+SVG files were already in the gallery, but in the grid they showed as an empty tile and in the viewer as a black screen. Android has no decoder for SVG, so the phone made no thumbnail and Coil had nothing to decode the file with.
+
+- Decode SVG with Coil's SVG decoder, which uses AndroidSVG, for both thumbnails and the viewer
+- The About page and README credit AndroidSVG
