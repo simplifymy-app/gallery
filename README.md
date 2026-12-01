@@ -29,16 +29,21 @@ A gallery for Android that opens on your folders, the way they are on the phone,
 | **Viewer** | Pinch and double-tap zoom, swipe between items, swipe up for details with camera, exposure, size, dimensions and path, swipe down to close |
 | **Video** | Built-in player with seeking, mute, playback speed from 0.25× to 2×, and autoplay of the next video in the folder |
 | **Edit** | Crop, rotate, mirror, straighten and fix perspective. Light and colour sliders, tone curve, colour mix, split tone. Presets, retro camera looks, film effects, markup and text. Saved as a copy, the original stays |
+| **Video editing** | Trim, rotate, the same presets and light and colour sliders as photos, mute the sound. Pick resolution and quality, saved as a copy in Movies, the original stays |
 | **Select** | Long press to start, keep holding and slide to select a run, tap to add or remove. Share, favourite, copy, move or delete many at once |
 | **Files** | Copy or move to any folder or a new one, rename in place. Android asks before anything you didn't create is changed |
 | **Delete** | Goes to the system's own trash, so a deleted photo can come back |
 | **Search** | Find any photo or video by file name |
+| **Widgets** | Photos on the home screen as a single photo, a mosaic or a strip. From your favourites or chosen folders, random, newest or on this day, refreshed every 15 minutes, hourly, daily or by hand |
 | **Make it yours** | Light, dark or pure black, five accents, text contrast, corner radius, four fonts, text size, six app icons, grid columns, spacing, square or original thumbnails, scroll direction |
 | **Language** | English, Ukrainian, German, Spanish, French and Portuguese, picked in the app regardless of the system |
 
 There is no analytics, no crash reporting and no account in the app, and no network permission in the manifest to make any of that possible. It reads your photos and videos, and writes only what you ask it to: an edited copy, or a move to the trash.
 
-<img src="docs/make-it-yours.png" alt="Settings: theme mode, accent, text contrast, corner radius, app icon, font, language, text size, sorting and folder columns" width="32%">
+<p align="center">
+  <img src="docs/video-editor.png" alt="Video editor on a sunset clip with the trim handles set to 7.7 seconds and the Presets, Adjust, Trim and Rotate tools" width="32%">
+  <img src="docs/make-it-yours.png" alt="Settings: theme mode, accent, text contrast, corner radius, app icon, font, language, text size, sorting and folder columns" width="32%">
+</p>
 
 ## 📦 Install
 
@@ -86,9 +91,10 @@ ui/component      controls, thumbnails and hand-drawn icons
 feature/folders   folder grid, the start screen
 feature/media     media grid of one folder or of everything
 feature/viewer    full-screen photos and the video player
-feature/editor    crop, adjust, presets, cameras, effects, markup, text
+feature/editor    crop, adjust, presets, cameras, effects, markup, text, video trim and export
 feature/search    search by file name
 feature/settings  every setting, ignored folders
+feature/widget    home screen photo widgets
 ```
 
 Kotlin and Jetpack Compose in a single `:app` module, with Hilt, Room, DataStore, Glance, WorkManager, Coil, Media3 ExoPlayer, Media3 Transformer for video export and Telephoto for zoom. Photos and videos are queried from their own MediaStore collections, never from `MediaStore.Files`, which silently drops videos under the granular media permissions. Ships in English, Ukrainian, German, Spanish, French and Portuguese; every language always has the same keys.
