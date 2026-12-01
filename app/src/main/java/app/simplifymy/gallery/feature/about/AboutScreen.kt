@@ -59,6 +59,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.ui.component.GalleryIcons
+import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.iconSize
 import app.simplifymy.gallery.ui.theme.GalleryFont
@@ -182,7 +183,7 @@ fun AboutScreen(onBack: () -> Unit) {
             modifier = Modifier.padding(start = 12.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconAction(GalleryIcons.Back, onClick = onBack)
+            BackAction(onClick = onBack)
             Text(stringResource(R.string.setting_about), style = GalleryTheme.type.title, color = colors.text)
         }
 

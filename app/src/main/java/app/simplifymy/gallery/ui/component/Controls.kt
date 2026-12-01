@@ -16,6 +16,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -56,18 +64,50 @@ fun IconAction(
     }
 }
 
+private const val PRESS_FEEDBACK_MILLIS = 120L
+
 @Composable
-fun CheckBox(checked: Boolean, modifier: Modifier = Modifier) {
+fun rememberAfterPress(action: () -> Unit): () -> Unit {
+    val scope = rememberCoroutineScope()
+    val latest by rememberUpdatedState(action)
+    val wait = if (GalleryTheme.touchFeedback) PRESS_FEEDBACK_MILLIS else 0L
+    val pending = remember { mutableStateOf<Job?>(null) }
+    return {
+        if (pending.value?.isActive != true) {
+            pending.value = scope.launch {
+                delay(wait)
+                latest()
+            }
+        }
+    }
+}
+
+@Composable
+fun BackAction(onClick: () -> Unit, modifier: Modifier = Modifier, tint: Color = GalleryTheme.colors.text) {
+    IconAction(GalleryIcons.Back, onClick = rememberAfterPress(onClick), modifier = modifier, tint = tint)
+}
+
+@Composable
+fun CheckBox(checked: Boolean, modifier: Modifier = Modifier, partial: Boolean = false, inherited: Boolean = false) {
     val colors = GalleryTheme.colors
+    val filled = checked && !inherited
+    val marked = checked || partial
     Box(
         modifier = modifier
             .size(22.dp)
             .clip(RoundedCornerShape(ControlRadius))
-            .background(if (checked) colors.accent else colors.background)
-            .border(1.5.dp, if (checked) colors.accent else colors.textFaint, RoundedCornerShape(ControlRadius)),
+            .background(if (filled) colors.accent else colors.background)
+            .border(1.5.dp, if (marked) colors.accent else colors.textFaint, RoundedCornerShape(ControlRadius)),
         contentAlignment = Alignment.Center,
     ) {
-        if (checked) Icon(GalleryIcons.Check, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(16.dp))
+        if (marked) {
+            Icon(
+                if (checked) GalleryIcons.Check else GalleryIcons.Minus,
+                contentDescription = null,
+                tint = if (filled) colors.onAccent else colors.accent,
+                modifier = Modifier.size(16.dp),
+            )
+        }
     }
 }
 

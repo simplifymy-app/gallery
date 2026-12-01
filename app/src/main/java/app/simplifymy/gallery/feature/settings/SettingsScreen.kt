@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
@@ -47,6 +46,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.core.model.Folder
+import app.simplifymy.gallery.ui.theme.captionShade
+import app.simplifymy.gallery.core.model.RECENT_BUCKET_ID
+import app.simplifymy.gallery.ui.component.GallerySheet
+import app.simplifymy.gallery.ui.component.SheetRow
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import app.simplifymy.gallery.core.model.Grouping
 import app.simplifymy.gallery.core.model.ScrollDirection
 import app.simplifymy.gallery.core.model.FOLDER_COLUMN_RANGE
@@ -57,6 +62,7 @@ import app.simplifymy.gallery.feature.editor.ValueSlider
 import app.simplifymy.gallery.ui.component.AccentPicker
 import app.simplifymy.gallery.ui.component.DropdownSetting
 import app.simplifymy.gallery.ui.component.GalleryIcons
+import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.MediaThumbnail
 import app.simplifymy.gallery.ui.component.MenuStepper
@@ -89,7 +95,8 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val previewFolders by viewModel.previewFolders.collectAsStateWithLifecycle()
+    val folders by viewModel.folders.collectAsStateWithLifecycle()
+    var pickStartFolder by remember { mutableStateOf(false) }
     val colors = GalleryTheme.colors
     var customAccent by remember { mutableStateOf(false) }
     val activity = LocalActivity.current
@@ -105,7 +112,7 @@ fun SettingsScreen(
             modifier = Modifier.padding(start = 12.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconAction(GalleryIcons.Back, onClick = onBack)
+            BackAction(onClick = onBack)
             Text(stringResource(R.string.settings_title), style = GalleryTheme.type.title, color = colors.text)
         }
 
@@ -223,13 +230,12 @@ fun SettingsScreen(
             }
 
             Section(stringResource(R.string.section_folders)) {
-                FolderPreview(settings, previewFolders)
-                ToggleRow(
-                    stringResource(R.string.setting_show_recent),
-                    stringResource(R.string.setting_show_recent_hint),
-                    settings.showRecent,
-                    viewModel::setShowRecent,
-                )
+                FolderPreview(settings, folders.take(6))
+                SliderRow(
+                    stringResource(R.string.setting_viewer_scrim),
+                    stringResource(R.string.setting_viewer_scrim_hint),
+                    (settings.viewerScrim * 100).roundToInt(),
+                ) { viewModel.setViewerScrim(it / 100f) }
                 ToggleRow(
                     stringResource(R.string.setting_show_details),
                     stringResource(R.string.setting_show_details_hint),
@@ -249,6 +255,17 @@ fun SettingsScreen(
                     onSelect = viewModel::setDetailsPlacement,
                     modifier = Modifier.padding(horizontal = Spacing.screen, vertical = 6.dp),
                 ) { stringResource(it.labelRes) }
+                LinkRow(
+                    stringResource(R.string.setting_start_folder),
+                    startFolderLabel(settings.startFolder, folders),
+                    onClick = { pickStartFolder = true },
+                )
+                ToggleRow(
+                    stringResource(R.string.setting_show_recent),
+                    stringResource(R.string.setting_show_recent_hint),
+                    settings.showRecent,
+                    viewModel::setShowRecent,
+                )
                 LinkRow(
                     stringResource(R.string.setting_ignored),
                     stringResource(R.string.setting_ignored_hint),
@@ -299,16 +316,17 @@ fun SettingsScreen(
                     stringResource(R.string.setting_actions_hint),
                     onOpenActionBars,
                 )
-                SliderRow(
-                    stringResource(R.string.setting_viewer_scrim),
-                    stringResource(R.string.setting_viewer_scrim_hint),
-                    (settings.viewerScrim * 100).roundToInt(),
-                ) { viewModel.setViewerScrim(it / 100f) }
                 ToggleRow(
                     stringResource(R.string.setting_panorama_all),
                     stringResource(R.string.setting_panorama_all_hint),
                     settings.panoramaForAll,
                     viewModel::setPanoramaForAll,
+                )
+                ToggleRow(
+                    stringResource(R.string.setting_sharp_pixels),
+                    stringResource(R.string.setting_sharp_pixels_hint),
+                    settings.sharpPixels,
+                    viewModel::setSharpPixels,
                 )
             }
 
@@ -323,6 +341,37 @@ fun SettingsScreen(
                     stringResource(R.string.setting_about_hint),
                     onOpenAbout,
                 )
+            }
+        }
+    }
+
+    if (pickStartFolder) {
+        StartFolderSheet(
+            folders = folders,
+            onSelect = {
+                viewModel.setStartFolder(it)
+                pickStartFolder = false
+            },
+            onDismiss = { pickStartFolder = false },
+        )
+    }
+}
+
+@Composable
+private fun startFolderLabel(bucketId: Long?, folders: List<Folder>): String = when (bucketId) {
+    null -> stringResource(R.string.start_folder_all)
+    RECENT_BUCKET_ID -> stringResource(R.string.folder_recent)
+    else -> folders.firstOrNull { it.bucketId == bucketId }?.name ?: stringResource(R.string.start_folder_all)
+}
+
+@Composable
+private fun StartFolderSheet(folders: List<Folder>, onSelect: (Long?) -> Unit, onDismiss: () -> Unit) {
+    GallerySheet(stringResource(R.string.setting_start_folder), onDismiss) {
+        LazyColumn {
+            item { SheetRow(stringResource(R.string.start_folder_all), onClick = { onSelect(null) }) }
+            item { SheetRow(stringResource(R.string.folder_recent), onClick = { onSelect(RECENT_BUCKET_ID) }) }
+            items(folders, key = { it.bucketId }) { folder ->
+                SheetRow(folder.name, onClick = { onSelect(folder.bucketId) }, trailing = formatCount(folder.itemCount))
             }
         }
     }
@@ -543,7 +592,7 @@ private fun PreviewTile(
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
                         .clip(shape)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xC7000000))))
+                        .background(captionShade(settings.viewerScrim))
                         .padding(horizontal = 4.dp, vertical = 3.dp),
                 ) {
                     PreviewCaption(name, detail, settings, Color(0xFFEDEDEF), Color(0xB3EDEDEF))

@@ -39,7 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Brush
+import app.simplifymy.gallery.ui.theme.captionShade
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -204,6 +204,7 @@ fun FoldersScreen(
                         showName = labelled,
                         showDetails = state.settings.showFolderDetails,
                         below = below,
+                        shade = state.settings.viewerScrim,
                         compact = pinch.columns >= 4,
                         onClick = {
                             if (state.selecting) viewModel.toggle(folder.bucketId) else onOpenFolder(folder)
@@ -295,6 +296,7 @@ private fun FolderCard(
     showName: Boolean,
     showDetails: Boolean,
     below: Boolean,
+    shade: Float,
     compact: Boolean,
     onClick: () -> Unit,
 ) {
@@ -309,9 +311,7 @@ private fun FolderCard(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(listOf(Color.Transparent, Color(0xC7000000)))
-                    )
+                    .background(captionShade(shade))
                     .padding(horizontal = 6.dp, vertical = 5.dp),
             ) {
                 Caption(folder, showName, showDetails, compact, Color(0xFFEDEDEF), Color(0xB3EDEDEF))

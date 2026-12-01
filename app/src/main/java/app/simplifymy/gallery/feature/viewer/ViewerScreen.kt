@@ -79,6 +79,7 @@ import app.simplifymy.gallery.core.model.MediaType
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.ActionBar
+import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.feature.files.FileAction
 import app.simplifymy.gallery.feature.files.FileActions
@@ -86,7 +87,21 @@ import app.simplifymy.gallery.feature.vault.MoveToPrivate
 import app.simplifymy.gallery.ui.formatSize
 import app.simplifymy.gallery.ui.theme.GalleryTheme
 import app.simplifymy.gallery.ui.theme.Spacing
-import me.saket.telephoto.zoomable.coil3.ZoomableAsyncImage
+import me.saket.telephoto.zoomable.coil3.coil
+import me.saket.telephoto.zoomable.ZoomableImage
+import me.saket.telephoto.zoomable.ZoomableImageSource
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.size.Precision
+import coil3.toBitmap
+import kotlinx.coroutines.flow.Flow
 import me.saket.telephoto.zoomable.DoubleClickToZoomListener
 import me.saket.telephoto.zoomable.ZoomSpec
 import me.saket.telephoto.zoomable.ZoomableState
@@ -237,7 +252,7 @@ fun ViewerScreen(
                         snapshotFlow { (zoom.zoomableState.zoomFraction ?: 0f) > 0.01f }.collect { zoomed = it }
                     }
                 }
-                ZoomablePhoto(medium.uri, zoom, onClick = { chrome = !chrome })
+                ZoomablePhoto(medium.uri, zoom, state.sharpPixels, onClick = { chrome = !chrome })
             }
         }
 
@@ -354,7 +369,7 @@ fun ViewerScreen(
 }
 
 @Composable
-fun StandaloneViewer(uri: Uri, isVideo: Boolean, panoramaForAll: Boolean, scrim: Float, onBack: () -> Unit) {
+fun StandaloneViewer(uri: Uri, isVideo: Boolean, panoramaForAll: Boolean, scrim: Float, sharpPixels: Boolean, onBack: () -> Unit) {
     var chrome by remember { mutableStateOf(true) }
     val panorama = rememberPanoramaMode(uri, isVideo, panoramaForAll)
     val sphere = panorama.sphere
@@ -376,7 +391,7 @@ fun StandaloneViewer(uri: Uri, isVideo: Boolean, panoramaForAll: Boolean, scrim:
                 scrim = scrim,
             )
         } else {
-            ZoomablePhoto(uri, rememberDeepZoomState(), onClick = { chrome = !chrome })
+            ZoomablePhoto(uri, rememberDeepZoomState(), sharpPixels, onClick = { chrome = !chrome })
         }
         AnimatedVisibility(
             visible = chrome,
@@ -391,7 +406,7 @@ fun StandaloneViewer(uri: Uri, isVideo: Boolean, panoramaForAll: Boolean, scrim:
                     .windowInsetsPadding(TOP_INSETS)
                     .padding(8.dp),
             ) {
-                IconAction(GalleryIcons.Back, onClick = onBack, tint = CHROME_TEXT)
+                BackAction(onClick = onBack, tint = CHROME_TEXT)
                 Spacer(Modifier.weight(1f))
                 if (panorama.available) PanoramaToggle(sphere != null, panorama.toggle)
             }
@@ -414,17 +429,47 @@ private const val MAX_ZOOM_OF_SCREEN = 6f
 private const val DOUBLE_TAP_ZOOM_OF_SCREEN = 2f
 
 @Composable
-internal fun ZoomablePhoto(model: Any, state: ZoomableImageState, onClick: () -> Unit) {
+internal fun ZoomablePhoto(model: Any, state: ZoomableImageState, sharpPixels: Boolean, onClick: () -> Unit) {
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val doubleTap = remember { FillScreenOnDoubleTap { viewport } }
-    ZoomableAsyncImage(
-        model = model,
+    val pixelArt = if (sharpPixels) rememberPixelArt(model) else null
+    val coilSource = ZoomableImageSource.coil(model)
+    ZoomableImage(
+        image = pixelArt?.let { remember(it) { SharpPixelsSource(it) } } ?: coilSource,
         contentDescription = null,
         state = state,
         modifier = Modifier.fillMaxSize().onSizeChanged { viewport = it },
         onClick = { onClick() },
         onDoubleClick = doubleTap,
     )
+}
+
+private const val SHARP_PIXELS_MAX_SIDE = 2048
+
+@Composable
+private fun rememberPixelArt(model: Any): ImageBitmap? {
+    val context = LocalContext.current
+    val bitmap by produceState<ImageBitmap?>(null, model) {
+        val request = ImageRequest.Builder(context)
+            .data(model)
+            .size(SHARP_PIXELS_MAX_SIDE, SHARP_PIXELS_MAX_SIDE)
+            .precision(Precision.INEXACT)
+            .build()
+        val image = (context.imageLoader.execute(request) as? SuccessResult)?.image
+        value = image
+            ?.takeIf { it.width < SHARP_PIXELS_MAX_SIDE && it.height < SHARP_PIXELS_MAX_SIDE }
+            ?.toBitmap()
+            ?.asImageBitmap()
+    }
+    return bitmap
+}
+
+private class SharpPixelsSource(private val bitmap: ImageBitmap) : ZoomableImageSource {
+    @Composable
+    override fun resolve(canvasSize: Flow<Size>): ZoomableImageSource.ResolveResult {
+        val painter = remember(bitmap) { BitmapPainter(bitmap, filterQuality = FilterQuality.None) }
+        return ZoomableImageSource.ResolveResult(delegate = ZoomableImageSource.PainterDelegate(painter))
+    }
 }
 
 private class FillScreenOnDoubleTap(private val viewport: () -> IntSize) : DoubleClickToZoomListener {
@@ -521,7 +566,7 @@ private fun TopChrome(
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconAction(GalleryIcons.Back, onClick = onBack, tint = CHROME_TEXT)
+        BackAction(onClick = onBack, tint = CHROME_TEXT)
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
             Text(
                 medium.name,

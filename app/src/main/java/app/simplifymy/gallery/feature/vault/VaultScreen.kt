@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.core.vault.VaultFolder
 import app.simplifymy.gallery.ui.component.GalleryIcons
+import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.MediaThumbnail
 import app.simplifymy.gallery.ui.component.MenuEntry
@@ -129,7 +130,7 @@ internal fun VaultFrame(
             modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 14.dp, bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconAction(GalleryIcons.Back, onClick = onBack)
+            BackAction(onClick = onBack)
             Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
                 Text(title, style = GalleryTheme.type.title, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, style = GalleryTheme.type.meta, color = if (highlight) colors.accent else colors.textMuted, maxLines = 2)

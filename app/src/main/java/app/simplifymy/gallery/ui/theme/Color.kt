@@ -2,6 +2,7 @@ package app.simplifymy.gallery.ui.theme
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import app.simplifymy.gallery.R
@@ -102,4 +103,11 @@ private fun Color.contrasted(background: Color, contrast: Contrast): Color {
         blue = (blue + (target - blue) * amount).coerceIn(0f, 1f),
         alpha = alpha,
     )
+}
+
+private const val CAPTION_SHADE_FLOOR = 0.78f
+
+fun captionShade(scrim: Float): Brush {
+    val bottom = CAPTION_SHADE_FLOOR + (1f - CAPTION_SHADE_FLOOR) * scrim
+    return Brush.verticalGradient(listOf(Color.Black.copy(alpha = bottom * scrim), Color.Black.copy(alpha = bottom)))
 }

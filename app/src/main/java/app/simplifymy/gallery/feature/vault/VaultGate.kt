@@ -53,6 +53,7 @@ import app.simplifymy.gallery.core.vault.LockConfig
 import app.simplifymy.gallery.core.vault.LockType
 import app.simplifymy.gallery.ui.component.DialogButton
 import app.simplifymy.gallery.ui.component.GalleryIcons
+import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.SegmentedPicker
 import app.simplifymy.gallery.ui.component.ToggleRow
@@ -176,7 +177,7 @@ private fun LockLayout(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 12.dp)) {
-            IconAction(GalleryIcons.Back, onClick = onBack)
+            BackAction(onClick = onBack)
         }
         Spacer(Modifier.height(40.dp))
         Icon(GalleryIcons.Lock, contentDescription = null, tint = colors.accent, modifier = Modifier.iconSize(32.dp))

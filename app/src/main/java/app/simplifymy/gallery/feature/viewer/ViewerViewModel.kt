@@ -42,6 +42,7 @@ data class ViewerUiState(
     val backgroundPlayback: Boolean = false,
     val panoramaForAll: Boolean = false,
     val scrim: Float = 0f,
+    val sharpPixels: Boolean = false,
     val actions: BarLayout = BarLayout.Viewer,
 )
 
@@ -70,6 +71,7 @@ class ViewerViewModel @Inject constructor(
                 backgroundPlayback = config.backgroundPlayback,
                 panoramaForAll = config.panoramaForAll,
                 scrim = config.viewerScrim,
+                sharpPixels = config.sharpPixels,
                 actions = config.viewerBar,
             )
         }

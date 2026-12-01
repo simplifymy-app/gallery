@@ -59,6 +59,7 @@ fun MenuEntry(
     icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
+    val afterPress = rememberAfterPress(onClick)
     DropdownMenuItem(
         text = {
             Text(label, style = GalleryTheme.type.body, color = GalleryTheme.colors.text)
@@ -78,7 +79,7 @@ fun MenuEntry(
                 }
             }
         },
-        onClick = onClick,
+        onClick = afterPress,
     )
 }
 

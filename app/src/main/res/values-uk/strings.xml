@@ -333,10 +333,14 @@
     <string name="folder_recent">Нещодавні</string>
     <string name="setting_show_recent">Показувати «Нещодавні»</string>
     <string name="setting_show_recent_hint">Усі фото й відео, найновіші спершу, першою плиткою</string>
-    <string name="setting_viewer_scrim">Тло панелей перегляду</string>
-    <string name="setting_viewer_scrim_hint">Наскільки темні панелі над фото чи відео на весь екран. Праворуч — суцільний чорний.</string>
+    <string name="setting_start_folder">Відкривати при запуску</string>
+    <string name="start_folder_all">Усі теки</string>
+    <string name="setting_viewer_scrim">Тло під текстом на фото</string>
+    <string name="setting_viewer_scrim_hint">Наскільки темні панелі в повноекранному перегляді та тінь під назвами тек на обкладинках. Праворуч — суцільний чорний.</string>
     <string name="setting_panorama_all">360° для всіх медіа</string>
     <string name="setting_panorama_all_hint">Кнопка 360° зʼявляється на кожному фото й відео. Файли без 360° метаданих відкриваються пласкими, а сферу вмикає кнопка.</string>
+    <string name="setting_sharp_pixels">Чіткі пікселі при збільшенні</string>
+    <string name="setting_sharp_pixels_hint">Показувати малі зображення, як-от піксель-арт, без згладжування</string>
     <string name="action_metadata">Метадані</string>
     <string name="metadata_date">Дата</string>
     <string name="metadata_time">Час</string>

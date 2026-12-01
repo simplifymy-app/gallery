@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.feature.media.MediaTile
 import app.simplifymy.gallery.ui.component.GalleryIcons
+import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.theme.GalleryTheme
 import app.simplifymy.gallery.ui.theme.Spacing
@@ -58,7 +59,7 @@ fun TrashScreen(onBack: () -> Unit, viewModel: TrashViewModel = hiltViewModel())
             modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = Spacing.screen, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconAction(GalleryIcons.Back, onClick = if (state.selecting) viewModel::clearSelection else onBack)
+            BackAction(onClick = if (state.selecting) viewModel::clearSelection else onBack)
             Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
                 Text(stringResource(R.string.trash_title), style = GalleryTheme.type.title, color = colors.text)
                 Text(

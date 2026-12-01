@@ -1,0 +1,10 @@
+Hide whole folder trees, pick the start screen, show crisp pixel art
+
+Ignored folders could only be picked one by one, the app always opened on the  folder list, a quick tap on the ⋮ menu or the back arrow left no visible  highlight, names on light covers were hard to read and small images were blurred when zoomed.
+
+- Ignored folders are shown as a tree grouped by their parent folders; ticking a parent such as ABC hides every folder inside it, and a partly hidden parent shows a dash
+- Settings → Folders → Open on launch opens All folders, Recent or any folder when the app starts; Back returns to the folder list (#36)
+- Items in the ⋮ menu and the back arrow wait for the press highlight to show before they act, so a quick tap is visible; no delay when Touch highlight is off
+- Background behind text on photos now also darkens the shade behind folder names on covers, up to a solid black band, and sits under the folder preview in Settings; at 0 everything looks as before
+- Settings → Advanced → Sharp pixels when zoomed shows images under 2048 px without smoothing, for pixel art
+- Show details, Show folder size and count and Details position sit together under the folder preview

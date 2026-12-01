@@ -333,10 +333,14 @@
     <string name="folder_recent">Recientes</string>
     <string name="setting_show_recent">Mostrar Recientes</string>
     <string name="setting_show_recent_hint">Todas las fotos y vídeos, los más nuevos primero, como primer mosaico</string>
-    <string name="setting_viewer_scrim">Fondo de las barras del visor</string>
-    <string name="setting_viewer_scrim_hint">Qué tan oscuras son las barras sobre una foto o un vídeo a pantalla completa. Desliza a la derecha para negro sólido.</string>
+    <string name="setting_start_folder">Abrir al iniciar</string>
+    <string name="start_folder_all">Todas las carpetas</string>
+    <string name="setting_viewer_scrim">Fondo detrás del texto sobre fotos</string>
+    <string name="setting_viewer_scrim_hint">Qué tan oscuras son las barras del visor a pantalla completa y la sombra detrás de los nombres de carpeta en las portadas. Desliza a la derecha para negro sólido.</string>
     <string name="setting_panorama_all">360° para todo el contenido</string>
     <string name="setting_panorama_all_hint">El botón 360° aparece en todas las fotos y vídeos. Los archivos sin metadatos 360° se abren planos y el botón los muestra como esfera.</string>
+    <string name="setting_sharp_pixels">Píxeles nítidos al ampliar</string>
+    <string name="setting_sharp_pixels_hint">Muestra imágenes pequeñas, como pixel art, sin suavizado</string>
     <string name="action_metadata">Metadatos</string>
     <string name="metadata_date">Fecha</string>
     <string name="metadata_time">Hora</string>

@@ -41,6 +41,7 @@ import app.simplifymy.gallery.feature.viewer.bottomScrim
 import app.simplifymy.gallery.feature.viewer.rememberDeepZoomState
 import app.simplifymy.gallery.feature.viewer.topScrim
 import app.simplifymy.gallery.ui.component.GalleryIcons
+import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.theme.GalleryTheme
 
@@ -68,7 +69,7 @@ fun VaultViewerScreen(onBack: () -> Unit, viewModel: VaultFolderViewModel = hilt
         HorizontalPager(state = pager, key = { state.items[it].id }, modifier = Modifier.fillMaxSize()) { page ->
             val medium = state.items[page]
             when {
-                medium.type != MediaType.Video -> ZoomablePhoto(medium.uri, rememberDeepZoomState(), onClick = toggleChrome)
+                medium.type != MediaType.Video -> ZoomablePhoto(medium.uri, rememberDeepZoomState(), state.settings.sharpPixels, onClick = toggleChrome)
                 page == pager.currentPage -> VideoPlayer(
                     uri = medium.uri,
                     title = medium.name,
@@ -89,7 +90,7 @@ fun VaultViewerScreen(onBack: () -> Unit, viewModel: VaultFolderViewModel = hilt
                 modifier = Modifier.fillMaxWidth().background(topScrim(scrim)).windowInsetsPadding(TOP_INSETS).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconAction(GalleryIcons.Back, onClick = onBack, tint = CHROME_TEXT)
+                BackAction(onClick = onBack, tint = CHROME_TEXT)
                 Text(
                     current.name,
                     style = GalleryTheme.type.meta,

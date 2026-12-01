@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.core.model.MediaType
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.ui.component.GalleryIcons
+import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.MediaThumbnail
 import app.simplifymy.gallery.ui.formatCount
@@ -68,7 +69,7 @@ fun SearchScreen(
             modifier = Modifier.padding(start = 12.dp, end = Spacing.screen, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconAction(GalleryIcons.Back, onClick = onBack)
+            BackAction(onClick = onBack)
             Box(Modifier.weight(1f).padding(horizontal = 4.dp)) {
                 if (query.isEmpty()) {
                     Text(stringResource(R.string.search_placeholder), style = GalleryTheme.type.title, color = colors.textFaint)

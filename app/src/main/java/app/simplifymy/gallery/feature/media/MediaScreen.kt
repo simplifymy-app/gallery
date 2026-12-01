@@ -87,6 +87,7 @@ import app.simplifymy.gallery.feature.files.FolderToRename
 import app.simplifymy.gallery.feature.vault.MoveToPrivate
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.ActionBar
+import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.pinchColumns
 import app.simplifymy.gallery.ui.component.rememberPinchColumns
@@ -376,7 +377,7 @@ private fun BrowseBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(islandGap(island)),
     ) {
-        IconAction(GalleryIcons.Back, onClick = onBack, modifier = Modifier.island(island))
+        BackAction(onClick = onBack, modifier = Modifier.island(island))
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
             Text(
                 title,
@@ -407,7 +408,7 @@ private fun SelectionBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(islandGap(island)),
     ) {
-        IconAction(GalleryIcons.Back, onClick = onClose, modifier = Modifier.island(island))
+        BackAction(onClick = onClose, modifier = Modifier.island(island))
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
             Text(stringResource(R.string.selection_count, count), style = GalleryTheme.type.title.shadowed(island), color = colors.accent)
             Text(hint, style = GalleryTheme.type.meta.shadowed(island), color = colors.textMuted)

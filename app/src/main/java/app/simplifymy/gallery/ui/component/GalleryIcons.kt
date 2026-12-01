@@ -31,6 +31,7 @@ object GalleryIcons {
     val SortDescending = icon("M10 3.75v12.5M5.625 11.875L10 16.25l4.375-4.375")
     val Pin = icon("M7.5 2.5h5l-.75 5.25 3.25 2.875H5l3.25-2.875zM10 10.625V17.5")
     val Check = icon("M4.375 10.625l3.75 3.75L15.625 5.625")
+    val Minus = icon("M5.625 10h8.75")
     val Chevron = icon("M6 8l4 4 4-4")
     val Pause = icon("M7 4.5v11M13 4.5v11")
     val Hide = icon("M3 10s2.8-4.5 7-4.5 7 4.5 7 4.5-2.8 4.5-7 4.5S3 10 3 10zM4 4l12 12")

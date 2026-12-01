@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 SystemBars(light = !settings.themeMode.isDark())
                 if (opened != null) OpenedMediaScreen(opened, onClose = ::finish)
-                else MediaPermissionGate { GalleryNavHost() }
+                else MediaPermissionGate { GalleryNavHost(openStartFolder = true) }
             }
         }
     }

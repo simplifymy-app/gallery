@@ -24,7 +24,6 @@ import app.simplifymy.gallery.ui.theme.TextScale
 import app.simplifymy.gallery.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -36,8 +35,7 @@ class SettingsViewModel @Inject constructor(
     media: MediaRepository,
 ) : ViewModel() {
 
-    val previewFolders: StateFlow<List<Folder>> = media.folders(MediaFilter.All)
-        .map { it.take(6) }
+    val folders: StateFlow<List<Folder>> = media.folders(MediaFilter.All)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val settings: StateFlow<GallerySettings> =
@@ -66,6 +64,7 @@ class SettingsViewModel @Inject constructor(
     fun setShowFolderNames(value: Boolean) = update { repository.setShowFolderNames(value) }
     fun setShowFolderDetails(value: Boolean) = update { repository.setShowFolderDetails(value) }
     fun setShowRecent(value: Boolean) = update { repository.setShowRecent(value) }
+    fun setStartFolder(bucketId: Long?) = update { repository.setStartFolder(bucketId) }
     fun setDetailsPlacement(value: DetailsPlacement) = update { repository.setDetailsPlacement(value) }
     fun setThumbnailSpacing(value: ThumbnailSpacing) = update { repository.setThumbnailSpacing(value) }
     fun setShowVideoDuration(value: Boolean) = update { repository.setShowVideoDuration(value) }
@@ -73,6 +72,7 @@ class SettingsViewModel @Inject constructor(
     fun setBackgroundPlayback(value: Boolean) = update { repository.setBackgroundPlayback(value) }
     fun setPanoramaForAll(value: Boolean) = update { repository.setPanoramaForAll(value) }
     fun setViewerScrim(value: Float) = update { repository.setViewerScrim(value) }
+    fun setSharpPixels(value: Boolean) = update { repository.setSharpPixels(value) }
     fun setSelectionBar(value: BarLayout) = update { repository.setSelectionBar(value) }
     fun setViewerBar(value: BarLayout) = update { repository.setViewerBar(value) }
     fun setLanguage(value: Language, onApplied: () -> Unit) = viewModelScope.launch {

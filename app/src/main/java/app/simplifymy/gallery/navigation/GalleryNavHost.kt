@@ -3,6 +3,15 @@ package app.simplifymy.gallery.navigation
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
+import app.simplifymy.gallery.R
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -69,8 +78,9 @@ data class Editor(val mediumId: Long)
 data class VideoEditor(val mediumId: Long)
 
 @Composable
-fun GalleryNavHost(start: Any = Folders, onExit: () -> Unit = {}) {
+fun GalleryNavHost(start: Any = Folders, openStartFolder: Boolean = false, onExit: () -> Unit = {}) {
     val navController = rememberNavController()
+    if (openStartFolder) OpenStartFolder(navController)
     val openSettings = { navController.navigate(Settings) }
     val openSearch = { navController.navigate(Search) }
     val back: () -> Unit = { if (!navController.popBackStack()) onExit() }
@@ -166,5 +176,16 @@ fun GalleryNavHost(start: Any = Folders, onExit: () -> Unit = {}) {
         composable<IgnoredFolders> {
             IgnoredFoldersScreen(onBack = navController::popBackStack)
         }
+    }
+}
+
+@Composable
+private fun OpenStartFolder(navController: NavHostController, viewModel: StartFolderViewModel = hiltViewModel()) {
+    var opened by rememberSaveable { mutableStateOf(false) }
+    val recentTitle = stringResource(R.string.folder_recent)
+    LaunchedEffect(Unit) {
+        if (opened) return@LaunchedEffect
+        opened = true
+        viewModel.route(recentTitle)?.let { navController.navigate(it) }
     }
 }

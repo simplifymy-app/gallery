@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -62,9 +63,11 @@ data class GallerySettings(
     val backgroundPlayback: Boolean = false,
     val panoramaForAll: Boolean = false,
     val viewerScrim: Float = 0f,
+    val sharpPixels: Boolean = false,
     val selectionBar: BarLayout = BarLayout.Selection,
     val viewerBar: BarLayout = BarLayout.Viewer,
     val language: Language = Language.System,
+    val startFolder: Long? = null,
 )
 
 private const val BOOTSTRAP_PREFS = "bootstrap"
@@ -101,9 +104,11 @@ private object Keys {
     val copyPathAction = booleanPreferencesKey("copy_path_action")
     val panoramaForAll = booleanPreferencesKey("panorama_for_all")
     val viewerScrim = floatPreferencesKey("viewer_scrim")
+    val sharpPixels = booleanPreferencesKey("sharp_pixels")
     val selectionBar = stringPreferencesKey("selection_bar")
     val viewerBar = stringPreferencesKey("viewer_bar")
     val language = stringPreferencesKey("language")
+    val startFolder = longPreferencesKey("start_folder")
 }
 
 private inline fun <reified T : Enum<T>> Preferences.enum(key: Preferences.Key<String>, fallback: T): T =
@@ -144,12 +149,14 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             backgroundPlayback = p[Keys.backgroundPlayback] ?: defaults.backgroundPlayback,
             panoramaForAll = p[Keys.panoramaForAll] ?: defaults.panoramaForAll,
             viewerScrim = (p[Keys.viewerScrim] ?: defaults.viewerScrim).coerceIn(0f, 1f),
+            sharpPixels = p[Keys.sharpPixels] ?: defaults.sharpPixels,
             selectionBar = BarLayout.decode(
                 p[Keys.selectionBar],
                 defaults.selectionBar.shown(BarAction.CopyPath, p[Keys.copyPathAction] == true),
             ),
             viewerBar = BarLayout.decode(p[Keys.viewerBar], defaults.viewerBar),
             language = p.enum(Keys.language, defaults.language),
+            startFolder = p[Keys.startFolder],
         )
     }
 
@@ -178,8 +185,13 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setBackgroundPlayback(value: Boolean) = put(Keys.backgroundPlayback, value)
     suspend fun setPanoramaForAll(value: Boolean) = put(Keys.panoramaForAll, value)
     suspend fun setViewerScrim(value: Float) = put(Keys.viewerScrim, value.coerceIn(0f, 1f))
+    suspend fun setSharpPixels(value: Boolean) = put(Keys.sharpPixels, value)
     suspend fun setSelectionBar(value: BarLayout) = put(Keys.selectionBar, value.encode())
     suspend fun setViewerBar(value: BarLayout) = put(Keys.viewerBar, value.encode())
+    suspend fun setStartFolder(bucketId: Long?) {
+        context.dataStore.edit { if (bucketId == null) it.remove(Keys.startFolder) else it[Keys.startFolder] = bucketId }
+    }
+
     suspend fun setLanguage(value: Language) {
         context.getSharedPreferences(BOOTSTRAP_PREFS, Context.MODE_PRIVATE)
             .edit()

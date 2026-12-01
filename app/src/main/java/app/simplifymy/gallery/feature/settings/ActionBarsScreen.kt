@@ -41,6 +41,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.CheckBox
 import app.simplifymy.gallery.core.model.BarAction
@@ -85,7 +86,7 @@ fun ActionBarsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltView
             modifier = Modifier.padding(start = 12.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconAction(GalleryIcons.Back, onClick = onBack)
+            BackAction(onClick = onBack)
             Text(stringResource(R.string.section_actions), style = GalleryTheme.type.title, color = colors.text)
         }
         Column(

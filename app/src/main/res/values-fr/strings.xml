@@ -333,10 +333,14 @@
     <string name="folder_recent">Récents</string>
     <string name="setting_show_recent">Afficher Récents</string>
     <string name="setting_show_recent_hint">Toutes les photos et vidéos, les plus récentes d\'abord, en première vignette</string>
-    <string name="setting_viewer_scrim">Fond des barres de la visionneuse</string>
-    <string name="setting_viewer_scrim_hint">Opacité des barres au-dessus d’une photo ou d’une vidéo en plein écran. Tout à droite : noir opaque.</string>
+    <string name="setting_start_folder">Ouvrir au démarrage</string>
+    <string name="start_folder_all">Tous les dossiers</string>
+    <string name="setting_viewer_scrim">Fond derrière le texte sur les photos</string>
+    <string name="setting_viewer_scrim_hint">Opacité des barres de la visionneuse plein écran et de l’ombre derrière les noms de dossiers sur les couvertures. Tout à droite : noir opaque.</string>
     <string name="setting_panorama_all">360° pour tous les médias</string>
     <string name="setting_panorama_all_hint">Le bouton 360° apparaît sur chaque photo et vidéo. Les fichiers sans métadonnées 360° s’ouvrent à plat et le bouton les affiche en sphère.</string>
+    <string name="setting_sharp_pixels">Pixels nets au zoom</string>
+    <string name="setting_sharp_pixels_hint">Affiche les petites images, comme le pixel art, sans lissage</string>
     <string name="action_metadata">Métadonnées</string>
     <string name="metadata_date">Date</string>
     <string name="metadata_time">Heure</string>
