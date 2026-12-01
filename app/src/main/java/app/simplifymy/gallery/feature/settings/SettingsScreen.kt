@@ -10,7 +10,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
@@ -66,6 +65,8 @@ import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.MediaThumbnail
 import app.simplifymy.gallery.ui.component.MenuStepper
+import app.simplifymy.gallery.ui.component.PickerRow
+import app.simplifymy.gallery.ui.component.Section
 import app.simplifymy.gallery.ui.component.SegmentedPicker
 import app.simplifymy.gallery.ui.component.ToggleRow
 import app.simplifymy.gallery.ui.component.iconSize
@@ -378,19 +379,6 @@ private fun StartFolderSheet(folders: List<Folder>, onSelect: (Long?) -> Unit, o
 }
 
 @Composable
-private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column {
-        Text(
-            title.uppercase(),
-            style = GalleryTheme.type.section,
-            color = GalleryTheme.colors.textFaint,
-            modifier = Modifier.padding(horizontal = Spacing.screen, vertical = 8.dp),
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
-    }
-}
-
-@Composable
 private fun LinkRow(label: String, hint: String, onClick: () -> Unit) {
     val colors = GalleryTheme.colors
     Row(
@@ -410,18 +398,6 @@ private fun LinkRow(label: String, hint: String, onClick: () -> Unit) {
             tint = colors.textMuted,
             modifier = Modifier.iconSize(16.dp).rotate(-90f),
         )
-    }
-}
-
-@Composable
-private fun PickerRow(label: String, control: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screen, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(label, style = GalleryTheme.type.body, color = GalleryTheme.colors.text, modifier = Modifier.weight(1f))
-        control()
     }
 }
 

@@ -47,6 +47,9 @@ interface MediaDao {
     @Query("SELECT * FROM media WHERE bucket_id IN (:bucketIds)")
     suspend fun mediaForFolders(bucketIds: List<Long>): List<MediumEntity>
 
+    @Query("SELECT m.* FROM media m JOIN favorites f ON f.path = m.relative_path || m.name")
+    suspend fun favorites(): List<MediumEntity>
+
     @Query("SELECT * FROM media WHERE id = :id")
     suspend fun medium(id: Long): MediumEntity?
 

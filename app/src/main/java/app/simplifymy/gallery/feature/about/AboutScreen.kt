@@ -102,7 +102,7 @@ private class Credit(val name: String, val by: String, val license: String)
 
 private val Credits = listOf(
     Credit("Jetpack Compose & Material 3", "Google", "Apache-2.0"),
-    Credit("AndroidX Room, DataStore, Navigation", "Google", "Apache-2.0"),
+    Credit("AndroidX Room, DataStore, Navigation, Glance, WorkManager", "Google", "Apache-2.0"),
     Credit("Hilt & Dagger", "Google", "Apache-2.0"),
     Credit("Media3 ExoPlayer, Transformer & Effect", "Google", "Apache-2.0"),
     Credit("Coil", "Coil Contributors", "Apache-2.0"),

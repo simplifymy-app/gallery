@@ -22,7 +22,10 @@ import app.simplifymy.gallery.feature.editor.VideoEditorScreen
 import app.simplifymy.gallery.core.model.MediaType
 import app.simplifymy.gallery.core.model.RECENT_BUCKET_ID
 import app.simplifymy.gallery.feature.folders.FoldersScreen
+import app.simplifymy.gallery.core.model.MediaFilter
+import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.feature.media.MediaScreen
+import app.simplifymy.gallery.feature.media.PickRequest
 import app.simplifymy.gallery.feature.search.SearchScreen
 import app.simplifymy.gallery.feature.settings.ActionBarsScreen
 import app.simplifymy.gallery.feature.settings.IgnoredFoldersScreen
@@ -66,7 +69,7 @@ data class PrivateFolder(val folderId: Long, val name: String)
 data class PrivateViewer(val folderId: Long, val name: String, val mediumId: Long)
 
 @Serializable
-data class Media(val bucketId: Long, val title: String, val target: String? = null)
+data class Media(val bucketId: Long, val title: String, val target: String? = null, val only: MediaFilter? = null)
 
 @Serializable
 data class Viewer(val bucketId: Long, val mediumId: Long)
@@ -78,9 +81,15 @@ data class Editor(val mediumId: Long)
 data class VideoEditor(val mediumId: Long)
 
 @Composable
-fun GalleryNavHost(start: Any = Folders, openStartFolder: Boolean = false, onExit: () -> Unit = {}) {
+fun GalleryNavHost(
+    start: Any = Folders,
+    openStartFolder: Boolean = false,
+    onExit: () -> Unit = {},
+    pick: PickRequest? = null,
+    onPick: (List<Medium>) -> Unit = {},
+) {
     val navController = rememberNavController()
-    if (openStartFolder) OpenStartFolder(navController)
+    if (openStartFolder) OpenStartFolder(navController, pick?.filter)
     val openSettings = { navController.navigate(Settings) }
     val openSearch = { navController.navigate(Search) }
     val back: () -> Unit = { if (!navController.popBackStack()) onExit() }
@@ -94,7 +103,7 @@ fun GalleryNavHost(start: Any = Folders, openStartFolder: Boolean = false, onExi
     ) {
         composable<Folders> {
             FoldersScreen(
-                onOpenFolder = { navController.navigate(Media(it.bucketId, it.name)) },
+                onOpenFolder = { navController.navigate(Media(it.bucketId, it.name, only = pick?.filter)) },
                 onNewFolder = { name, path -> navController.navigate(Media(RECENT_BUCKET_ID, name, path)) },
                 onOpenSearch = { openSearch() },
                 onOpenSettings = { openSettings() },
@@ -132,10 +141,12 @@ fun GalleryNavHost(start: Any = Folders, openStartFolder: Boolean = false, onExi
                 onOpenSearch = { openSearch() },
                 onOpenSettings = { openSettings() },
                 onFolderRenamed = {
-                    navController.navigate(Media(it.bucketId, it.name)) {
+                    navController.navigate(Media(it.bucketId, it.name, only = pick?.filter)) {
                         popUpTo<Media> { inclusive = true }
                     }
                 },
+                pick = pick,
+                onPick = onPick,
             )
         }
         composable<Viewer> {
@@ -153,7 +164,7 @@ fun GalleryNavHost(start: Any = Folders, openStartFolder: Boolean = false, onExi
         composable<Search> {
             SearchScreen(
                 onBack = navController::popBackStack,
-                onOpenMedium = { navController.navigate(Viewer(it.bucketId, it.id)) },
+                onOpenMedium = { if (pick != null) onPick(listOf(it)) else navController.navigate(Viewer(it.bucketId, it.id)) },
             )
         }
         composable<Settings> {
@@ -180,12 +191,12 @@ fun GalleryNavHost(start: Any = Folders, openStartFolder: Boolean = false, onExi
 }
 
 @Composable
-private fun OpenStartFolder(navController: NavHostController, viewModel: StartFolderViewModel = hiltViewModel()) {
+private fun OpenStartFolder(navController: NavHostController, only: MediaFilter?, viewModel: StartFolderViewModel = hiltViewModel()) {
     var opened by rememberSaveable { mutableStateOf(false) }
     val recentTitle = stringResource(R.string.folder_recent)
     LaunchedEffect(Unit) {
         if (opened) return@LaunchedEffect
         opened = true
-        viewModel.route(recentTitle)?.let { navController.navigate(it) }
+        viewModel.route(recentTitle)?.let { navController.navigate(it.copy(only = only)) }
     }
 }

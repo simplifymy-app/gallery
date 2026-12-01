@@ -116,6 +116,8 @@ class MediaRepository @Inject constructor(
     suspend fun mediaForFolders(bucketIds: List<Long>): List<Medium> =
         media.mediaForFolders(bucketIds).map { it.toMedium(false) }
 
+    suspend fun favorites(): List<Medium> = media.favorites().map { it.toMedium(true) }
+
     suspend fun sync() = media.replaceAll(scanner.scan())
 
     suspend fun refresh(bucketIds: Set<Long>?) {

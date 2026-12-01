@@ -1,0 +1,10 @@
+Add a photo widget and let other apps pick photos from the gallery
+
+There was no way to see photos on the home screen, and when another app asked for a photo or video the gallery didn't show up in the chooser.
+
+- Three home screen widgets: Photos (single), Photo mosaic and Photo strip, resizable and reconfigurable
+- Widget setup picks the sources (Favorites and any folders), with More from favorites to make every other photo a favorite
+- Order: Random, Newest or On this day; refresh every 15 min, hourly, daily or by hand; a tap opens the photo or shows the next one
+- Optional captions with the folder name and date taken, Photos only to skip videos, and clear empty and no-access states with Set up and Allow buttons
+- The gallery answers PICK and GET_CONTENT requests: it opens filtered to images or videos as asked, a tap returns the item, and when several are allowed you select them and tap Done
+- The About page and README credit Glance and WorkManager

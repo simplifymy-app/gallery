@@ -71,7 +71,7 @@ class MediaViewModel @Inject constructor(
     private val view = repository.folderView(route.bucketId)
 
     private val arranged = combine(settings.settings, view, GallerySettings::with).flatMapLatest { config ->
-        repository.mediaIn(route.bucketId, config.mediaFilter).map { media -> media.arranged(config) }
+        repository.mediaIn(route.bucketId, route.only ?: config.mediaFilter).map { media -> media.arranged(config) }
     }.flowOn(Dispatchers.Default)
 
     val state: StateFlow<MediaUiState> =

@@ -18,8 +18,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 
 @Composable
-fun ThemeMode.isDark(): Boolean = when (this) {
-    ThemeMode.System -> isSystemInDarkTheme()
+fun ThemeMode.isDark(): Boolean = isDark(isSystemInDarkTheme())
+
+fun ThemeMode.isDark(systemDark: Boolean): Boolean = when (this) {
+    ThemeMode.System -> systemDark
     ThemeMode.Light -> false
     ThemeMode.Dark, ThemeMode.Black -> true
 }

@@ -111,7 +111,7 @@ private object Keys {
     val startFolder = longPreferencesKey("start_folder")
 }
 
-private inline fun <reified T : Enum<T>> Preferences.enum(key: Preferences.Key<String>, fallback: T): T =
+inline fun <reified T : Enum<T>> Preferences.enum(key: Preferences.Key<String>, fallback: T): T =
     this[key]?.let { name -> enumValues<T>().firstOrNull { it.name == name } } ?: fallback
 
 @Singleton

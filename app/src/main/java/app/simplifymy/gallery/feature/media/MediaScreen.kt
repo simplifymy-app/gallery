@@ -112,6 +112,8 @@ fun MediaScreen(
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
     onFolderRenamed: (FolderToRename) -> Unit,
+    pick: PickRequest? = null,
+    onPick: (List<Medium>) -> Unit = {},
     viewModel: MediaViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -137,7 +139,14 @@ fun MediaScreen(
     var slid by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     val pinch = rememberPinchColumns(state.settings.mediaColumns, MEDIA_COLUMN_RANGE, viewModel::setColumns)
-    val openOrToggle: (Medium) -> Unit = { if (state.selecting) viewModel.toggle(it.id) else onOpenMedium(it) }
+    val canSelect = pick == null || pick.multiple
+    val openOrToggle: (Medium) -> Unit = {
+        when {
+            state.selecting || pick?.multiple == true -> viewModel.toggle(it.id)
+            pick != null -> onPick(listOf(it))
+            else -> onOpenMedium(it)
+        }
+    }
     val currentTap by rememberUpdatedState<(Long) -> Unit> { id ->
         state.items.firstNotNullOfOrNull { (it as? GridItem.Item)?.medium?.takeIf { m -> m.id == id } }?.let(openOrToggle)
     }
@@ -164,9 +173,19 @@ fun MediaScreen(
                 island = overlay,
                 hint = stringResource(if (state.target != null) R.string.new_folder_hint else R.string.selection_hint_tap),
                 onClose = if (state.target != null) onBack else viewModel::clearSelection,
-                actionEnabled = state.target == null || state.selected.isNotEmpty(),
-                actionLabel = stringResource(if (state.target != null) R.string.action_create else R.string.action_select_all),
-                onAction = if (state.target != null) ({ fileAction = FileAction.Move }) else viewModel::selectAll,
+                actionEnabled = (state.target == null && pick == null) || state.selected.isNotEmpty(),
+                actionLabel = stringResource(
+                    when {
+                        pick != null -> R.string.action_done
+                        state.target != null -> R.string.action_create
+                        else -> R.string.action_select_all
+                    }
+                ),
+                onAction = when {
+                    pick != null -> ({ onPick(viewModel.selectedMedia()) })
+                    state.target != null -> ({ fileAction = FileAction.Move })
+                    else -> viewModel::selectAll
+                },
             )
         } else {
             BrowseBar(
@@ -226,7 +245,8 @@ fun MediaScreen(
                 modifier = Modifier.fillMaxSize().pinchColumns(pinch).gridGestures(
                     grid = gridState,
                     onTap = { id -> currentTap(id) },
-                    onLongPress = { id ->
+                    onLongPress = onLongPress@{ id ->
+                        if (!canSelect) return@onLongPress
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         viewModel.toggle(id)
                         viewModel.beginRange()
@@ -271,7 +291,7 @@ fun MediaScreen(
                             selecting = state.selecting,
                             showDuration = state.settings.showVideoDuration,
                             onTap = { openOrToggle(item.medium) },
-                            onHold = { viewModel.toggle(item.medium.id) },
+                            onHold = { if (canSelect) viewModel.toggle(item.medium.id) },
                         )
                     }
                 }
@@ -286,7 +306,7 @@ fun MediaScreen(
             }
         }
 
-        if (state.selecting && state.target == null) {
+        if (state.selecting && state.target == null && pick == null) {
             ActionBar(
                 layout = state.settings.selectionBar.only { action ->
                     when (action) {
