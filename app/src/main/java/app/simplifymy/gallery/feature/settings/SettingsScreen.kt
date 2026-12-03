@@ -228,6 +228,12 @@ fun SettingsScreen(
                     settings.overlayUi,
                     viewModel::setOverlayUi,
                 )
+                ToggleRow(
+                    stringResource(R.string.setting_fast_scroll),
+                    stringResource(R.string.setting_fast_scroll_hint),
+                    settings.fastScroll,
+                    viewModel::setFastScroll,
+                )
             }
 
             Section(stringResource(R.string.section_folders)) {

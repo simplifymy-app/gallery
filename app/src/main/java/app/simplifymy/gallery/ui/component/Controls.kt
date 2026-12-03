@@ -1,5 +1,6 @@
 package app.simplifymy.gallery.ui.component
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -117,6 +119,12 @@ fun Modifier.island(on: Boolean): Modifier =
     if (on) background(GalleryTheme.colors.surface.copy(alpha = 0.55f), RoundedCornerShape(ControlRadius)) else this
 
 fun islandGap(on: Boolean): Dp = if (on) 6.dp else 0.dp
+
+@Composable
+fun Modifier.fadedOut(faded: Boolean): Modifier {
+    val opacity by animateFloatAsState(if (faded) 0f else 1f, label = "fadedOut")
+    return graphicsLayer { alpha = opacity }
+}
 
 @Composable
 fun TextStyle.shadowed(on: Boolean): TextStyle =

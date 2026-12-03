@@ -83,6 +83,8 @@
     <string name="setting_scroll_direction">Direção do deslocamento</string>
     <string name="setting_overlay_ui">Sobrepor a barra superior</string>
     <string name="setting_overlay_ui_hint">A multimédia desliza sob o título e os botões, que mantêm o seu próprio fundo</string>
+    <string name="setting_fast_scroll">Deslocamento rápido</string>
+    <string name="setting_fast_scroll_hint">Arraste a pega que aparece ao deslocar para saltar entre datas</string>
     <string name="setting_touch_feedback">Destaque ao tocar</string>
     <string name="setting_show_details">Mostrar detalhes</string>
     <string name="setting_show_details_hint">Desligado, as miniaturas ficam juntas e sem etiquetas</string>

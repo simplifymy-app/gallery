@@ -52,6 +52,7 @@ data class GallerySettings(
     val mediaFilter: MediaFilter = MediaFilter.All,
     val scrollDirection: ScrollDirection = ScrollDirection.Down,
     val overlayUi: Boolean = false,
+    val fastScroll: Boolean = true,
     val cropThumbnails: Boolean = true,
     val showFolderNames: Boolean = true,
     val showFolderDetails: Boolean = false,
@@ -92,6 +93,7 @@ private object Keys {
     val mediaFilter = stringPreferencesKey("media_filter")
     val scrollDirection = stringPreferencesKey("scroll_direction")
     val overlayUi = booleanPreferencesKey("overlay_ui")
+    val fastScroll = booleanPreferencesKey("fast_scroll")
     val cropThumbnails = booleanPreferencesKey("crop_thumbnails")
     val showFolderNames = booleanPreferencesKey("show_folder_names")
     val showFolderDetails = booleanPreferencesKey("show_folder_details")
@@ -138,6 +140,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             mediaFilter = p.enum(Keys.mediaFilter, defaults.mediaFilter),
             scrollDirection = p.enum(Keys.scrollDirection, defaults.scrollDirection),
             overlayUi = p[Keys.overlayUi] ?: defaults.overlayUi,
+            fastScroll = p[Keys.fastScroll] ?: defaults.fastScroll,
             cropThumbnails = p[Keys.cropThumbnails] ?: defaults.cropThumbnails,
             showFolderNames = p[Keys.showFolderNames] ?: defaults.showFolderNames,
             showFolderDetails = p[Keys.showFolderDetails] ?: defaults.showFolderDetails,
@@ -175,6 +178,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setMediaFilter(value: MediaFilter) = put(Keys.mediaFilter, value.name)
     suspend fun setScrollDirection(value: ScrollDirection) = put(Keys.scrollDirection, value.name)
     suspend fun setOverlayUi(value: Boolean) = put(Keys.overlayUi, value)
+    suspend fun setFastScroll(value: Boolean) = put(Keys.fastScroll, value)
     suspend fun setShowFolderNames(value: Boolean) = put(Keys.showFolderNames, value)
     suspend fun setShowFolderDetails(value: Boolean) = put(Keys.showFolderDetails, value)
     suspend fun setShowRecent(value: Boolean) = put(Keys.showRecent, value)

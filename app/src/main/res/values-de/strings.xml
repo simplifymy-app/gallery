@@ -83,6 +83,8 @@
     <string name="setting_scroll_direction">Scrollrichtung</string>
     <string name="setting_overlay_ui">Obere Leiste überlagern</string>
     <string name="setting_overlay_ui_hint">Medien scrollen unter Titel und Schaltflächen, die ihren eigenen Hintergrund behalten</string>
+    <string name="setting_fast_scroll">Schnelles Scrollen</string>
+    <string name="setting_fast_scroll_hint">Ziehe den Griff, der beim Scrollen erscheint, um zwischen Daten zu springen</string>
     <string name="setting_touch_feedback">Berührungseffekt</string>
     <string name="setting_show_details">Details anzeigen</string>
     <string name="setting_show_details_hint">Aus: Kacheln dicht ohne Beschriftung</string>

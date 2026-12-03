@@ -1,0 +1,11 @@
+Add quick scroll, crop by one side, and fix taps under the overlaid bar
+
+Long folders could only be scrolled by flinging, there was no way to see which  date you were passing, and the crop frame could only be pulled by its corners, so trimming just the top or one side always nudged the other edge too. With the top bar overlaid, a tap or a long press could land on the tile one row below, and with spacing the far edge of a tile didn't respond.
+
+- A quick scroll handle appears on the right while the grid scrolls; dragging it jumps through the folder and shows the date or month you are on, with a light tick each time it crosses into a new group
+- The handle follows rows rather than file count, so it moves evenly through grouped folders and after pinching to change columns; it hides after a moment and isn't shown in short folders
+- Settings → Grid → Quick scroll turns it off; it is on by default
+- The crop frame has a handle in the middle of each side; pulling a side moves only that edge, even when the finger drifts, and the whole side can be grabbed, not just the handle
+- With a fixed ratio such as 1:1 or 4:3, pulling a side resizes the frame around its centre and keeps it inside the photo
+- Taps, long presses and drag-to-select hit the tile under the finger when the top bar is overlaid and with any thumbnail spacing
+- With the top bar overlaid, the folder title fades out once the grid scrolls under it

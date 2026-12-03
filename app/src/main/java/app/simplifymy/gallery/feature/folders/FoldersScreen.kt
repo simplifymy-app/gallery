@@ -32,6 +32,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,6 +67,7 @@ import app.simplifymy.gallery.ui.component.MediaThumbnail
 import app.simplifymy.gallery.ui.component.MenuEntry
 import app.simplifymy.gallery.ui.component.OverflowMenu
 import app.simplifymy.gallery.ui.component.PullToRefresh
+import app.simplifymy.gallery.ui.component.fadedOut
 import app.simplifymy.gallery.ui.component.island
 import app.simplifymy.gallery.ui.component.islandGap
 import app.simplifymy.gallery.ui.component.shadowed
@@ -107,6 +109,7 @@ fun FoldersScreen(
     val gridState = rememberLazyGridState()
     val pinch = rememberPinchColumns(state.settings.folderColumns, FOLDER_COLUMN_RANGE, viewModel::setColumns)
     val density = LocalDensity.current
+    val scrolled by remember { derivedStateOf { gridState.canScrollBackward } }
 
     val bar: @Composable () -> Unit = {
         if (state.selecting) {
@@ -148,6 +151,7 @@ fun FoldersScreen(
                 stringResource(R.string.app_name),
                 style = GalleryTheme.type.display.shadowed(overlay),
                 color = colors.text,
+                modifier = Modifier.fadedOut(overlay && scrolled),
             )
             Spacer(Modifier.weight(1f))
             IconAction(

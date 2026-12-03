@@ -156,7 +156,10 @@ fun CropBox(
         }
         if (interactive && image.minDimension > 0f) {
             val box = crop.onCanvas(image)
-            listOf(box.topLeft, box.topRight, box.bottomLeft, box.bottomRight).forEach { corner ->
+            listOf(
+                box.topLeft, box.topRight, box.bottomLeft, box.bottomRight,
+                box.topCenter, box.bottomCenter, box.centerLeft, box.centerRight,
+            ).forEach { corner ->
                 Spacer(
                     Modifier
                         .offset { corner.round() }
@@ -193,6 +196,15 @@ private fun DrawScope.drawCropFrame(box: Rect, image: Size, lines: Int, interact
     ).forEach { (origin, arms) ->
         drawLine(CROP_CORNER, origin, origin + arms.first, strokeWidth = thick)
         drawLine(CROP_CORNER, origin, origin + arms.second, strokeWidth = thick)
+    }
+    val half = arm * 0.6f
+    listOf(
+        box.topCenter to Offset(half, 0f),
+        box.bottomCenter to Offset(half, 0f),
+        box.centerLeft to Offset(0f, half),
+        box.centerRight to Offset(0f, half),
+    ).forEach { (middle, reach) ->
+        drawLine(CROP_CORNER, middle - reach, middle + reach, strokeWidth = thick)
     }
 }
 

@@ -45,6 +45,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.rememberUpdatedState
@@ -53,6 +54,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,11 +65,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -87,6 +92,8 @@ import app.simplifymy.gallery.feature.files.FolderToRename
 import app.simplifymy.gallery.feature.vault.MoveToPrivate
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.ActionBar
+import app.simplifymy.gallery.ui.component.FastScroller
+import app.simplifymy.gallery.ui.component.GridRows
 import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.pinchColumns
@@ -95,6 +102,7 @@ import app.simplifymy.gallery.ui.component.MenuEntry
 import app.simplifymy.gallery.ui.component.OverflowMenu
 import app.simplifymy.gallery.ui.component.MediaThumbnail
 import app.simplifymy.gallery.ui.component.PullToRefresh
+import app.simplifymy.gallery.ui.component.fadedOut
 import app.simplifymy.gallery.ui.component.island
 import app.simplifymy.gallery.ui.component.islandGap
 import app.simplifymy.gallery.ui.component.shadowed
@@ -129,6 +137,7 @@ fun MediaScreen(
     val gridState = rememberLazyGridState()
     var barHeight by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
+    val scrolled by remember { derivedStateOf { gridState.canScrollBackward } }
     var fileAction by remember { mutableStateOf<FileAction?>(null) }
     var renamingFolder by remember { mutableStateOf(false) }
     var arranging by remember { mutableStateOf(false) }
@@ -140,6 +149,8 @@ fun MediaScreen(
     val haptics = LocalHapticFeedback.current
     val pinch = rememberPinchColumns(state.settings.mediaColumns, MEDIA_COLUMN_RANGE, viewModel::setColumns)
     val canSelect = pick == null || pick.multiple
+    val sections = remember(state.items) { state.items.indices.filter { state.items[it] is GridItem.Header } }
+    val rows = remember(state.items, pinch.columns) { GridRows(state.items.map { it is GridItem.Header }, pinch.columns) }
     val openOrToggle: (Medium) -> Unit = {
         when {
             state.selecting || pick?.multiple == true -> viewModel.toggle(it.id)
@@ -151,11 +162,23 @@ fun MediaScreen(
         state.items.firstNotNullOfOrNull { (it as? GridItem.Item)?.medium?.takeIf { m -> m.id == id } }?.let(openOrToggle)
     }
 
+    val gridPadding = PaddingValues(
+        start = state.settings.thumbnailSpacing.gap,
+        end = state.settings.thumbnailSpacing.gap,
+        top = if (overlay) barHeight else 0.dp,
+    )
+    val layoutDirection = LocalLayoutDirection.current
+    val contentOrigin by rememberUpdatedState(
+        with(density) {
+            IntOffset(gridPadding.calculateLeftPadding(layoutDirection).roundToPx(), gridPadding.calculateTopPadding().roundToPx())
+        }
+    )
+
     LaunchedEffect(autoScroll) {
         while (autoScroll != 0f) {
             gridState.scrollBy(autoScroll)
             val anchor = dragAnchor ?: break
-            if (slid) gridState.mediumAt(dragPoint)?.let { viewModel.selectRange(anchor, it) }
+            if (slid) gridState.mediumAt(dragPoint, contentOrigin)?.let { viewModel.selectRange(anchor, it) }
             delay(16)
         }
     }
@@ -196,6 +219,7 @@ fun MediaScreen(
                     formatSize(state.totalSize),
                 ),
                 island = overlay,
+                titleFaded = overlay && scrolled,
                 onBack = onBack,
                 menu = {
                     IconAction(
@@ -244,6 +268,7 @@ fun MediaScreen(
                 state = gridState,
                 modifier = Modifier.fillMaxSize().pinchColumns(pinch).gridGestures(
                     grid = gridState,
+                    contentOrigin = { contentOrigin },
                     onTap = { id -> currentTap(id) },
                     onLongPress = onLongPress@{ id ->
                         if (!canSelect) return@onLongPress
@@ -254,11 +279,12 @@ fun MediaScreen(
                     },
                     onSlide = { point, height ->
                         dragPoint = point
-                        dragAnchor?.let { anchor -> gridState.mediumAt(point)?.let { if (it != anchor) slid = true } }
-                        if (slid) dragAnchor?.let { anchor -> gridState.mediumAt(point)?.let { viewModel.selectRange(anchor, it) } }
+                        dragAnchor?.let { anchor -> gridState.mediumAt(point, contentOrigin)?.let { if (it != anchor) slid = true } }
+                        if (slid) dragAnchor?.let { anchor -> gridState.mediumAt(point, contentOrigin)?.let { viewModel.selectRange(anchor, it) } }
                         val edge = with(density) { AUTO_SCROLL_EDGE.toPx() }
+                        val top = contentOrigin.y + edge
                         autoScroll = when {
-                            point.y < edge -> -(edge - point.y) / edge * AUTO_SCROLL_SPEED
+                            point.y < top -> -(top - point.y) / edge * AUTO_SCROLL_SPEED
                             point.y > height - edge -> (point.y - height + edge) / edge * AUTO_SCROLL_SPEED
                             else -> 0f
                         }
@@ -269,11 +295,7 @@ fun MediaScreen(
                         autoScroll = 0f
                     },
                 ),
-                contentPadding = PaddingValues(
-                    start = state.settings.thumbnailSpacing.gap,
-                    end = state.settings.thumbnailSpacing.gap,
-                    top = if (overlay) barHeight else 0.dp,
-                ),
+                contentPadding = gridPadding,
                 horizontalArrangement = Arrangement.spacedBy(state.settings.thumbnailSpacing.gap),
                 verticalArrangement = Arrangement.spacedBy(state.settings.thumbnailSpacing.gap),
             ) {
@@ -294,6 +316,18 @@ fun MediaScreen(
                             onHold = { if (canSelect) viewModel.toggle(item.medium.id) },
                         )
                     }
+                }
+            }
+
+            if (state.settings.fastScroll) {
+                FastScroller(
+                    grid = gridState,
+                    rows = rows,
+                    sections = sections,
+                    label = stringResource(R.string.setting_fast_scroll),
+                    modifier = Modifier.padding(top = if (overlay) barHeight else 0.dp, bottom = Spacing.base),
+                ) { index ->
+                    (state.items.getOrNull(index) as? GridItem.Header)?.let { headerLabel(it) }.orEmpty()
                 }
             }
 
@@ -388,6 +422,7 @@ private fun BrowseBar(
     title: String,
     subtitle: String,
     island: Boolean,
+    titleFaded: Boolean,
     onBack: () -> Unit,
     menu: @Composable () -> Unit,
 ) {
@@ -398,7 +433,7 @@ private fun BrowseBar(
         horizontalArrangement = Arrangement.spacedBy(islandGap(island)),
     ) {
         BackAction(onClick = onBack, modifier = Modifier.island(island))
-        Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = 4.dp).fadedOut(titleFaded)) {
             Text(
                 title,
                 style = GalleryTheme.type.title.shadowed(island),
@@ -450,14 +485,19 @@ private fun Context.copyToClipboard(text: String) {
 }
 
 @Composable
-private fun GroupHeader(header: GridItem.Header) {
+private fun headerLabel(header: GridItem.Header): String {
     val locale = LocalConfiguration.current.locales[0]
-    val label = when (header.kind) {
+    return when (header.kind) {
         HeaderKind.Today -> stringResource(R.string.group_today)
         HeaderKind.Yesterday -> stringResource(R.string.group_yesterday)
         HeaderKind.Month -> header.date.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
         HeaderKind.Day -> header.date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", locale))
     }
+}
+
+@Composable
+private fun GroupHeader(header: GridItem.Header) {
+    val label = headerLabel(header)
     Row(
         modifier = Modifier.padding(start = 13.dp, top = 14.dp, bottom = 2.dp),
         verticalAlignment = Alignment.Bottom,
@@ -482,7 +522,8 @@ internal fun MediaTile(
         modifier = Modifier
             .aspectRatio(1f)
             .background(if (selected) colors.accent else Color.Transparent, RoundedCornerShape(4.dp))
-            .semantics {
+            .semantics(mergeDescendants = true) {
+                this.selected = selected
                 onClick { onTap(); true }
                 onLongClick { onHold(); true }
             },
@@ -543,6 +584,7 @@ private const val AUTO_SCROLL_SPEED = 24f
 
 private fun Modifier.gridGestures(
     grid: LazyGridState,
+    contentOrigin: () -> IntOffset,
     onTap: (Long) -> Unit,
     onLongPress: (Long) -> Unit,
     onSlide: (point: Offset, height: Int) -> Unit,
@@ -550,7 +592,7 @@ private fun Modifier.gridGestures(
 ) = pointerInput(Unit) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
-        val id = grid.mediumAt(down.position) ?: return@awaitEachGesture
+        val id = grid.mediumAt(down.position, contentOrigin()) ?: return@awaitEachGesture
         var held = true
         withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
             while (true) {
@@ -580,8 +622,11 @@ private val GridItem.key: Any
         is GridItem.Item -> medium.id
     }
 
-private fun LazyGridState.mediumAt(point: Offset): Long? =
-    layoutInfo.visibleItemsInfo.firstOrNull { IntRect(it.offset, it.size).contains(point.round()) }?.key as? Long
+private fun LazyGridState.mediumAt(point: Offset, contentOrigin: IntOffset): Long? =
+    layoutInfo.visibleItemsInfo.firstOrNull { isUnder(point, contentOrigin, it.offset, it.size) }?.key as? Long
+
+internal fun isUnder(point: Offset, contentOrigin: IntOffset, itemOffset: IntOffset, itemSize: IntSize) =
+    IntRect(contentOrigin + itemOffset, itemSize).contains(point.round())
 
 private fun shareIntent(media: List<Medium>) = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
     type = if (media.all { it.type == MediaType.Video }) "video/*" else "*/*"

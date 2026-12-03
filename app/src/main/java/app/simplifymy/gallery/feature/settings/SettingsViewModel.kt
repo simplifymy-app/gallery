@@ -60,6 +60,7 @@ class SettingsViewModel @Inject constructor(
     fun setMediaColumns(value: Int) = update { repository.setMediaColumns(value) }
     fun setScrollDirection(value: ScrollDirection) = update { repository.setScrollDirection(value) }
     fun setOverlayUi(value: Boolean) = update { repository.setOverlayUi(value) }
+    fun setFastScroll(value: Boolean) = update { repository.setFastScroll(value) }
     fun setCropThumbnails(value: Boolean) = update { repository.setCropThumbnails(value) }
     fun setShowFolderNames(value: Boolean) = update { repository.setShowFolderNames(value) }
     fun setShowFolderDetails(value: Boolean) = update { repository.setShowFolderDetails(value) }

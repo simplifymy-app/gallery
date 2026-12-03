@@ -83,6 +83,8 @@
     <string name="setting_scroll_direction">Sens de défilement</string>
     <string name="setting_overlay_ui">Superposer la barre du haut</string>
     <string name="setting_overlay_ui_hint">Les médias défilent sous le titre et les boutons, qui gardent leur propre fond</string>
+    <string name="setting_fast_scroll">Défilement rapide</string>
+    <string name="setting_fast_scroll_hint">Faites glisser la poignée qui apparaît pendant le défilement pour passer d’une date à l’autre</string>
     <string name="setting_touch_feedback">Effet au toucher</string>
     <string name="setting_show_details">Afficher les détails</string>
     <string name="setting_show_details_hint">Désactivé, les vignettes sont serrées sans libellés</string>

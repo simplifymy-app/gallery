@@ -33,6 +33,7 @@ object GalleryIcons {
     val Check = icon("M4.375 10.625l3.75 3.75L15.625 5.625")
     val Minus = icon("M5.625 10h8.75")
     val Chevron = icon("M6 8l4 4 4-4")
+    val FastScroll = icon("M6.5 7.5L10 4l3.5 3.5M6.5 12.5L10 16l3.5-3.5")
     val Pause = icon("M7 4.5v11M13 4.5v11")
     val Hide = icon("M3 10s2.8-4.5 7-4.5 7 4.5 7 4.5-2.8 4.5-7 4.5S3 10 3 10zM4 4l12 12")
     val Fit = icon("M3 7V4h3M17 7V4h-3M3 13v3h3M17 13v3h-3")
