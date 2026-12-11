@@ -53,6 +53,17 @@
     <string name="section_folders">Folders</string>
     <string name="section_thumbnails">Thumbnails</string>
     <string name="section_video">Video</string>
+    <string name="section_backup">Backup</string>
+    <string name="setting_export">Export settings</string>
+    <string name="setting_export_hint">Save settings, favorites and folder choices to a file</string>
+    <string name="setting_import">Import settings</string>
+    <string name="setting_import_hint">Restore them from a backup file</string>
+    <string name="backup_import_confirm">Your current settings, favorites, pinned and hidden folders will be replaced with the ones from the backup.</string>
+    <string name="backup_import_action">Choose file</string>
+    <string name="backup_exported">Backup saved</string>
+    <string name="backup_export_failed">Couldn’t save the backup</string>
+    <string name="backup_imported">Settings restored</string>
+    <string name="backup_import_failed">This file isn’t a Simplify Gallery backup</string>
     <string name="section_support">Support</string>
     <string name="section_advanced">Advanced</string>
 
@@ -328,6 +339,12 @@
     <string name="files_copy_failed">Some items could not be copied</string>
     <string name="files_move_failed">Some items could not be moved</string>
     <string name="files_rename_failed">Couldn\'t rename the file</string>
+    <string name="files_needs_access">%1$s · needs access</string>
+    <string name="files_access_title">Allow access to “%1$s”?</string>
+    <string name="files_access_message">Android lets apps save photos and videos on their own only to a few standard folders, such as DCIM and Pictures. “%1$s” is outside them, so it needs your permission once.\n\nAndroid will open this folder next: confirm it and allow access. The gallery gets access to this folder only and won\'t ask again.\n\nIf you don\'t allow it, nothing is moved or copied and your files stay where they are.</string>
+    <string name="files_access_continue">Continue</string>
+    <string name="files_access_denied">No access to “%1$s”. Nothing was moved or copied.</string>
+    <string name="files_access_wrong_folder">That\'s a different folder. To continue, choose “%1$s”.</string>
     <string name="menu_rename_folder">Rename folder</string>
     <string name="folders_rename_failed">Couldn\'t rename the folder</string>
     <string name="new_folder_hint">Select the items to move into the new folder</string>

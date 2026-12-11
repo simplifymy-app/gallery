@@ -94,6 +94,7 @@ fun GalleryNavHost(
     val openSearch = { navController.navigate(Search) }
     val back: () -> Unit = { if (!navController.popBackStack()) onExit() }
     val leaveVault: () -> Unit = { navController.popBackStack<Folders>(inclusive = false) }
+    val openEditor: (Medium) -> Unit = { navController.navigate(if (it.type == MediaType.Video) VideoEditor(it.id) else Editor(it.id)) }
 
     NavHost(
         navController = navController,
@@ -138,6 +139,7 @@ fun GalleryNavHost(
             MediaScreen(
                 onBack = navController::popBackStack,
                 onOpenMedium = { navController.navigate(Viewer(entry.toRoute<Media>().bucketId, it.id)) },
+                onEdit = openEditor,
                 onOpenSearch = { openSearch() },
                 onOpenSettings = { openSettings() },
                 onFolderRenamed = {
@@ -152,7 +154,7 @@ fun GalleryNavHost(
         composable<Viewer> {
             ViewerScreen(
                 onBack = back,
-                onEdit = { navController.navigate(if (it.type == MediaType.Video) VideoEditor(it.id) else Editor(it.id)) },
+                onEdit = openEditor,
             )
         }
         composable<Editor> {

@@ -31,7 +31,9 @@ import app.simplifymy.gallery.ui.theme.GalleryFont
 import app.simplifymy.gallery.ui.theme.TextScale
 import app.simplifymy.gallery.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -69,6 +71,15 @@ data class GallerySettings(
     val viewerBar: BarLayout = BarLayout.Viewer,
     val language: Language = Language.System,
     val startFolder: Long? = null,
+)
+
+@Serializable
+data class SettingsSnapshot(
+    val strings: Map<String, String> = emptyMap(),
+    val ints: Map<String, Int> = emptyMap(),
+    val longs: Map<String, Long> = emptyMap(),
+    val floats: Map<String, Float> = emptyMap(),
+    val booleans: Map<String, Boolean> = emptyMap(),
 )
 
 private const val BOOTSTRAP_PREFS = "bootstrap"
@@ -115,6 +126,9 @@ private object Keys {
 
 inline fun <reified T : Enum<T>> Preferences.enum(key: Preferences.Key<String>, fallback: T): T =
     this[key]?.let { name -> enumValues<T>().firstOrNull { it.name == name } } ?: fallback
+
+private inline fun <reified T> Map<String, Any>.only(): Map<String, T> =
+    entries.mapNotNull { (name, value) -> (value as? T)?.let { name to it } }.toMap()
 
 @Singleton
 class SettingsRepository @Inject constructor(@ApplicationContext private val context: Context) {
@@ -209,6 +223,33 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             it[Keys.sortKey] = value.key.name
             it[Keys.sortDesc] = value.descending
         }
+    }
+
+    suspend fun snapshot(): SettingsSnapshot {
+        val values = context.dataStore.data.first().asMap().mapKeys { it.key.name }
+        return SettingsSnapshot(
+            strings = values.only(),
+            ints = values.only(),
+            longs = values.only(),
+            floats = values.only(),
+            booleans = values.only(),
+        )
+    }
+
+    suspend fun restore(snapshot: SettingsSnapshot) {
+        context.dataStore.edit { prefs ->
+            prefs.clear()
+            snapshot.strings.forEach { (name, value) -> prefs[stringPreferencesKey(name)] = value }
+            snapshot.ints.forEach { (name, value) -> prefs[intPreferencesKey(name)] = value }
+            snapshot.longs.forEach { (name, value) -> prefs[longPreferencesKey(name)] = value }
+            snapshot.floats.forEach { (name, value) -> prefs[floatPreferencesKey(name)] = value }
+            snapshot.booleans.forEach { (name, value) -> prefs[booleanPreferencesKey(name)] = value }
+        }
+        val restored = settings.first()
+        context.getSharedPreferences(BOOTSTRAP_PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(BOOTSTRAP_LANGUAGE, restored.language.name)
+            .apply()
     }
 
     private suspend fun <T> put(key: Preferences.Key<T>, value: T) {

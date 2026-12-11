@@ -74,9 +74,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.ui.component.iconSize
 import coil3.compose.AsyncImage
 import app.simplifymy.gallery.core.media.MediaDetails
-import app.simplifymy.gallery.core.media.MetadataEdit
 import app.simplifymy.gallery.core.model.MediaType
 import app.simplifymy.gallery.core.model.Medium
+import app.simplifymy.gallery.core.model.fits
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.ActionBar
 import app.simplifymy.gallery.ui.component.BackAction
@@ -149,7 +149,6 @@ fun ViewerScreen(
     var metadata by remember { mutableStateOf(false) }
     var wallpaper by remember { mutableStateOf(false) }
     var privateMove by remember { mutableStateOf(false) }
-    var pendingEdit by remember { mutableStateOf<Pair<Medium, MetadataEdit>?>(null) }
     val pull = remember { Animatable(0f) }
     val density = LocalDensity.current
     val swipeThreshold = with(density) { SWIPE_THRESHOLD.toPx() }
@@ -158,18 +157,6 @@ fun ViewerScreen(
     val trashLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
     ) { if (it.resultCode == Activity.RESULT_OK) onBack() }
-
-    val metadataConsent = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartIntentSenderForResult()
-    ) { result ->
-        val (medium, edit) = pendingEdit ?: return@rememberLauncherForActivityResult
-        pendingEdit = null
-        if (result.resultCode == Activity.RESULT_OK) {
-            viewModel.editMetadata(medium, edit) { saved ->
-                if (!saved) Toast.makeText(context, R.string.metadata_save_failed, Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
 
     if (state.media.isEmpty()) {
         Box(Modifier.fillMaxSize().background(Color.Black))
@@ -344,18 +331,11 @@ fun ViewerScreen(
         )
     }
 
-    if (metadata) {
-        MetadataSheet(
-            medium = current,
-            details = state.details,
-            onSave = { edit ->
-                metadata = false
-                pendingEdit = current to edit
-                metadataConsent.launch(IntentSenderRequest.Builder(viewModel.writeRequest(current)).build())
-            },
-            onDismiss = { metadata = false },
-        )
-    }
+    MetadataEditor(
+        medium = current.takeIf { metadata },
+        onDismiss = { metadata = false },
+        onSaved = { viewModel.loadDetails(current) },
+    )
 
     FileActions(
         action = fileAction,
@@ -644,12 +624,6 @@ private fun DetailRow(label: String, value: String) {
         Text(label, style = GalleryTheme.type.body, color = CHROME_TEXT.copy(alpha = 0.55f))
         Text(value, style = GalleryTheme.type.meta, color = CHROME_TEXT)
     }
-}
-
-private fun BarAction.fits(type: MediaType) = when (this) {
-    BarAction.Edit -> type != MediaType.Gif
-    BarAction.Wallpaper -> type == MediaType.Image
-    else -> true
 }
 
 private fun mimeOf(medium: Medium) = if (medium.type == MediaType.Video) "video/*" else "image/*"

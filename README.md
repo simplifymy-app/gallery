@@ -86,6 +86,7 @@ core/media        MediaStore scanner and EXIF reader
 core/database     Room cache: media, favorites, ignored and pinned folders
 core/data         repository over MediaStore and Room, trash and edited copies
 core/settings     GallerySettings in DataStore, app language
+core/backup       export and import of settings, favorites and folder choices
 ui/theme          Simplify tokens, shared with the other apps
 ui/component      controls, thumbnails and hand-drawn icons
 feature/folders   folder grid, the start screen

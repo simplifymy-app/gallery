@@ -1,0 +1,9 @@
+Back up settings, edit from the grid, and move files to any folder
+
+There was no way to save settings and folder choices before reinstalling, Edit and Metadata were only in the viewer, photos from  WhatsApp couldn't be moved at all, and folders outside DCIM and Pictures, such as Pinterest, were missing from Move to.
+
+- Settings → Backup → Export settings saves settings, favorites, pinned and hidden folders and each folder's sorting and layout to a JSON file; Import settings restores them after a confirmation
+- With one item selected in a folder, the menu offers Edit and Metadata; the metadata editor is shared by the grid and the viewer
+- Files kept by another app, such as WhatsApp's Android/media folder, are moved by copying them to the target and removing the original; the date, the favorite and a free name are kept
+- Move to and Copy to list folders outside DCIM, Pictures and Movies, marked as needing access; the first time, a dialog explains why and the system folder picker opens on that folder, and declining or choosing another folder changes nothing 
+- Copies made in those folders keep the original date in EXIF when the photo has none

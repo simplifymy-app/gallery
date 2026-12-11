@@ -53,6 +53,17 @@
     <string name="section_folders">Pastas</string>
     <string name="section_thumbnails">Miniaturas</string>
     <string name="section_video">Vídeo</string>
+    <string name="section_backup">Cópia de segurança</string>
+    <string name="setting_export">Exportar definições</string>
+    <string name="setting_export_hint">Guardar definições, favoritos e escolhas de pastas num ficheiro</string>
+    <string name="setting_import">Importar definições</string>
+    <string name="setting_import_hint">Restaurá-las a partir de um ficheiro de cópia</string>
+    <string name="backup_import_confirm">As definições, favoritos e pastas fixadas e ocultas atuais serão substituídos pelos da cópia.</string>
+    <string name="backup_import_action">Escolher ficheiro</string>
+    <string name="backup_exported">Cópia guardada</string>
+    <string name="backup_export_failed">Não foi possível guardar a cópia</string>
+    <string name="backup_imported">Definições restauradas</string>
+    <string name="backup_import_failed">Este ficheiro não é uma cópia do Simplify Gallery</string>
     <string name="section_support">Suporte</string>
     <string name="section_advanced">Avançado</string>
 
@@ -328,6 +339,12 @@
     <string name="files_copy_failed">Não foi possível copiar alguns ficheiros</string>
     <string name="files_move_failed">Não foi possível mover alguns ficheiros</string>
     <string name="files_rename_failed">Não foi possível mudar o nome do ficheiro</string>
+    <string name="files_needs_access">%1$s · requer acesso</string>
+    <string name="files_access_title">Permitir acesso a «%1$s»?</string>
+    <string name="files_access_message">O Android só deixa as apps guardarem fotos e vídeos por si próprias em algumas pastas padrão, como DCIM e Pictures. «%1$s» não é uma delas, por isso é necessária a sua autorização, apenas uma vez.\n\nDe seguida, o Android abre esta pasta: confirme-a e permita o acesso. A galeria fica com acesso apenas a esta pasta e não volta a perguntar.\n\nSe não permitir, nada é movido nem copiado e os seus ficheiros ficam onde estão.</string>
+    <string name="files_access_continue">Continuar</string>
+    <string name="files_access_denied">Sem acesso a «%1$s». Nada foi movido nem copiado.</string>
+    <string name="files_access_wrong_folder">Esta é outra pasta. Para continuar, escolha «%1$s».</string>
     <string name="menu_rename_folder">Mudar o nome da pasta</string>
     <string name="folders_rename_failed">Não foi possível mudar o nome da pasta</string>
     <string name="new_folder_hint">Selecione os itens a mover para a nova pasta</string>

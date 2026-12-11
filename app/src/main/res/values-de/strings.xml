@@ -53,6 +53,17 @@
     <string name="section_folders">Ordner</string>
     <string name="section_thumbnails">Vorschaubilder</string>
     <string name="section_video">Video</string>
+    <string name="section_backup">Sicherung</string>
+    <string name="setting_export">Einstellungen exportieren</string>
+    <string name="setting_export_hint">Einstellungen, Favoriten und Ordnerauswahl in einer Datei speichern</string>
+    <string name="setting_import">Einstellungen importieren</string>
+    <string name="setting_import_hint">Aus einer Sicherungsdatei wiederherstellen</string>
+    <string name="backup_import_confirm">Deine aktuellen Einstellungen, Favoriten sowie angehefteten und ausgeblendeten Ordner werden durch die aus der Sicherung ersetzt.</string>
+    <string name="backup_import_action">Datei wählen</string>
+    <string name="backup_exported">Sicherung gespeichert</string>
+    <string name="backup_export_failed">Sicherung konnte nicht gespeichert werden</string>
+    <string name="backup_imported">Einstellungen wiederhergestellt</string>
+    <string name="backup_import_failed">Diese Datei ist keine Simplify-Gallery-Sicherung</string>
     <string name="section_support">Support</string>
     <string name="section_advanced">Erweitert</string>
 
@@ -328,6 +339,12 @@
     <string name="files_copy_failed">Einige Dateien konnten nicht kopiert werden</string>
     <string name="files_move_failed">Einige Dateien konnten nicht verschoben werden</string>
     <string name="files_rename_failed">Datei konnte nicht umbenannt werden</string>
+    <string name="files_needs_access">%1$s · Zugriff nötig</string>
+    <string name="files_access_title">Zugriff auf „%1$s“ erlauben?</string>
+    <string name="files_access_message">Android erlaubt Apps, Fotos und Videos selbst nur in wenigen Standardordnern wie DCIM und Pictures zu speichern. „%1$s“ gehört nicht dazu, deshalb ist einmalig deine Erlaubnis nötig.\n\nAls Nächstes öffnet Android diesen Ordner: Bestätige ihn und erlaube den Zugriff. Die Galerie erhält nur Zugriff auf diesen Ordner und fragt nicht erneut.\n\nWenn du es nicht erlaubst, wird nichts verschoben oder kopiert und deine Dateien bleiben, wo sie sind.</string>
+    <string name="files_access_continue">Weiter</string>
+    <string name="files_access_denied">Kein Zugriff auf „%1$s“. Es wurde nichts verschoben oder kopiert.</string>
+    <string name="files_access_wrong_folder">Das ist ein anderer Ordner. Wähle „%1$s“, um fortzufahren.</string>
     <string name="menu_rename_folder">Ordner umbenennen</string>
     <string name="folders_rename_failed">Ordner konnte nicht umbenannt werden</string>
     <string name="new_folder_hint">Wähle die Elemente aus, die in den neuen Ordner sollen</string>

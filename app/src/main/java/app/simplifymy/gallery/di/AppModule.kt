@@ -7,6 +7,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import app.simplifymy.gallery.core.database.BackupDao
 import app.simplifymy.gallery.core.database.FavoriteDao
 import app.simplifymy.gallery.core.database.FolderViewDao
 import app.simplifymy.gallery.core.database.GalleryDatabase
@@ -44,4 +45,7 @@ object AppModule {
 
     @Provides
     fun vaultDao(db: GalleryDatabase): VaultDao = db.vaultDao()
+
+    @Provides
+    fun backupDao(db: GalleryDatabase): BackupDao = db.backupDao()
 }

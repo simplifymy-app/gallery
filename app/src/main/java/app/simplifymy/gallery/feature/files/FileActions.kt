@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.core.model.FolderEntry
 import app.simplifymy.gallery.core.model.Medium
+import app.simplifymy.gallery.ui.component.ConfirmDialog
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.GallerySheet
 import app.simplifymy.gallery.ui.component.SheetRow
@@ -52,10 +53,30 @@ fun FileActions(
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
     var busy by remember(action) { mutableStateOf(false) }
     var naming by remember(action) { mutableStateOf(action == FileAction.Rename) }
+    var asking by remember(action) { mutableStateOf<FolderEntry?>(null) }
+    var granting by remember { mutableStateOf<FolderEntry?>(null) }
 
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
         if (it.resultCode == Activity.RESULT_OK) pending?.invoke() else onDismiss()
         pending = null
+    }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        val folder = granting ?: return@rememberLauncherForActivityResult
+        granting = null
+        val next = pending
+        pending = null
+        when {
+            tree == null -> {
+                Toast.makeText(context, context.getString(R.string.files_access_denied, folder.name), Toast.LENGTH_LONG).show()
+                onDismiss()
+            }
+            viewModel.keepAccess(tree, folder.path) -> next?.invoke()
+            else -> {
+                Toast.makeText(context, context.getString(R.string.files_access_wrong_folder, folder.name), Toast.LENGTH_LONG).show()
+                busy = false
+            }
+        }
     }
 
     if (action == null || media.isEmpty() || busy) return
@@ -83,6 +104,14 @@ fun FileActions(
         }
     }
 
+    fun askAccess(folder: FolderEntry) {
+        asking = null
+        busy = true
+        granting = folder
+        pending = { commit(folder.path) }
+        picker.launch(viewModel.pickerStart(folder.path))
+    }
+
     if (target != null && action != FileAction.Rename) {
         LaunchedEffect(action) { commit(target) }
         return
@@ -101,6 +130,15 @@ fun FileActions(
                 onDismiss = onDismiss,
             )
         }
+        asking != null -> asking?.let { folder ->
+            ConfirmDialog(
+                title = stringResource(R.string.files_access_title, folder.name),
+                message = stringResource(R.string.files_access_message, folder.name),
+                confirmLabel = stringResource(R.string.files_access_continue),
+                onConfirm = { askAccess(folder) },
+                onDismiss = { asking = null },
+            )
+        }
         naming -> TextDialog(
             title = stringResource(R.string.files_new_folder),
             initial = "",
@@ -110,8 +148,8 @@ fun FileActions(
         )
         else -> FolderSheet(
             title = stringResource(action.labelRes),
-            folders = destinationsFor(media, folders),
-            onPick = { commit(it.path) },
+            destinations = destinationsFor(media, folders, viewModel::hasAccess),
+            onPick = { if (it.needsAccess) asking = it.folder else commit(it.folder.path) },
             onNewFolder = { naming = true },
             onDismiss = onDismiss,
         )
@@ -121,8 +159,8 @@ fun FileActions(
 @Composable
 private fun FolderSheet(
     title: String,
-    folders: List<FolderEntry>,
-    onPick: (FolderEntry) -> Unit,
+    destinations: List<Destination>,
+    onPick: (Destination) -> Unit,
     onNewFolder: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -131,12 +169,14 @@ private fun FolderSheet(
             item {
                 SheetRow(icon = GalleryIcons.Add, title = stringResource(R.string.files_new_folder), onClick = onNewFolder)
             }
-            items(folders, key = FolderEntry::bucketId) { folder ->
+            items(destinations, key = { it.folder.bucketId }) { destination ->
+                val folder = destination.folder
+                val path = folder.path.removeSuffix("/")
                 SheetRow(
                     title = folder.name,
-                    subtitle = folder.path.removeSuffix("/"),
+                    subtitle = if (destination.needsAccess) stringResource(R.string.files_needs_access, path) else path,
                     trailing = formatCount(folder.itemCount),
-                    onClick = { onPick(folder) },
+                    onClick = { onPick(destination) },
                 )
             }
         }

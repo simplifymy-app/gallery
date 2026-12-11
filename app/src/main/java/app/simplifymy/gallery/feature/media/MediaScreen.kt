@@ -1,5 +1,7 @@
 package app.simplifymy.gallery.feature.media
 
+import app.simplifymy.gallery.core.model.fits
+import app.simplifymy.gallery.feature.viewer.MetadataEditor
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.core.model.BarAction
 import androidx.compose.ui.res.stringResource
@@ -117,6 +119,7 @@ import kotlinx.coroutines.delay
 fun MediaScreen(
     onBack: () -> Unit,
     onOpenMedium: (Medium) -> Unit,
+    onEdit: (Medium) -> Unit,
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
     onFolderRenamed: (FolderToRename) -> Unit,
@@ -142,6 +145,8 @@ fun MediaScreen(
     var renamingFolder by remember { mutableStateOf(false) }
     var arranging by remember { mutableStateOf(false) }
     var privateMove by remember { mutableStateOf(false) }
+    var metadataFor by remember { mutableStateOf<Medium?>(null) }
+    val single = remember(state.selected, state.items) { viewModel.selectedMedia().singleOrNull() }
     var dragAnchor by remember { mutableStateOf<Long?>(null) }
     var dragPoint by remember { mutableStateOf(Offset.Zero) }
     var autoScroll by remember { mutableFloatStateOf(0f) }
@@ -345,6 +350,7 @@ fun MediaScreen(
                 layout = state.settings.selectionBar.only { action ->
                     when (action) {
                         BarAction.Rename -> state.selected.size == 1
+                        BarAction.Edit, BarAction.Metadata -> single?.let { action.fits(it.type) } == true
                         else -> true
                     }
                 },
@@ -360,6 +366,11 @@ fun MediaScreen(
                         BarAction.Copy -> fileAction = FileAction.Copy
                         BarAction.Move -> fileAction = FileAction.Move
                         BarAction.Rename -> fileAction = FileAction.Rename
+                        BarAction.Edit -> single?.let {
+                            viewModel.clearSelection()
+                            onEdit(it)
+                        }
+                        BarAction.Metadata -> metadataFor = single
                         BarAction.CopyPath -> viewModel.copySelectedPaths { context.copyToClipboard(it) }
                         BarAction.Private -> privateMove = true
                         BarAction.Delete -> trashLauncher.launch(
@@ -386,6 +397,14 @@ fun MediaScreen(
             onDismiss = { arranging = false },
         )
     }
+
+    MetadataEditor(
+        medium = metadataFor,
+        onDismiss = {
+            metadataFor = null
+            viewModel.clearSelection()
+        },
+    )
 
     if (privateMove) {
         MoveToPrivate(

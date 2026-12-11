@@ -13,7 +13,6 @@ import app.simplifymy.gallery.core.data.WallpaperSetter
 import app.simplifymy.gallery.core.data.WallpaperTarget
 import app.simplifymy.gallery.core.media.MediaDetails
 import app.simplifymy.gallery.core.media.MediaDetailsLoader
-import app.simplifymy.gallery.core.media.MetadataEdit
 import app.simplifymy.gallery.core.model.BarLayout
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.sortedBy
@@ -87,14 +86,6 @@ class ViewerViewModel @Inject constructor(
 
     fun toggleFavorite(medium: Medium) = viewModelScope.launch {
         repository.setFavorite(medium, !medium.isFavorite)
-    }
-
-    fun writeRequest(medium: Medium): IntentSender = writer.writeRequest(listOf(medium))
-
-    fun editMetadata(medium: Medium, edit: MetadataEdit, onDone: (Boolean) -> Unit) = viewModelScope.launch {
-        val saved = repository.editMetadata(medium, edit)
-        if (saved) details.value = detailsLoader.load(medium.id, medium.type)
-        onDone(saved)
     }
 
     fun setWallpaper(medium: Medium, target: WallpaperTarget, onDone: (Boolean) -> Unit) = viewModelScope.launch {

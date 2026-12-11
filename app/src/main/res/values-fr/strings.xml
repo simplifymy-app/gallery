@@ -53,6 +53,17 @@
     <string name="section_folders">Dossiers</string>
     <string name="section_thumbnails">Miniatures</string>
     <string name="section_video">Vidéo</string>
+    <string name="section_backup">Sauvegarde</string>
+    <string name="setting_export">Exporter les réglages</string>
+    <string name="setting_export_hint">Enregistrer les réglages, favoris et choix de dossiers dans un fichier</string>
+    <string name="setting_import">Importer les réglages</string>
+    <string name="setting_import_hint">Les restaurer depuis un fichier de sauvegarde</string>
+    <string name="backup_import_confirm">Vos réglages, favoris et dossiers épinglés et masqués actuels seront remplacés par ceux de la sauvegarde.</string>
+    <string name="backup_import_action">Choisir un fichier</string>
+    <string name="backup_exported">Sauvegarde enregistrée</string>
+    <string name="backup_export_failed">Impossible d’enregistrer la sauvegarde</string>
+    <string name="backup_imported">Réglages restaurés</string>
+    <string name="backup_import_failed">Ce fichier n’est pas une sauvegarde de Simplify Gallery</string>
     <string name="section_support">Assistance</string>
     <string name="section_advanced">Avancé</string>
 
@@ -328,6 +339,12 @@
     <string name="files_copy_failed">Certains fichiers n\'ont pas pu être copiés</string>
     <string name="files_move_failed">Certains fichiers n\'ont pas pu être déplacés</string>
     <string name="files_rename_failed">Impossible de renommer le fichier</string>
+    <string name="files_needs_access">%1$s · accès requis</string>
+    <string name="files_access_title">Autoriser l’accès à « %1$s » ?</string>
+    <string name="files_access_message">Android ne permet aux applis d’enregistrer elles-mêmes des photos et des vidéos que dans quelques dossiers standard, comme DCIM et Pictures. « %1$s » n’en fait pas partie, votre autorisation est donc nécessaire, une seule fois.\n\nAndroid va ensuite ouvrir ce dossier : confirmez-le et autorisez l’accès. La galerie n’aura accès qu’à ce dossier et ne vous le redemandera pas.\n\nSi vous refusez, rien n’est déplacé ni copié et vos fichiers restent où ils sont.</string>
+    <string name="files_access_continue">Continuer</string>
+    <string name="files_access_denied">Pas d’accès à « %1$s ». Rien n’a été déplacé ni copié.</string>
+    <string name="files_access_wrong_folder">C’est un autre dossier. Pour continuer, choisissez « %1$s ».</string>
     <string name="menu_rename_folder">Renommer le dossier</string>
     <string name="folders_rename_failed">Impossible de renommer le dossier</string>
     <string name="new_folder_hint">Sélectionnez les éléments à déplacer dans le nouveau dossier</string>

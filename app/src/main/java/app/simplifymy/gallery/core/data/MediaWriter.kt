@@ -5,10 +5,12 @@ import android.content.Context
 import android.content.IntentSender
 import android.graphics.Bitmap
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import dagger.hilt.android.qualifiers.ApplicationContext
+import app.simplifymy.gallery.core.media.EDITABLE_MIME_TYPES
 import app.simplifymy.gallery.core.media.MetadataEdit
 import app.simplifymy.gallery.core.media.write
 import app.simplifymy.gallery.core.model.MediaType
@@ -94,17 +96,87 @@ class MediaWriter @Inject constructor(
     }
 
     suspend fun copy(source: Medium, folder: String): Boolean = withContext(Dispatchers.IO) {
-        val mime = resolver.getType(source.uri) ?: return@withContext false
-        insert(source.type, source.name, mime, folder) { output ->
-            resolver.openInputStream(source.uri)?.use { it.copyTo(output) } ?: error("Unable to read ${source.uri}.")
-        } != null
+        copyOf(source, folder) != null
     }
 
-    suspend fun move(medium: Medium, folder: String): Boolean =
-        update(medium, MediaStore.MediaColumns.RELATIVE_PATH, folder)
+    suspend fun move(medium: Medium, folder: String): String? =
+        if (update(medium, MediaStore.MediaColumns.RELATIVE_PATH, folder)) medium.name
+        else moveByCopy(medium, folder)
 
-    suspend fun rename(medium: Medium, name: String): Boolean =
-        update(medium, MediaStore.MediaColumns.DISPLAY_NAME, name)
+    suspend fun rename(medium: Medium, name: String): String? =
+        name.takeIf { update(medium, MediaStore.MediaColumns.DISPLAY_NAME, name) }
+
+    suspend fun copyInto(source: Medium, tree: Uri): Boolean = withContext(Dispatchers.IO) {
+        documentCopyOf(source, tree) != null
+    }
+
+    suspend fun moveInto(medium: Medium, tree: Uri): String? = withContext(Dispatchers.IO) {
+        val copy = documentCopyOf(medium, tree) ?: return@withContext null
+        replaceOriginal(medium, copy) { DocumentsContract.deleteDocument(resolver, copy) }
+    }
+
+    private suspend fun moveByCopy(medium: Medium, folder: String): String? = withContext(Dispatchers.IO) {
+        val copy = copyOf(medium, folder, medium.dateModified) ?: return@withContext null
+        replaceOriginal(medium, copy) { resolver.delete(copy, null, null) }
+    }
+
+    private fun replaceOriginal(medium: Medium, copy: Uri, discardCopy: () -> Unit): String? {
+        val removed = runCatching { resolver.delete(medium.uri, null, null) > 0 }.getOrDefault(false)
+        if (!removed) {
+            runCatching(discardCopy)
+            return null
+        }
+        return displayNameOf(copy) ?: medium.name
+    }
+
+    private fun documentCopyOf(source: Medium, tree: Uri): Uri? {
+        val mime = resolver.getType(source.uri) ?: return null
+        val folder = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        val created = runCatching { DocumentsContract.createDocument(resolver, folder, mime, source.name) }.getOrNull()
+            ?: return null
+        runCatching {
+            resolver.openOutputStream(created)?.use { output -> writeKeepingDate(source, mime, output) }
+                ?: error("Unable to open $created.")
+        }.onFailure {
+            runCatching { DocumentsContract.deleteDocument(resolver, created) }
+            return null
+        }
+        return created
+    }
+
+    private fun writeKeepingDate(source: Medium, mime: String, output: OutputStream) {
+        if (mime !in EDITABLE_MIME_TYPES) return copyContent(source, output)
+        val draft = File.createTempFile("copy", null, context.cacheDir)
+        try {
+            draft.outputStream().use { copyContent(source, it) }
+            runCatching {
+                ExifInterface(draft).run {
+                    if (getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL) == null) {
+                        write(MetadataEdit(taken = source.dateTaken))
+                        saveAttributes()
+                    }
+                }
+            }
+            draft.inputStream().use { it.copyTo(output) }
+        } finally {
+            draft.delete()
+        }
+    }
+
+    private fun copyContent(source: Medium, output: OutputStream) {
+        resolver.openInputStream(source.uri)?.use { it.copyTo(output) } ?: error("Unable to read ${source.uri}.")
+    }
+
+    private fun copyOf(source: Medium, folder: String, modified: Long? = null): Uri? {
+        val mime = resolver.getType(source.uri) ?: return null
+        return insert(source.type, source.name, mime, folder, modified) { output ->
+            resolver.openInputStream(source.uri)?.use { it.copyTo(output) } ?: error("Unable to read ${source.uri}.")
+        }
+    }
+
+    private fun displayNameOf(uri: Uri): String? =
+        resolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
 
     private suspend fun update(medium: Medium, column: String, value: String): Boolean = withContext(Dispatchers.IO) {
         runCatching {

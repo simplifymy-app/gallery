@@ -172,3 +172,59 @@ interface VaultDao {
     @Query("DELETE FROM vault_folders WHERE id NOT IN (SELECT folder_id FROM vault_media)")
     suspend fun deleteEmptyFolders()
 }
+
+@Dao
+interface BackupDao {
+    @Query("SELECT * FROM favorites")
+    suspend fun favorites(): List<FavoriteEntity>
+
+    @Query("SELECT * FROM ignored_folders")
+    suspend fun ignoredFolders(): List<IgnoredFolderEntity>
+
+    @Query("SELECT * FROM pinned_folders")
+    suspend fun pinnedFolders(): List<PinnedFolderEntity>
+
+    @Query("SELECT * FROM folder_views")
+    suspend fun folderViews(): List<FolderViewEntity>
+
+    @Query("DELETE FROM favorites")
+    suspend fun clearFavorites()
+
+    @Query("DELETE FROM ignored_folders")
+    suspend fun clearIgnoredFolders()
+
+    @Query("DELETE FROM pinned_folders")
+    suspend fun clearPinnedFolders()
+
+    @Query("DELETE FROM folder_views")
+    suspend fun clearFolderViews()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertFavorites(items: List<FavoriteEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertIgnoredFolders(items: List<IgnoredFolderEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPinnedFolders(items: List<PinnedFolderEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertFolderViews(items: List<FolderViewEntity>)
+
+    @Transaction
+    suspend fun replaceAll(
+        favorites: List<FavoriteEntity>,
+        ignoredFolders: List<IgnoredFolderEntity>,
+        pinnedFolders: List<PinnedFolderEntity>,
+        folderViews: List<FolderViewEntity>,
+    ) {
+        clearFavorites()
+        clearIgnoredFolders()
+        clearPinnedFolders()
+        clearFolderViews()
+        insertFavorites(favorites)
+        insertIgnoredFolders(ignoredFolders)
+        insertPinnedFolders(pinnedFolders)
+        insertFolderViews(folderViews)
+    }
+}

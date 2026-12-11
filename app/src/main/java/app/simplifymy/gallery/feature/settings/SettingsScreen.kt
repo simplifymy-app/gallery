@@ -1,7 +1,16 @@
 package app.simplifymy.gallery.feature.settings
 
+import android.widget.Toast
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.compose.ui.platform.LocalContext
+import app.simplifymy.gallery.ui.component.ConfirmDialog
+import java.time.LocalDate
 import app.simplifymy.gallery.core.settings.Language
+import app.simplifymy.gallery.core.settings.storedLanguage
+import app.simplifymy.gallery.core.settings.withLanguage
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -86,6 +95,10 @@ import app.simplifymy.gallery.ui.theme.ThumbnailSpacing
 import kotlin.math.roundToInt
 
 private const val CONTACT_URL = "https://www.simplifymy.app/contact/"
+private const val BACKUP_MIME = "application/json"
+private val BACKUP_OPEN_TYPES = arrayOf(BACKUP_MIME, "application/octet-stream", "text/plain")
+
+private fun backupFileName() = "simplify-gallery-${LocalDate.now()}.json"
 
 @Composable
 fun SettingsScreen(
@@ -100,8 +113,24 @@ fun SettingsScreen(
     var pickStartFolder by remember { mutableStateOf(false) }
     val colors = GalleryTheme.colors
     var customAccent by remember { mutableStateOf(false) }
+    var confirmImport by remember { mutableStateOf(false) }
     val activity = LocalActivity.current
     val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    val exportLauncher = rememberLauncherForActivityResult(CreateDocument(BACKUP_MIME)) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        viewModel.exportBackup(uri) { saved ->
+            Toast.makeText(context, if (saved) R.string.backup_exported else R.string.backup_export_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+    val importLauncher = rememberLauncherForActivityResult(OpenDocument()) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        viewModel.importBackup(uri) { restored ->
+            val localized = context.withLanguage(context.storedLanguage())
+            Toast.makeText(localized, if (restored) R.string.backup_imported else R.string.backup_import_failed, Toast.LENGTH_SHORT).show()
+            if (restored) activity?.recreate()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -337,6 +366,19 @@ fun SettingsScreen(
                 )
             }
 
+            Section(stringResource(R.string.section_backup)) {
+                LinkRow(
+                    stringResource(R.string.setting_export),
+                    stringResource(R.string.setting_export_hint),
+                    { exportLauncher.launch(backupFileName()) },
+                )
+                LinkRow(
+                    stringResource(R.string.setting_import),
+                    stringResource(R.string.setting_import_hint),
+                    { confirmImport = true },
+                )
+            }
+
             Section(stringResource(R.string.section_support)) {
                 LinkRow(
                     stringResource(R.string.setting_contact),
@@ -350,6 +392,19 @@ fun SettingsScreen(
                 )
             }
         }
+    }
+
+    if (confirmImport) {
+        ConfirmDialog(
+            title = stringResource(R.string.setting_import),
+            message = stringResource(R.string.backup_import_confirm),
+            confirmLabel = stringResource(R.string.backup_import_action),
+            onConfirm = {
+                confirmImport = false
+                importLauncher.launch(BACKUP_OPEN_TYPES)
+            },
+            onDismiss = { confirmImport = false },
+        )
     }
 
     if (pickStartFolder) {

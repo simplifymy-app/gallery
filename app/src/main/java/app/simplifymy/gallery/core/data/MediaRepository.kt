@@ -45,6 +45,7 @@ class MediaRepository @Inject constructor(
     private val scanner: MediaStoreScanner,
     private val paths: MediaPaths,
     private val writer: MediaWriter,
+    private val access: FolderAccess,
 ) {
 
     val changes: Flow<Unit> = scanner.changes
@@ -125,10 +126,18 @@ class MediaRepository @Inject constructor(
         sync()
     }
 
-    suspend fun copy(items: List<Medium>, folder: String): Int = items.count { writer.copy(it, folder) }
+    suspend fun copy(items: List<Medium>, folder: String): Int {
+        val tree = access.treeFor(folder)
+        return items.count { if (tree != null) writer.copyInto(it, tree) else writer.copy(it, folder) }
+    }
 
-    suspend fun move(items: List<Medium>, folder: String): Int = items.count { medium ->
-        relocate(medium, { folder + it.substringAfterLast('/') }) { writer.move(medium, folder) }
+    suspend fun move(items: List<Medium>, folder: String): Int {
+        val tree = access.treeFor(folder)
+        return items.count { medium ->
+            relocate(medium, { _, name -> folder + name }) {
+                if (tree != null) writer.moveInto(medium, tree) else writer.move(medium, folder)
+            }
+        }
     }
 
     suspend fun renamedFolderPath(bucketId: Long, name: String): String? =
@@ -152,7 +161,7 @@ class MediaRepository @Inject constructor(
     }
 
     suspend fun rename(medium: Medium, name: String): Boolean =
-        relocate(medium, { it.substringBeforeLast('/', "") + "/" + name }) { writer.rename(medium, name) }
+        relocate(medium, { path, saved -> path.substringBeforeLast('/', "") + "/" + saved }) { writer.rename(medium, name) }
 
     suspend fun editMetadata(medium: Medium, edit: MetadataEdit): Boolean {
         if (!writer.writeMetadata(medium, edit)) return false
@@ -161,12 +170,12 @@ class MediaRepository @Inject constructor(
         return true
     }
 
-    private suspend fun relocate(medium: Medium, target: (String) -> String, write: suspend () -> Boolean): Boolean {
+    private suspend fun relocate(medium: Medium, target: (String, String) -> String, write: suspend () -> String?): Boolean {
         val path = media.pathOf(medium.id)
-        if (!write()) return false
+        val name = write() ?: return false
         if (medium.isFavorite && path != null) {
             favorites.remove(path)
-            favorites.add(target(path))
+            favorites.add(target(path, name))
         }
         return true
     }

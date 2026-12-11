@@ -18,6 +18,12 @@ enum class BarAction(@StringRes val labelRes: Int) {
     Delete(R.string.action_delete),
 }
 
+fun BarAction.fits(type: MediaType) = when (this) {
+    BarAction.Edit -> type != MediaType.Gif
+    BarAction.Wallpaper -> type == MediaType.Image
+    else -> true
+}
+
 data class BarLayout(
     val bar: List<BarAction>,
     val menu: List<BarAction>,
@@ -46,7 +52,7 @@ data class BarLayout(
     companion object {
         val Selection = BarLayout(
             bar = listOf(BarAction.Share, BarAction.Favorite, BarAction.Copy, BarAction.Delete),
-            menu = listOf(BarAction.Move, BarAction.Rename, BarAction.Private, BarAction.CopyPath),
+            menu = listOf(BarAction.Edit, BarAction.Metadata, BarAction.Move, BarAction.Rename, BarAction.Private, BarAction.CopyPath),
             hidden = setOf(BarAction.CopyPath),
         )
         val Viewer = BarLayout(

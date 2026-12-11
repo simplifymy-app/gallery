@@ -53,6 +53,17 @@
     <string name="section_folders">Теки</string>
     <string name="section_thumbnails">Мініатюри</string>
     <string name="section_video">Відео</string>
+    <string name="section_backup">Резервна копія</string>
+    <string name="setting_export">Експорт налаштувань</string>
+    <string name="setting_export_hint">Зберегти налаштування, обране й вибір папок у файл</string>
+    <string name="setting_import">Імпорт налаштувань</string>
+    <string name="setting_import_hint">Відновити їх із файлу резервної копії</string>
+    <string name="backup_import_confirm">Поточні налаштування, обране, закріплені та приховані папки буде замінено даними з резервної копії.</string>
+    <string name="backup_import_action">Вибрати файл</string>
+    <string name="backup_exported">Резервну копію збережено</string>
+    <string name="backup_export_failed">Не вдалося зберегти резервну копію</string>
+    <string name="backup_imported">Налаштування відновлено</string>
+    <string name="backup_import_failed">Цей файл не є резервною копією Simplify Gallery</string>
     <string name="section_support">Підтримка</string>
     <string name="section_advanced">Додатково</string>
 
@@ -328,6 +339,12 @@
     <string name="files_copy_failed">Деякі файли не вдалося скопіювати</string>
     <string name="files_move_failed">Деякі файли не вдалося перемістити</string>
     <string name="files_rename_failed">Не вдалося перейменувати файл</string>
+    <string name="files_needs_access">%1$s · потрібен доступ</string>
+    <string name="files_access_title">Дозволити доступ до «%1$s»?</string>
+    <string name="files_access_message">Android дозволяє застосункам самостійно зберігати фото й відео лише в кількох стандартних папках, як-от DCIM і Pictures. «%1$s» до них не належить, тому потрібен ваш дозвіл — лише один раз.\n\nДалі Android відкриє цю папку: підтвердьте її та дозвольте доступ. Галерея отримає доступ тільки до цієї папки й більше не питатиме.\n\nЯкщо не дозволити, нічого не буде переміщено чи скопійовано, а файли залишаться на своїх місцях.</string>
+    <string name="files_access_continue">Продовжити</string>
+    <string name="files_access_denied">Немає доступу до «%1$s». Нічого не переміщено й не скопійовано.</string>
+    <string name="files_access_wrong_folder">Це інша папка. Щоб продовжити, виберіть «%1$s».</string>
     <string name="menu_rename_folder">Перейменувати папку</string>
     <string name="folders_rename_failed">Не вдалося перейменувати папку</string>
     <string name="new_folder_hint">Виберіть файли, які треба перемістити в нову папку</string>

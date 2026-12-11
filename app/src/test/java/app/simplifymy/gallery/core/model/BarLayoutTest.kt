@@ -9,7 +9,10 @@ class BarLayoutTest {
     fun roundTripsThroughEncoding() {
         val layout = BarLayout(
             bar = listOf(BarAction.Move, BarAction.Rename),
-            menu = listOf(BarAction.Share, BarAction.Favorite, BarAction.Copy, BarAction.Delete, BarAction.Private, BarAction.CopyPath),
+            menu = listOf(
+                BarAction.Share, BarAction.Favorite, BarAction.Copy, BarAction.Delete,
+                BarAction.Edit, BarAction.Metadata, BarAction.Private, BarAction.CopyPath,
+            ),
             hidden = setOf(BarAction.Favorite),
         )
         assertEquals(layout, BarLayout.decode(layout.encode(), BarLayout.Selection))
@@ -22,10 +25,13 @@ class BarLayoutTest {
 
     @Test
     fun dropsUnknownAndUnsupportedActionsAndAppendsMissingOnesToMenu() {
-        val decoded = BarLayout.decode("Move,Bogus,Metadata|Move,Delete", BarLayout.Selection)
+        val decoded = BarLayout.decode("Move,Bogus,SetAs|Move,Delete", BarLayout.Selection)
         assertEquals(listOf(BarAction.Move), decoded.bar)
         assertEquals(
-            listOf(BarAction.Delete, BarAction.Share, BarAction.Favorite, BarAction.Copy, BarAction.Rename, BarAction.Private, BarAction.CopyPath),
+            listOf(
+                BarAction.Delete, BarAction.Share, BarAction.Favorite, BarAction.Copy,
+                BarAction.Edit, BarAction.Metadata, BarAction.Rename, BarAction.Private, BarAction.CopyPath,
+            ),
             decoded.menu,
         )
     }
@@ -40,7 +46,10 @@ class BarLayoutTest {
         val fitted = BarLayout.Selection.fitting(3)
         assertEquals(listOf(BarAction.Share, BarAction.Favorite), fitted.bar)
         assertEquals(
-            listOf(BarAction.Copy, BarAction.Delete, BarAction.Move, BarAction.Rename, BarAction.Private, BarAction.CopyPath),
+            listOf(
+                BarAction.Copy, BarAction.Delete, BarAction.Edit, BarAction.Metadata,
+                BarAction.Move, BarAction.Rename, BarAction.Private, BarAction.CopyPath,
+            ),
             fitted.menu,
         )
     }
@@ -48,7 +57,7 @@ class BarLayoutTest {
     @Test
     fun copyPathIsHiddenByDefault() {
         val visible = BarLayout.Selection.only { true }
-        assertEquals(listOf(BarAction.Move, BarAction.Rename, BarAction.Private), visible.menu)
+        assertEquals(listOf(BarAction.Edit, BarAction.Metadata, BarAction.Move, BarAction.Rename, BarAction.Private), visible.menu)
     }
 
     @Test
@@ -71,7 +80,20 @@ class BarLayoutTest {
 
     @Test
     fun filtersUnavailableActions() {
-        val single = BarLayout.Selection.shown(BarAction.CopyPath, true).only { it != BarAction.Rename }
-        assertEquals(listOf(BarAction.Move, BarAction.Private, BarAction.CopyPath), single.menu)
+        val several = BarLayout.Selection.shown(BarAction.CopyPath, true)
+            .only { it !in setOf(BarAction.Rename, BarAction.Edit, BarAction.Metadata) }
+        assertEquals(listOf(BarAction.Move, BarAction.Private, BarAction.CopyPath), several.menu)
+    }
+
+    @Test
+    fun layoutSavedBeforeEditAndMetadataGainsThemInTheMenu() {
+        val saved = "Share,Favorite,Copy,Delete|Move,Rename,Private,CopyPath|CopyPath"
+        val decoded = BarLayout.decode(saved, BarLayout.Selection)
+        assertEquals(listOf(BarAction.Share, BarAction.Favorite, BarAction.Copy, BarAction.Delete), decoded.bar)
+        assertEquals(
+            listOf(BarAction.Move, BarAction.Rename, BarAction.Private, BarAction.CopyPath, BarAction.Edit, BarAction.Metadata),
+            decoded.menu,
+        )
+        assertEquals(setOf(BarAction.CopyPath), decoded.hidden)
     }
 }
