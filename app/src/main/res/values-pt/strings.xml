@@ -112,6 +112,8 @@
     <string name="setting_video_duration_hint">Pequeno distintivo nas miniaturas de vídeo</string>
     <string name="setting_autoplay">Reproduzir o vídeo seguinte</string>
     <string name="setting_autoplay_hint">Quando um termina, continua com o vídeo seguinte da pasta. Desligado, repete-o.</string>
+    <string name="setting_start_muted">Vídeos sem som</string>
+    <string name="setting_start_muted_hint">Os vídeos abrem sem som. O botão do altifalante liga-o, e a escolha mantém-se ao continuar a deslizar.</string>
     <string name="setting_background_playback">Continuar a reproduzir ao minimizar</string>
     <string name="setting_background_playback_hint">O vídeo continua com a app em segundo plano, controlado a partir da notificação.</string>
     <string name="setting_hold_speed">Manter à direita para acelerar</string>

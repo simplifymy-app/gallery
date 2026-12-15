@@ -1,0 +1,5 @@
+Open sheets fully and let videos start muted
+
+Bottom sheets now open at full height, so the move folder list and the metadata details show without swiping up.
+
+A new "Start videos muted" setting opens videos without sound. Turning the sound on or off holds while you keep swiping. A muted video no longer takes audio focus, so music from another app keeps playing.

@@ -55,6 +55,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
@@ -101,6 +103,8 @@ fun VideoPlayer(
     title: String,
     controlsVisible: Boolean,
     autoplayNext: Boolean,
+    muted: Boolean,
+    onMutedChange: (Boolean) -> Unit,
     backgroundPlayback: Boolean,
     holdSpeed: HoldSpeed,
     onToggleChrome: () -> Unit,
@@ -119,7 +123,6 @@ fun VideoPlayer(
     val currentOnEnded by rememberUpdatedState(onEnded)
     val currentOnLeave by rememberUpdatedState(onLeave)
     var playing by rememberSaveable(uri) { mutableStateOf(true) }
-    var muted by rememberSaveable { mutableStateOf(false) }
     var position by rememberSaveable(uri) { mutableLongStateOf(resumeAt) }
     var duration by remember { mutableLongStateOf(0L) }
     var ratio by remember { mutableFloatStateOf(16f / 9f) }
@@ -194,6 +197,11 @@ fun VideoPlayer(
             player.removeListener(listener)
             player.release()
         }
+    }
+
+    LaunchedEffect(player, muted) {
+        player.volume = if (muted) 0f else 1f
+        player.setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), !muted)
     }
 
     LaunchedEffect(player, autoplayNext) {
@@ -355,10 +363,7 @@ fun VideoPlayer(
                     tint = CHROME,
                     modifier = Modifier
                         .iconSize(18.dp)
-                        .clickable {
-                            muted = !muted
-                            player.volume = if (muted) 0f else 1f
-                        },
+                        .clickable { onMutedChange(!muted) },
                 )
             }
         }

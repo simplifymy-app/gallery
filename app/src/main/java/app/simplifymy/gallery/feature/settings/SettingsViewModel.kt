@@ -74,6 +74,7 @@ class SettingsViewModel @Inject constructor(
     fun setThumbnailSpacing(value: ThumbnailSpacing) = update { repository.setThumbnailSpacing(value) }
     fun setShowVideoDuration(value: Boolean) = update { repository.setShowVideoDuration(value) }
     fun setAutoplayNextVideo(value: Boolean) = update { repository.setAutoplayNextVideo(value) }
+    fun setStartVideosMuted(value: Boolean) = update { repository.setStartVideosMuted(value) }
     fun setBackgroundPlayback(value: Boolean) = update { repository.setBackgroundPlayback(value) }
     fun setHoldSpeed(value: HoldSpeed) = update { repository.setHoldSpeed(value) }
     fun setPanoramaForAll(value: Boolean) = update { repository.setPanoramaForAll(value) }

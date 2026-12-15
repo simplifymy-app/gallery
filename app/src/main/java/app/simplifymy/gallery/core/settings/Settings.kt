@@ -64,6 +64,7 @@ data class GallerySettings(
     val thumbnailSpacing: ThumbnailSpacing = ThumbnailSpacing.Small,
     val showVideoDuration: Boolean = true,
     val autoplayNextVideo: Boolean = false,
+    val startVideosMuted: Boolean = false,
     val backgroundPlayback: Boolean = false,
     val holdSpeed: HoldSpeed = HoldSpeed.Twice,
     val panoramaForAll: Boolean = false,
@@ -115,6 +116,7 @@ private object Keys {
     val thumbnailSpacing = stringPreferencesKey("thumbnail_spacing")
     val showVideoDuration = booleanPreferencesKey("show_video_duration")
     val autoplayNextVideo = booleanPreferencesKey("autoplay_next_video")
+    val startVideosMuted = booleanPreferencesKey("start_videos_muted")
     val backgroundPlayback = booleanPreferencesKey("background_playback")
     val holdSpeed = stringPreferencesKey("hold_speed")
     val copyPathAction = booleanPreferencesKey("copy_path_action")
@@ -166,6 +168,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             thumbnailSpacing = p.enum(Keys.thumbnailSpacing, defaults.thumbnailSpacing),
             showVideoDuration = p[Keys.showVideoDuration] ?: defaults.showVideoDuration,
             autoplayNextVideo = p[Keys.autoplayNextVideo] ?: defaults.autoplayNextVideo,
+            startVideosMuted = p[Keys.startVideosMuted] ?: defaults.startVideosMuted,
             backgroundPlayback = p[Keys.backgroundPlayback] ?: defaults.backgroundPlayback,
             holdSpeed = p.enum(Keys.holdSpeed, defaults.holdSpeed),
             panoramaForAll = p[Keys.panoramaForAll] ?: defaults.panoramaForAll,
@@ -204,6 +207,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setThumbnailSpacing(value: ThumbnailSpacing) = put(Keys.thumbnailSpacing, value.name)
     suspend fun setShowVideoDuration(value: Boolean) = put(Keys.showVideoDuration, value)
     suspend fun setAutoplayNextVideo(value: Boolean) = put(Keys.autoplayNextVideo, value)
+    suspend fun setStartVideosMuted(value: Boolean) = put(Keys.startVideosMuted, value)
     suspend fun setBackgroundPlayback(value: Boolean) = put(Keys.backgroundPlayback, value)
     suspend fun setHoldSpeed(value: HoldSpeed) = put(Keys.holdSpeed, value.name)
     suspend fun setPanoramaForAll(value: Boolean) = put(Keys.panoramaForAll, value)

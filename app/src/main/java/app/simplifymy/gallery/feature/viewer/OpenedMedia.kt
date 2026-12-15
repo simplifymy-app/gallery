@@ -44,7 +44,7 @@ fun Intent.openedMedium(type: String?): OpenedMedium? {
 sealed interface OpenedState {
     data object Resolving : OpenedState
     data class InGallery(val route: Any) : OpenedState
-    data class Standalone(val panoramaForAll: Boolean, val scrim: Float, val sharpPixels: Boolean, val holdSpeed: HoldSpeed) : OpenedState
+    data class Standalone(val panoramaForAll: Boolean, val scrim: Float, val sharpPixels: Boolean, val holdSpeed: HoldSpeed, val startMuted: Boolean) : OpenedState
 }
 
 @HiltViewModel
@@ -68,7 +68,7 @@ class OpenedMediaViewModel @Inject constructor(
             val browsable = medium != null &&
                 repository.mediaIn(medium.bucketId, config.mediaFilter).first().any { it.id == medium.id }
             _state.value = if (browsable) OpenedState.InGallery(Viewer(medium.bucketId, medium.id))
-            else OpenedState.Standalone(config.panoramaForAll, config.viewerScrim, config.sharpPixels, config.holdSpeed)
+            else OpenedState.Standalone(config.panoramaForAll, config.viewerScrim, config.sharpPixels, config.holdSpeed, config.startVideosMuted)
         }
     }
 }
@@ -84,6 +84,6 @@ fun OpenedMediaScreen(
     when (val current = state) {
         OpenedState.Resolving -> Box(Modifier.fillMaxSize().background(Color.Black))
         is OpenedState.InGallery -> GalleryNavHost(start = current.route, onExit = onClose)
-        is OpenedState.Standalone -> StandaloneViewer(opened.uri, opened.isVideo, current.panoramaForAll, current.scrim, current.sharpPixels, current.holdSpeed, onBack = onClose)
+        is OpenedState.Standalone -> StandaloneViewer(opened.uri, opened.isVideo, current.panoramaForAll, current.scrim, current.sharpPixels, current.holdSpeed, current.startMuted, onBack = onClose)
     }
 }

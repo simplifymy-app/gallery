@@ -48,6 +48,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -143,6 +144,7 @@ fun ViewerScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var chrome by remember { mutableStateOf(true) }
+    var videoMuted by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var info by remember { mutableStateOf(false) }
     var zoomed by remember { mutableStateOf(false) }
     var bottomBarHeight by remember { mutableStateOf(VIDEO_CONTROLS_BOTTOM) }
@@ -222,6 +224,8 @@ fun ViewerScreen(
                         onLeave = { position, duration -> viewModel.savePosition(medium, position, duration) },
                         controlsVisible = chrome,
                         autoplayNext = state.autoplayNextVideo,
+                        muted = videoMuted ?: state.startVideosMuted,
+                        onMutedChange = { videoMuted = it },
                         backgroundPlayback = state.backgroundPlayback,
                         holdSpeed = state.holdSpeed,
                         onToggleChrome = { chrome = !chrome },
@@ -356,8 +360,9 @@ fun ViewerScreen(
 }
 
 @Composable
-fun StandaloneViewer(uri: Uri, isVideo: Boolean, panoramaForAll: Boolean, scrim: Float, sharpPixels: Boolean, holdSpeed: HoldSpeed, onBack: () -> Unit) {
+fun StandaloneViewer(uri: Uri, isVideo: Boolean, panoramaForAll: Boolean, scrim: Float, sharpPixels: Boolean, holdSpeed: HoldSpeed, startMuted: Boolean, onBack: () -> Unit) {
     var chrome by remember { mutableStateOf(true) }
+    var muted by rememberSaveable { mutableStateOf(startMuted) }
     val panorama = rememberPanoramaMode(uri, isVideo, panoramaForAll)
     val sphere = panorama.sphere
     SystemBars(visible = chrome)
@@ -370,6 +375,8 @@ fun StandaloneViewer(uri: Uri, isVideo: Boolean, panoramaForAll: Boolean, scrim:
                 title = uri.lastPathSegment.orEmpty(),
                 controlsVisible = chrome,
                 autoplayNext = false,
+                muted = muted,
+                onMutedChange = { muted = it },
                 backgroundPlayback = false,
                 holdSpeed = holdSpeed,
                 onToggleChrome = { chrome = !chrome },

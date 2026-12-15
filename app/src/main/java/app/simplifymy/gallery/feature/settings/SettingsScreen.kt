@@ -341,6 +341,12 @@ fun SettingsScreen(
                     viewModel::setAutoplayNextVideo,
                 )
                 ToggleRow(
+                    stringResource(R.string.setting_start_muted),
+                    stringResource(R.string.setting_start_muted_hint),
+                    settings.startVideosMuted,
+                    viewModel::setStartVideosMuted,
+                )
+                ToggleRow(
                     stringResource(R.string.setting_background_playback),
                     stringResource(R.string.setting_background_playback_hint),
                     settings.backgroundPlayback,

@@ -112,6 +112,8 @@
     <string name="setting_video_duration_hint">Petit badge sur les miniatures vidéo</string>
     <string name="setting_autoplay">Lire la vidéo suivante</string>
     <string name="setting_autoplay_hint">À la fin d’une vidéo, passer à la suivante du dossier. Désactivé, elle est répétée.</string>
+    <string name="setting_start_muted">Vidéos sans son</string>
+    <string name="setting_start_muted_hint">Les vidéos s’ouvrent sans son. Le bouton du haut-parleur le réactive, et ce choix reste en faisant défiler.</string>
     <string name="setting_background_playback">Continuer la lecture en arrière-plan</string>
     <string name="setting_background_playback_hint">La vidéo continue quand l’app est réduite, contrôlée depuis la notification.</string>
     <string name="setting_hold_speed">Maintenir à droite pour accélérer</string>

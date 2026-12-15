@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +50,7 @@ import app.simplifymy.gallery.ui.theme.GalleryTheme
 fun VaultViewerScreen(onBack: () -> Unit, viewModel: VaultFolderViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var chrome by remember { mutableStateOf(true) }
+    var videoMuted by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var deleting by remember { mutableStateOf<Set<Long>?>(null) }
     val restore = rememberRestore(viewModel)
     val scrim = state.settings.viewerScrim
@@ -75,6 +77,8 @@ fun VaultViewerScreen(onBack: () -> Unit, viewModel: VaultFolderViewModel = hilt
                     title = medium.name,
                     controlsVisible = chrome,
                     autoplayNext = false,
+                    muted = videoMuted ?: state.settings.startVideosMuted,
+                    onMutedChange = { videoMuted = it },
                     backgroundPlayback = false,
                     holdSpeed = state.settings.holdSpeed,
                     onToggleChrome = toggleChrome,
