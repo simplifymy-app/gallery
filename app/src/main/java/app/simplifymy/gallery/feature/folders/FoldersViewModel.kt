@@ -70,11 +70,15 @@ class FoldersViewModel @Inject constructor(
 
     fun sync() = viewModelScope.launch { repository.sync() }
 
-    fun refresh() {
+    fun refresh() = whileRefreshing { repository.sync() }
+
+    fun rescanAll() = whileRefreshing { repository.rescan(null) }
+
+    private fun whileRefreshing(work: suspend () -> Unit) {
         if (refreshing.value) return
         refreshing.value = true
         viewModelScope.launch {
-            try { repository.refresh(null) } finally { refreshing.value = false }
+            try { work() } finally { refreshing.value = false }
         }
     }
 
@@ -97,9 +101,19 @@ class FoldersViewModel @Inject constructor(
         clearSelection()
     }
 
+    private var trashing = emptyList<Medium>()
+
     fun trashSelected(onReady: (IntentSender) -> Unit) = viewModelScope.launch {
         val media = repository.mediaForFolders(selected.value.toList())
+        trashing = media
         if (media.isNotEmpty()) onReady(writer.trashRequest(media, trashed = true))
+    }
+
+    fun onTrashResult(done: Boolean) {
+        val gone = if (done) trashing else emptyList()
+        trashing = emptyList()
+        clearSelection()
+        viewModelScope.launch { repository.forget(gone) }
     }
 
     fun selectedForPrivate(onReady: (List<Medium>, Map<Long, String>) -> Unit) = viewModelScope.launch {

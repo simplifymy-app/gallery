@@ -1,5 +1,6 @@
 package app.simplifymy.gallery.feature.viewer
 
+import app.simplifymy.gallery.core.model.HoldSpeed
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.core.model.BarAction
 import app.simplifymy.gallery.core.model.BarLayout
@@ -156,7 +157,12 @@ fun ViewerScreen(
 
     val trashLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
-    ) { if (it.resultCode == Activity.RESULT_OK) onBack() }
+    ) {
+        if (it.resultCode == Activity.RESULT_OK) {
+            viewModel.onTrashed()
+            onBack()
+        }
+    }
 
     if (state.media.isEmpty()) {
         Box(Modifier.fillMaxSize().background(Color.Black))
@@ -217,6 +223,7 @@ fun ViewerScreen(
                         controlsVisible = chrome,
                         autoplayNext = state.autoplayNextVideo,
                         backgroundPlayback = state.backgroundPlayback,
+                        holdSpeed = state.holdSpeed,
                         onToggleChrome = { chrome = !chrome },
                         onEnded = {
                             val ahead = state.media.drop(page + 1).indexOfFirst { it.type == MediaType.Video }
@@ -349,7 +356,7 @@ fun ViewerScreen(
 }
 
 @Composable
-fun StandaloneViewer(uri: Uri, isVideo: Boolean, panoramaForAll: Boolean, scrim: Float, sharpPixels: Boolean, onBack: () -> Unit) {
+fun StandaloneViewer(uri: Uri, isVideo: Boolean, panoramaForAll: Boolean, scrim: Float, sharpPixels: Boolean, holdSpeed: HoldSpeed, onBack: () -> Unit) {
     var chrome by remember { mutableStateOf(true) }
     val panorama = rememberPanoramaMode(uri, isVideo, panoramaForAll)
     val sphere = panorama.sphere
@@ -364,6 +371,7 @@ fun StandaloneViewer(uri: Uri, isVideo: Boolean, panoramaForAll: Boolean, scrim:
                 controlsVisible = chrome,
                 autoplayNext = false,
                 backgroundPlayback = false,
+                holdSpeed = holdSpeed,
                 onToggleChrome = { chrome = !chrome },
                 onEnded = {},
                 onZoomedChange = {},

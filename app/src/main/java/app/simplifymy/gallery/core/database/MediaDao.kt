@@ -73,6 +73,9 @@ interface MediaDao {
         clear()
         insertAll(items)
     }
+
+    @Query("DELETE FROM media WHERE id IN (:ids)")
+    suspend fun removeIds(ids: List<Long>)
 }
 
 @Dao

@@ -1,5 +1,6 @@
 package app.simplifymy.gallery.feature.folders
 
+import android.app.Activity
 import app.simplifymy.gallery.R
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
@@ -92,7 +93,7 @@ fun FoldersScreen(
     val colors = GalleryTheme.colors
     val trashLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
-    ) { viewModel.clearSelection() }
+    ) { viewModel.onTrashResult(it.resultCode == Activity.RESULT_OK) }
     BackHandler(enabled = state.selecting, onBack = viewModel::clearSelection)
     var renaming by remember { mutableStateOf<FolderToRename?>(null) }
     var creating by remember { mutableStateOf(false) }
@@ -162,7 +163,7 @@ fun FoldersScreen(
             )
             OverflowMenu(Modifier.island(overlay)) { dismiss ->
                 MenuEntry(stringResource(R.string.files_new_folder)) { dismiss(); creating = true }
-                MenuEntry(stringResource(R.string.menu_refresh)) { dismiss(); viewModel.refresh() }
+                MenuEntry(stringResource(R.string.menu_rescan_all)) { dismiss(); viewModel.rescanAll() }
                 MenuEntry(stringResource(R.string.menu_show), value = stringResource(state.settings.mediaFilter.labelRes)) { viewModel.cycleFilter() }
                 MenuEntry(stringResource(R.string.setting_ignored)) { dismiss(); onOpenIgnored() }
                 MenuEntry(stringResource(R.string.vault_title)) { dismiss(); onOpenPrivate() }

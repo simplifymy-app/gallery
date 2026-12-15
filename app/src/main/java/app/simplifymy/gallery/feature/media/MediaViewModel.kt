@@ -67,6 +67,7 @@ class MediaViewModel @Inject constructor(
     private var loaded = emptyList<Medium>()
     private var positions = emptyMap<Long, Int>()
     private var rangeBase = emptySet<Long>()
+    private var trashing = emptyList<Medium>()
 
     private val view = repository.folderView(route.bucketId)
 
@@ -97,7 +98,7 @@ class MediaViewModel @Inject constructor(
         refreshing.value = true
         viewModelScope.launch {
             try {
-                repository.refresh(route.bucketId.takeUnless { it == RECENT_BUCKET_ID }?.let(::setOf))
+                if (route.bucketId == RECENT_BUCKET_ID) repository.sync() else repository.rescan(setOf(route.bucketId))
             } finally {
                 refreshing.value = false
             }
@@ -120,8 +121,17 @@ class MediaViewModel @Inject constructor(
 
     fun clearSelection() { selected.value = emptySet() }
 
-    fun trashSelected(): android.content.IntentSender =
-        writer.trashRequest(loaded.filter { it.id in selected.value }, trashed = true)
+    fun trashSelected(): android.content.IntentSender {
+        trashing = selectedMedia()
+        return writer.trashRequest(trashing, trashed = true)
+    }
+
+    fun onTrashed() {
+        val gone = trashing
+        trashing = emptyList()
+        clearSelection()
+        viewModelScope.launch { repository.forget(gone) }
+    }
 
     fun setGrouping(grouping: Grouping) = viewModelScope.launch { repository.setFolderGrouping(route.bucketId, grouping) }
 

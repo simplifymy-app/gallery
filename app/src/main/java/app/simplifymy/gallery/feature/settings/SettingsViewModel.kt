@@ -1,5 +1,6 @@
 package app.simplifymy.gallery.feature.settings
 
+import app.simplifymy.gallery.core.model.HoldSpeed
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -74,6 +75,7 @@ class SettingsViewModel @Inject constructor(
     fun setShowVideoDuration(value: Boolean) = update { repository.setShowVideoDuration(value) }
     fun setAutoplayNextVideo(value: Boolean) = update { repository.setAutoplayNextVideo(value) }
     fun setBackgroundPlayback(value: Boolean) = update { repository.setBackgroundPlayback(value) }
+    fun setHoldSpeed(value: HoldSpeed) = update { repository.setHoldSpeed(value) }
     fun setPanoramaForAll(value: Boolean) = update { repository.setPanoramaForAll(value) }
     fun setViewerScrim(value: Float) = update { repository.setViewerScrim(value) }
     fun setSharpPixels(value: Boolean) = update { repository.setSharpPixels(value) }

@@ -16,6 +16,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import app.simplifymy.gallery.core.model.BarAction
 import app.simplifymy.gallery.core.model.BarLayout
 import app.simplifymy.gallery.core.model.Grouping
+import app.simplifymy.gallery.core.model.HoldSpeed
 import app.simplifymy.gallery.core.model.MediaFilter
 import app.simplifymy.gallery.core.model.ScrollDirection
 import app.simplifymy.gallery.core.model.SortKey
@@ -64,6 +65,7 @@ data class GallerySettings(
     val showVideoDuration: Boolean = true,
     val autoplayNextVideo: Boolean = false,
     val backgroundPlayback: Boolean = false,
+    val holdSpeed: HoldSpeed = HoldSpeed.Twice,
     val panoramaForAll: Boolean = false,
     val viewerScrim: Float = 0f,
     val sharpPixels: Boolean = false,
@@ -114,6 +116,7 @@ private object Keys {
     val showVideoDuration = booleanPreferencesKey("show_video_duration")
     val autoplayNextVideo = booleanPreferencesKey("autoplay_next_video")
     val backgroundPlayback = booleanPreferencesKey("background_playback")
+    val holdSpeed = stringPreferencesKey("hold_speed")
     val copyPathAction = booleanPreferencesKey("copy_path_action")
     val panoramaForAll = booleanPreferencesKey("panorama_for_all")
     val viewerScrim = floatPreferencesKey("viewer_scrim")
@@ -164,6 +167,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             showVideoDuration = p[Keys.showVideoDuration] ?: defaults.showVideoDuration,
             autoplayNextVideo = p[Keys.autoplayNextVideo] ?: defaults.autoplayNextVideo,
             backgroundPlayback = p[Keys.backgroundPlayback] ?: defaults.backgroundPlayback,
+            holdSpeed = p.enum(Keys.holdSpeed, defaults.holdSpeed),
             panoramaForAll = p[Keys.panoramaForAll] ?: defaults.panoramaForAll,
             viewerScrim = (p[Keys.viewerScrim] ?: defaults.viewerScrim).coerceIn(0f, 1f),
             sharpPixels = p[Keys.sharpPixels] ?: defaults.sharpPixels,
@@ -201,6 +205,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setShowVideoDuration(value: Boolean) = put(Keys.showVideoDuration, value)
     suspend fun setAutoplayNextVideo(value: Boolean) = put(Keys.autoplayNextVideo, value)
     suspend fun setBackgroundPlayback(value: Boolean) = put(Keys.backgroundPlayback, value)
+    suspend fun setHoldSpeed(value: HoldSpeed) = put(Keys.holdSpeed, value.name)
     suspend fun setPanoramaForAll(value: Boolean) = put(Keys.panoramaForAll, value)
     suspend fun setViewerScrim(value: Float) = put(Keys.viewerScrim, value.coerceIn(0f, 1f))
     suspend fun setSharpPixels(value: Boolean) = put(Keys.sharpPixels, value)

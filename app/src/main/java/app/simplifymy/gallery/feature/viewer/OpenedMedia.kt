@@ -1,5 +1,6 @@
 package app.simplifymy.gallery.feature.viewer
 
+import app.simplifymy.gallery.core.model.HoldSpeed
 import android.content.Intent
 import android.net.Uri
 import android.provider.MediaStore
@@ -43,7 +44,7 @@ fun Intent.openedMedium(type: String?): OpenedMedium? {
 sealed interface OpenedState {
     data object Resolving : OpenedState
     data class InGallery(val route: Any) : OpenedState
-    data class Standalone(val panoramaForAll: Boolean, val scrim: Float, val sharpPixels: Boolean) : OpenedState
+    data class Standalone(val panoramaForAll: Boolean, val scrim: Float, val sharpPixels: Boolean, val holdSpeed: HoldSpeed) : OpenedState
 }
 
 @HiltViewModel
@@ -67,7 +68,7 @@ class OpenedMediaViewModel @Inject constructor(
             val browsable = medium != null &&
                 repository.mediaIn(medium.bucketId, config.mediaFilter).first().any { it.id == medium.id }
             _state.value = if (browsable) OpenedState.InGallery(Viewer(medium.bucketId, medium.id))
-            else OpenedState.Standalone(config.panoramaForAll, config.viewerScrim, config.sharpPixels)
+            else OpenedState.Standalone(config.panoramaForAll, config.viewerScrim, config.sharpPixels, config.holdSpeed)
         }
     }
 }
@@ -83,6 +84,6 @@ fun OpenedMediaScreen(
     when (val current = state) {
         OpenedState.Resolving -> Box(Modifier.fillMaxSize().background(Color.Black))
         is OpenedState.InGallery -> GalleryNavHost(start = current.route, onExit = onClose)
-        is OpenedState.Standalone -> StandaloneViewer(opened.uri, opened.isVideo, current.panoramaForAll, current.scrim, current.sharpPixels, onBack = onClose)
+        is OpenedState.Standalone -> StandaloneViewer(opened.uri, opened.isVideo, current.panoramaForAll, current.scrim, current.sharpPixels, current.holdSpeed, onBack = onClose)
     }
 }

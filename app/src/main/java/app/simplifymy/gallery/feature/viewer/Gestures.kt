@@ -1,6 +1,8 @@
 package app.simplifymy.gallery.feature.viewer
 
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -35,5 +37,35 @@ internal fun Modifier.verticalSwipe(
             onDrag(down.position, total.y)
         }
         if (tracking) onRelease(total.y)
+    }
+}
+
+internal fun Modifier.holdToSpeedUp(
+    enabled: (start: Offset, size: IntSize) -> Boolean,
+    onHold: (held: Boolean) -> Unit,
+) = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        if (!enabled(down.position, size)) return@awaitEachGesture
+        val interrupted = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { awaitMoveOrLift(down) }
+        if (interrupted != null) return@awaitEachGesture
+        onHold(true)
+        try {
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                event.changes.forEach { it.consume() }
+            } while (event.changes.any { it.pressed })
+        } finally {
+            onHold(false)
+        }
+    }
+}
+
+private suspend fun AwaitPointerEventScope.awaitMoveOrLift(down: PointerInputChange) {
+    while (true) {
+        val event = awaitPointerEvent(PointerEventPass.Initial)
+        val change = event.changes.firstOrNull { it.id == down.id } ?: return
+        if (!change.pressed || change.isConsumed || event.changes.count { it.pressed } > 1) return
+        if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) return
     }
 }

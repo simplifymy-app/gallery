@@ -67,6 +67,7 @@ import androidx.media3.ui.compose.PlayerSurface
 import app.simplifymy.gallery.core.codec.AviFirstExtractorsFactory
 import app.simplifymy.gallery.core.codec.GalleryRenderersFactory
 import app.simplifymy.gallery.core.media.Panorama
+import app.simplifymy.gallery.core.model.HoldSpeed
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.MenuEntry
 import app.simplifymy.gallery.ui.component.iconSize
@@ -101,6 +102,7 @@ fun VideoPlayer(
     controlsVisible: Boolean,
     autoplayNext: Boolean,
     backgroundPlayback: Boolean,
+    holdSpeed: HoldSpeed,
     onToggleChrome: () -> Unit,
     onEnded: () -> Unit,
     onZoomedChange: (Boolean) -> Unit,
@@ -132,6 +134,9 @@ fun VideoPlayer(
     var shownLevel by remember { mutableStateOf<Pair<Level, Float>?>(null) }
     var levelAtStart by remember { mutableFloatStateOf(0f) }
     val zoomOnDoubleTap = remember { DoubleClickToZoomListener.cycle() }
+    val currentHoldSpeed by rememberUpdatedState(holdSpeed)
+    val currentPlayer by rememberUpdatedState(player)
+    var held by remember(uri) { mutableStateOf(false) }
 
     fun skip(direction: Int) {
         val level = skip?.takeIf { it.direction == direction }?.let { (it.level + 1).coerceAtMost(SKIP_SECONDS.lastIndex) } ?: 0
@@ -214,6 +219,15 @@ fun VideoPlayer(
         modifier
             .fillMaxSize()
             .onSizeChanged { viewportHeight = it.height }
+            .holdToSpeedUp(
+                enabled = { start, size ->
+                    currentHoldSpeed != HoldSpeed.Off && playing && (zoom.zoomFraction ?: 0f) < 0.01f && start.x > size.width * 2f / 3f
+                },
+                onHold = {
+                    held = it
+                    currentPlayer.setPlaybackSpeed(if (it) currentHoldSpeed.speed else speed)
+                },
+            )
             .verticalSwipe(
                 enabled = { start, size -> panorama == null && (zoom.zoomFraction ?: 0f) < 0.01f && isSideZone(start.x, size.width) },
                 onDrag = { start, dy ->
@@ -279,6 +293,8 @@ fun VideoPlayer(
                     .padding(horizontal = 10.dp, vertical = 6.dp),
             )
         }
+
+        if (held) HoldIndicator(holdSpeed, Modifier.align(Alignment.TopCenter).padding(top = 96.dp))
 
         shownLevel?.let { (level, value) -> LevelIndicator(level, value, Modifier.align(Alignment.TopCenter).padding(top = 96.dp)) }
 
@@ -346,6 +362,20 @@ fun VideoPlayer(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun HoldIndicator(holdSpeed: HoldSpeed, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .background(Color(0x99000000), RoundedCornerShape(ControlRadius))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(holdSpeed.speed.speedLabel(), style = GalleryTheme.type.body, color = CHROME)
+        Icon(GalleryIcons.FastForward, contentDescription = null, tint = CHROME, modifier = Modifier.iconSize(16.dp))
     }
 }
 
@@ -436,4 +466,4 @@ private fun Pill(label: String, onClick: () -> Unit) {
     )
 }
 
-private fun Float.speedLabel() = "${toString().trimEnd('0').trimEnd('.')}×"
+internal fun Float.speedLabel() = "${toString().trimEnd('0').trimEnd('.')}×"

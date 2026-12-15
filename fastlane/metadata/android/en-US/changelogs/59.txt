@@ -1,0 +1,11 @@
+Speed up videos by holding, and stop the refresh spinner from getting stuck
+
+Pulling down to refresh could leave the spinner on screen for good, even with nothing new to load, and pulling again did nothing until the app was restarted. A refresh waited for the system to rescan every folder, which on a large library could take minutes or never finish. Trashed photos and videos also stayed in the grid until the next sync, and there was no way to skim through a video faster than the speed menu allowed.
+
+- Pulling down on the folders screen now only reloads the library, so it finishes in a moment; inside a folder it rescans just that folder
+- The main menu's Refresh is replaced by Rescan everything, which asks the system to rescan every folder for files it hasn't picked up yet
+- A rescan gives up waiting after 10 seconds and shows what is there; anything found later still appears on its own
+- The spinner stays at least briefly after a pull and always hides once the refresh is done, including after leaving the screen and coming back
+- Holding the right third of a playing video plays it at 2× while the finger is down, with a small 2× badge at the top
+- Settings → Video → Hold right side to speed up chooses 1.5×, 2× or Off; it works in the viewer, the private folder and when opening a video from another app
+- Photos and videos moved to the trash disappear from the grid and the viewer right away

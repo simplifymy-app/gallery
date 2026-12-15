@@ -21,6 +21,7 @@
     <string name="menu_group_by">Групувати за</string>
     <string name="menu_ignore_folder">Ігнорувати теку</string>
     <string name="menu_refresh">Оновити</string>
+    <string name="menu_rescan_all">Пересканувати все</string>
     <string name="menu_settings">Налаштування</string>
 
     <!-- Сітка медіа -->
@@ -113,6 +114,8 @@
     <string name="setting_autoplay_hint">Коли одне завершується, відтворити наступне відео в теці. Вимкнено — повторювати поточне.</string>
     <string name="setting_background_playback">Відтворювати у згорнутому застосунку</string>
     <string name="setting_background_playback_hint">Відео продовжує грати, коли застосунок згорнуто; керування — зі сповіщення.</string>
+    <string name="setting_hold_speed">Прискорення утриманням праворуч</string>
+    <string name="hold_speed_off">Вимк.</string>
     <string name="setting_contact">Звʼязатися з нами</string>
     <string name="setting_contact_hint">Повідомити про помилку, запропонувати ідею чи поставити запитання</string>
 

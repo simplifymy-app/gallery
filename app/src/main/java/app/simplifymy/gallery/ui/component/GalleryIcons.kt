@@ -115,6 +115,7 @@ object GalleryIcons {
     val Fingerprint = icon("M5.6 15.8A8 8 0 0 1 4 10.5a6 6 0 0 1 12 0v.5M8.3 17.2C7.5 15.5 7 13.4 7 10.5a3 3 0 0 1 6 0c0 2.4.4 4.3 1.2 5.8M10 10.5c0 2.9.6 5.2 1.8 7")
     val Add = icon("M10 4v12M4 10h12")
     val Play = icon("M7 4.5l8 5.5-8 5.5z", filled = true)
+    val FastForward = icon("M2.5 5l7 5-7 5zM10 5l7 5-7 5z", filled = true)
     val Trash = icon("M3 6h14M8 6V4h4v2M5.5 6l.8 10.5h7.4L14.5 6")
     val Heart = icon("M10 16.8S2.6 12.4 2.6 7.5A3.9 3.9 0 0 1 10 5.4a3.9 3.9 0 0 1 7.4 2.1c0 4.9-7.4 9.3-7.4 9.3z")
     val Move = icon("M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.5l1.5 2h7a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1 -1.5 1.5h-12a1.5 1.5 0 0 1 -1.5 -1.5zM7 11h5.5M10.5 9l2 2-2 2")

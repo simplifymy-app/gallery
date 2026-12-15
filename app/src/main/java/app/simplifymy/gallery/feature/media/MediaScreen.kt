@@ -133,7 +133,7 @@ fun MediaScreen(
 
     val trashLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
-    ) { if (it.resultCode == Activity.RESULT_OK) viewModel.clearSelection() }
+    ) { if (it.resultCode == Activity.RESULT_OK) viewModel.onTrashed() }
     BackHandler(enabled = state.selecting && state.target == null, onBack = viewModel::clearSelection)
 
     val overlay = state.settings.overlayUi

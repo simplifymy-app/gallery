@@ -76,6 +76,7 @@ fun VaultViewerScreen(onBack: () -> Unit, viewModel: VaultFolderViewModel = hilt
                     controlsVisible = chrome,
                     autoplayNext = false,
                     backgroundPlayback = false,
+                    holdSpeed = state.settings.holdSpeed,
                     onToggleChrome = toggleChrome,
                     onEnded = {},
                     onZoomedChange = {},

@@ -23,12 +23,14 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.percentOffset
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.feature.editor.EDITOR_PREVIEW
+import app.simplifymy.gallery.ui.component.PULL_INDICATOR
 import app.simplifymy.gallery.core.settings.Language
 import app.simplifymy.gallery.core.settings.SettingsRepository
 import kotlinx.coroutines.runBlocking
@@ -145,6 +147,35 @@ class GalleryE2eTest {
         compose.waitUntil(TIMEOUT) {
             compose.onAllNodesWithContentDescription(str(R.string.pinned)).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun pullingDownOnFoldersShowsTheIndicatorThenHidesIt() {
+        awaitText(MediaSeed.FOLDER)
+        pullDown()
+        awaitIndicator()
+        awaitIndicatorGone()
+    }
+
+    @Test
+    fun pullingDownInsideAFolderShowsTheIndicatorThenHidesIt() {
+        awaitText(MediaSeed.FOLDER)
+        compose.onNodeWithText(MediaSeed.FOLDER).performClick()
+        awaitText("${SEEDED.size} items", substring = true)
+        pullDown()
+        awaitIndicator()
+        awaitIndicatorGone()
+    }
+
+    @Test
+    fun rescanningEverythingFromTheMenuFinishes() {
+        awaitText(MediaSeed.FOLDER)
+        compose.onNodeWithContentDescription(str(R.string.action_more)).performClick()
+        awaitText(str(R.string.menu_rescan_all))
+        compose.onNodeWithText(str(R.string.menu_rescan_all)).performClick()
+        awaitIndicator()
+        awaitIndicatorGone()
+        compose.onNodeWithText(MediaSeed.FOLDER).assertIsDisplayed()
     }
 
     @Test
@@ -327,6 +358,15 @@ class GalleryE2eTest {
         compose.waitUntil(TIMEOUT) {
             compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
         }
+
+    private fun pullDown() =
+        compose.onRoot().performTouchInput { swipeDown(startY = height * 0.3f, endY = height * 0.9f, durationMillis = 600) }
+
+    private fun awaitIndicator() =
+        compose.waitUntil(TIMEOUT) { compose.onAllNodesWithTag(PULL_INDICATOR).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun awaitIndicatorGone() =
+        compose.waitUntil(TIMEOUT) { compose.onAllNodesWithTag(PULL_INDICATOR).fetchSemanticsNodes().isEmpty() }
 
     private fun awaitGone(text: String) =
         compose.waitUntil(TIMEOUT) {

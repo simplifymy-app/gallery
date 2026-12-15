@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.seconds
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -121,8 +123,10 @@ class MediaRepository @Inject constructor(
 
     suspend fun sync() = media.replaceAll(scanner.scan())
 
-    suspend fun refresh(bucketIds: Set<Long>?) {
-        scanner.rescan(paths.folders(bucketIds))
+    suspend fun forget(items: List<Medium>) = items.map(Medium::id).chunked(500).forEach { media.removeIds(it) }
+
+    suspend fun rescan(bucketIds: Set<Long>?) {
+        withTimeoutOrNull(RESCAN_TIMEOUT) { scanner.rescan(paths.folders(bucketIds)) }
         sync()
     }
 
@@ -185,6 +189,8 @@ class MediaRepository @Inject constructor(
         if (favorite) favorites.add(path) else favorites.remove(path)
     }
 }
+
+private val RESCAN_TIMEOUT = 10.seconds
 
 private val MediumEntity.path: String get() = relativePath + name
 

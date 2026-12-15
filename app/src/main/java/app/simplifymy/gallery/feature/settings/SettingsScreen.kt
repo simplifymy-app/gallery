@@ -1,5 +1,7 @@
 package app.simplifymy.gallery.feature.settings
 
+import app.simplifymy.gallery.feature.viewer.speedLabel
+import app.simplifymy.gallery.core.model.HoldSpeed
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -344,6 +346,13 @@ fun SettingsScreen(
                     settings.backgroundPlayback,
                     viewModel::setBackgroundPlayback,
                 )
+                PickerRow(stringResource(R.string.setting_hold_speed)) {
+                    SegmentedPicker(
+                        HoldSpeed.entries,
+                        settings.holdSpeed,
+                        viewModel::setHoldSpeed,
+                    ) { if (it == HoldSpeed.Off) stringResource(R.string.hold_speed_off) else it.speed.speedLabel() }
+                }
             }
 
             Section(stringResource(R.string.section_advanced)) {

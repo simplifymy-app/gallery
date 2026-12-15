@@ -1,5 +1,7 @@
 package app.simplifymy.gallery.feature.viewer
 
+import kotlinx.coroutines.NonCancellable
+import app.simplifymy.gallery.core.model.HoldSpeed
 import android.content.IntentSender
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -39,6 +41,7 @@ data class ViewerUiState(
     val details: MediaDetails = MediaDetails(),
     val autoplayNextVideo: Boolean = false,
     val backgroundPlayback: Boolean = false,
+    val holdSpeed: HoldSpeed = HoldSpeed.Off,
     val panoramaForAll: Boolean = false,
     val scrim: Float = 0f,
     val sharpPixels: Boolean = false,
@@ -68,6 +71,7 @@ class ViewerViewModel @Inject constructor(
                 startIndex = sorted.indexOfFirst { it.id == route.mediumId }.coerceAtLeast(0),
                 autoplayNextVideo = config.autoplayNextVideo,
                 backgroundPlayback = config.backgroundPlayback,
+                holdSpeed = config.holdSpeed,
                 panoramaForAll = config.panoramaForAll,
                 scrim = config.viewerScrim,
                 sharpPixels = config.sharpPixels,
@@ -96,5 +100,16 @@ class ViewerViewModel @Inject constructor(
 
     fun savePosition(medium: Medium, position: Long, duration: Long) = positions.save(medium.id, position, duration)
 
-    fun trash(medium: Medium): IntentSender = writer.trashRequest(listOf(medium), trashed = true)
+    private var trashing: Medium? = null
+
+    fun trash(medium: Medium): IntentSender {
+        trashing = medium
+        return writer.trashRequest(listOf(medium), trashed = true)
+    }
+
+    fun onTrashed() {
+        val gone = listOfNotNull(trashing)
+        trashing = null
+        viewModelScope.launch(NonCancellable) { repository.forget(gone) }
+    }
 }

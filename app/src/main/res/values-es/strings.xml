@@ -21,6 +21,7 @@
     <string name="menu_group_by">Agrupar por</string>
     <string name="menu_ignore_folder">Ignorar carpeta</string>
     <string name="menu_refresh">Actualizar</string>
+    <string name="menu_rescan_all">Volver a escanear todo</string>
     <string name="menu_settings">Ajustes</string>
 
     <!-- Media grid -->
@@ -113,6 +114,8 @@
     <string name="setting_autoplay_hint">Al terminar uno, continúa con el siguiente vídeo de la carpeta. Desactivado, lo repite.</string>
     <string name="setting_background_playback">Seguir reproduciendo al minimizar</string>
     <string name="setting_background_playback_hint">El vídeo sigue sonando con la app en segundo plano y se controla desde la notificación.</string>
+    <string name="setting_hold_speed">Mantener a la derecha para acelerar</string>
+    <string name="hold_speed_off">No</string>
     <string name="setting_contact">Contacto</string>
     <string name="setting_contact_hint">Informa de un error, sugiere una idea o haz una pregunta</string>
 

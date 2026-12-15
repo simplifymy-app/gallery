@@ -21,6 +21,7 @@
     <string name="menu_group_by">Agrupar por</string>
     <string name="menu_ignore_folder">Ignorar pasta</string>
     <string name="menu_refresh">Atualizar</string>
+    <string name="menu_rescan_all">Reanalisar tudo</string>
     <string name="menu_settings">Definições</string>
 
     <!-- Media grid -->
@@ -113,6 +114,8 @@
     <string name="setting_autoplay_hint">Quando um termina, continua com o vídeo seguinte da pasta. Desligado, repete-o.</string>
     <string name="setting_background_playback">Continuar a reproduzir ao minimizar</string>
     <string name="setting_background_playback_hint">O vídeo continua com a app em segundo plano, controlado a partir da notificação.</string>
+    <string name="setting_hold_speed">Manter à direita para acelerar</string>
+    <string name="hold_speed_off">Não</string>
     <string name="setting_contact">Contacte-nos</string>
     <string name="setting_contact_hint">Comunicar um erro, sugerir uma ideia ou fazer uma pergunta</string>
 
