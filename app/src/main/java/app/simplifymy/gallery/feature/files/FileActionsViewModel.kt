@@ -25,7 +25,7 @@ class FileActionsViewModel @Inject constructor(
 ) : ViewModel() {
 
     val folders: StateFlow<List<FolderEntry>> =
-        repository.folderEntries.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        repository.visibleFolderEntries.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun writeRequest(media: List<Medium>): IntentSender = writer.writeRequest(media)
 

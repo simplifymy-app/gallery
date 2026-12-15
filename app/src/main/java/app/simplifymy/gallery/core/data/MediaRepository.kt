@@ -70,6 +70,12 @@ class MediaRepository @Inject constructor(
                 .sortedBy { it.name.lowercase() }
         }
 
+    val visibleFolderEntries: Flow<List<FolderEntry>> =
+        combine(folderEntries, ignored.all()) { entries, hidden ->
+            val hiddenIds = hidden.map(IgnoredFolderEntity::bucketId).toHashSet()
+            entries.filter { it.bucketId !in hiddenIds }
+        }
+
     suspend fun setIgnoredFolders(folders: List<FolderEntry>) =
         ignored.replaceAll(folders.map { IgnoredFolderEntity(it.bucketId, it.name) })
 
