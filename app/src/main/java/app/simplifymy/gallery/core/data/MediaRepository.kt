@@ -24,6 +24,7 @@ import app.simplifymy.gallery.core.model.MediaType
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.RECENT_BUCKET_ID
 import app.simplifymy.gallery.core.model.SortKey
+import app.simplifymy.gallery.core.model.TrashedMedium
 import app.simplifymy.gallery.core.model.Sorting
 import app.simplifymy.gallery.core.model.mediaUri
 import app.simplifymy.gallery.core.model.renamedFolderPath
@@ -52,8 +53,10 @@ class MediaRepository @Inject constructor(
 
     val changes: Flow<Unit> = scanner.changes
 
-    val trash: Flow<List<Medium>> = changes.onStart { emit(Unit) }.map {
-        scanner.scan(trashed = true).map { it.toMedium(false) }.sortedByDescending(Medium::dateTaken)
+    val trash: Flow<List<TrashedMedium>> = changes.onStart { emit(Unit) }.map {
+        scanner.scanTrash()
+            .map { TrashedMedium(it.medium.toMedium(false), it.expiresAt) }
+            .sortedByDescending(TrashedMedium::expiresAt)
     }
 
     fun folders(filter: MediaFilter): Flow<List<Folder>> =

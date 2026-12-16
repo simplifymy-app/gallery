@@ -22,19 +22,24 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.feature.media.MediaTile
-import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.BackAction
+import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.theme.GalleryTheme
 import app.simplifymy.gallery.ui.theme.Spacing
@@ -45,7 +50,7 @@ fun TrashScreen(onBack: () -> Unit, viewModel: TrashViewModel = hiltViewModel())
     val colors = GalleryTheme.colors
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
-    ) { if (it.resultCode == Activity.RESULT_OK) viewModel.clearSelection() }
+    ) { if (it.resultCode == Activity.RESULT_OK) viewModel.onRequestDone() }
     val launch: (IntentSender) -> Unit = { launcher.launch(IntentSenderRequest.Builder(it).build()) }
     BackHandler(enabled = state.selecting, onBack = viewModel::clearSelection)
 
@@ -89,13 +94,15 @@ fun TrashScreen(onBack: () -> Unit, viewModel: TrashViewModel = hiltViewModel())
             }
         } else {
             val gap = state.settings.thumbnailSpacing.gap
+            val now = remember(state.items) { System.currentTimeMillis() }
             LazyVerticalGrid(
                 columns = GridCells.Fixed(state.settings.mediaColumns),
                 contentPadding = PaddingValues(horizontal = gap),
                 horizontalArrangement = Arrangement.spacedBy(gap),
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
-                items(state.items, key = { it.id }) { medium ->
+                items(state.items, key = { it.medium.id }) { trashed ->
+                    val medium = trashed.medium
                     Box(Modifier.clickable { viewModel.toggle(medium.id) }) {
                         MediaTile(
                             medium = medium,
@@ -104,6 +111,19 @@ fun TrashScreen(onBack: () -> Unit, viewModel: TrashViewModel = hiltViewModel())
                             showDuration = state.settings.showVideoDuration,
                             onTap = { viewModel.toggle(medium.id) },
                             onHold = { viewModel.toggle(medium.id) },
+                        )
+                        val days = trashed.daysLeft(now)
+                        Text(
+                            pluralStringResource(R.plurals.trash_days_left, days, days),
+                            style = GalleryTheme.type.meta,
+                            color = Color(0xFFEDEDEF),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(5.dp)
+                                .background(Color(0x990B0B0C), RoundedCornerShape(2.dp))
+                                .padding(horizontal = 4.dp),
                         )
                     }
                 }

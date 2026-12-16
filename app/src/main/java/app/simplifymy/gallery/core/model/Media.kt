@@ -21,6 +21,12 @@ data class Medium(
     override val typeRank: Int get() = type.ordinal
 }
 
+data class TrashedMedium(val medium: Medium, val expiresAt: Long) {
+    fun daysLeft(now: Long): Int = ((expiresAt - now + DAY_MS - 1) / DAY_MS).toInt().coerceAtLeast(0)
+}
+
+private const val DAY_MS = 24 * 60 * 60 * 1000L
+
 data class Folder(
     val bucketId: Long,
     override val name: String,

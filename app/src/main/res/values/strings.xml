@@ -406,6 +406,10 @@
     <string name="trash_title">Trash</string>
     <string name="trash_hint">Deleted items are removed for good after 30 days</string>
     <string name="trash_empty">Trash is empty</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
     <string name="action_restore">Restore</string>
     <string name="action_delete_forever">Delete forever</string>
     <string name="editor_saved_to_pictures">Saved to Pictures</string>

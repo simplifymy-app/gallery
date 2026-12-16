@@ -406,6 +406,11 @@
     <string name="trash_title">Corbeille</string>
     <string name="trash_hint">Les éléments supprimés sont effacés définitivement après 30 jours</string>
     <string name="trash_empty">La corbeille est vide</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">%d jour restant</item>
+        <item quantity="many">%d jours restants</item>
+        <item quantity="other">%d jours restants</item>
+    </plurals>
     <string name="action_restore">Restaurer</string>
     <string name="action_delete_forever">Supprimer définitivement</string>
     <string name="editor_saved_to_pictures">Enregistré dans Pictures</string>

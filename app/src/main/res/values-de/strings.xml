@@ -406,6 +406,10 @@
     <string name="trash_title">Papierkorb</string>
     <string name="trash_hint">Gelöschte Elemente werden nach 30 Tagen endgültig entfernt</string>
     <string name="trash_empty">Papierkorb ist leer</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">noch %d Tag</item>
+        <item quantity="other">noch %d Tage</item>
+    </plurals>
     <string name="action_restore">Wiederherstellen</string>
     <string name="action_delete_forever">Endgültig löschen</string>
     <string name="editor_saved_to_pictures">In Pictures gespeichert</string>

@@ -406,6 +406,11 @@
     <string name="trash_title">Papelera</string>
     <string name="trash_hint">Los elementos eliminados se borran para siempre tras 30 días</string>
     <string name="trash_empty">La papelera está vacía</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">queda %d día</item>
+        <item quantity="many">quedan %d días</item>
+        <item quantity="other">quedan %d días</item>
+    </plurals>
     <string name="action_restore">Restaurar</string>
     <string name="action_delete_forever">Eliminar para siempre</string>
     <string name="editor_saved_to_pictures">Guardado en Pictures</string>

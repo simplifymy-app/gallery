@@ -41,19 +41,26 @@ private val BASE_COLUMNS = arrayOf(
 
 private val VIDEO_COLUMNS = BASE_COLUMNS + MediaStore.Video.VideoColumns.DURATION
 
+data class ScannedEntity(val medium: MediumEntity, val expiresAt: Long)
+
 @Singleton
 class MediaStoreScanner @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
 
-    suspend fun scan(trashed: Boolean = false): List<MediumEntity> = withContext(Dispatchers.IO) {
-        read(IMAGES, BASE_COLUMNS, video = false, trashed) + read(VIDEOS, VIDEO_COLUMNS, video = true, trashed)
+    suspend fun scan(): List<MediumEntity> = withContext(Dispatchers.IO) {
+        (read(IMAGES, BASE_COLUMNS, video = false, trashed = false) +
+            read(VIDEOS, VIDEO_COLUMNS, video = true, trashed = false)).map(ScannedEntity::medium)
     }
 
-    private fun read(collection: Uri, columns: Array<String>, video: Boolean, trashed: Boolean): List<MediumEntity> {
-        val out = ArrayList<MediumEntity>(512)
+    suspend fun scanTrash(): List<ScannedEntity> = withContext(Dispatchers.IO) {
+        read(IMAGES, BASE_COLUMNS, video = false, trashed = true) + read(VIDEOS, VIDEO_COLUMNS, video = true, trashed = true)
+    }
+
+    private fun read(collection: Uri, columns: Array<String>, video: Boolean, trashed: Boolean): List<ScannedEntity> {
+        val out = ArrayList<ScannedEntity>(512)
         val args = Bundle().apply { if (trashed) putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_ONLY) }
-        context.contentResolver.query(collection, columns, args, null)?.use { c ->
+        context.contentResolver.query(collection, columns + MediaStore.MediaColumns.DATE_EXPIRES, args, null)?.use { c ->
             val id = c.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
             val name = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
             val bucketId = c.getColumnIndexOrThrow(MediaStore.MediaColumns.BUCKET_ID)
@@ -64,10 +71,11 @@ class MediaStoreScanner @Inject constructor(
             val size = c.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
             val mime = c.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)
             val duration = if (video) c.getColumnIndex(MediaStore.Video.VideoColumns.DURATION) else -1
+            val expires = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_EXPIRES)
 
             while (c.moveToNext()) {
                 val modifiedMs = c.getLong(modified) * 1000
-                out += MediumEntity(
+                val medium = MediumEntity(
                     id = c.getLong(id),
                     name = c.getString(name).orEmpty(),
                     bucketId = c.getLong(bucketId),
@@ -79,6 +87,7 @@ class MediaStoreScanner @Inject constructor(
                     type = typeOf(video, c.getString(mime)).ordinal,
                     durationMs = if (duration >= 0) c.getLong(duration) else 0L,
                 )
+                out += ScannedEntity(medium, c.getLong(expires) * 1000)
             }
         }
         return out

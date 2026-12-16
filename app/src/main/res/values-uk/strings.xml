@@ -406,6 +406,12 @@
     <string name="trash_title">Кошик</string>
     <string name="trash_hint">Видалені файли зникають назавжди через 30 днів</string>
     <string name="trash_empty">Кошик порожній</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">ще %d день</item>
+        <item quantity="few">ще %d дні</item>
+        <item quantity="many">ще %d днів</item>
+        <item quantity="other">ще %d дня</item>
+    </plurals>
     <string name="action_restore">Відновити</string>
     <string name="action_delete_forever">Видалити назавжди</string>
     <string name="editor_saved_to_pictures">Збережено в папку Pictures</string>

@@ -1,0 +1,9 @@
+Keep the viewer open after a delete, and sort the trash by when items were deleted
+
+Deleting a photo in full screen always went back to the folder, so clearing out several photos meant reopening the  viewer each time. The trash was sorted by when a photo was taken, so an old photo you had just deleted ended up  deep in the list. On some phones, restoring from the trash brought the file back but left it showing in the trash.
+
+- After a delete the viewer shows the next photo, or the previous one at the end of the folder; it goes back to the folder only when the last photo is gone
+- The details panel follows the photo on screen after a delete
+- The trash shows the most recently deleted items first
+- Each item in the trash shows how many days are left before it is removed for good
+- The trash list reloads as soon as a restore or delete finishes, without waiting for the system to report the change

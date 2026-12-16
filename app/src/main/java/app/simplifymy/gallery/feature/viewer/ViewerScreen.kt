@@ -162,7 +162,7 @@ fun ViewerScreen(
     ) {
         if (it.resultCode == Activity.RESULT_OK) {
             viewModel.onTrashed()
-            onBack()
+            if (state.media.size <= 1) onBack()
         }
     }
 
@@ -172,16 +172,14 @@ fun ViewerScreen(
     }
 
     val pagerState = rememberPagerState(initialPage = state.startIndex) { state.media.size }
-    val current = state.media.getOrNull(pagerState.currentPage) ?: return
+    val current = state.media[pagerState.currentPage.coerceAtMost(state.media.lastIndex)]
     val panorama = rememberPanoramaMode(current.uri, current.type == MediaType.Video, state.panoramaForAll)
     val sphere = panorama.sphere
     val locked by rememberUpdatedState(zoomed || sphere != null)
 
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.currentPage }.collect { page ->
-            zoomed = false
-            state.media.getOrNull(page)?.let { viewModel.loadDetails(it) }
-        }
+    LaunchedEffect(current.id) {
+        zoomed = false
+        viewModel.loadDetails(current)
     }
 
     SystemBars(visible = chrome)
