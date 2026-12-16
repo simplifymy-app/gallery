@@ -29,6 +29,12 @@ data class IgnoredFolderEntity(
 @Entity(tableName = "pinned_folders")
 data class PinnedFolderEntity(@PrimaryKey @ColumnInfo(name = "bucket_id") val bucketId: Long)
 
+@Entity(tableName = "folder_order")
+data class FolderOrderEntity(
+    @PrimaryKey @ColumnInfo(name = "bucket_id") val bucketId: Long,
+    val position: Int,
+)
+
 @Entity(tableName = "folder_views")
 data class FolderViewEntity(
     @PrimaryKey @ColumnInfo(name = "bucket_id") val bucketId: Long,
@@ -81,6 +87,7 @@ data class FolderRow(
     @ColumnInfo(name = "date_modified") val dateModified: Long,
     @ColumnInfo(name = "cover_id") val coverId: Long,
     @ColumnInfo(name = "cover_type") val coverType: Int,
+    @ColumnInfo(name = "relative_path") val relativePath: String,
 )
 
 data class FolderNameRow(

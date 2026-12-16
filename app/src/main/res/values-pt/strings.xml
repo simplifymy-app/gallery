@@ -21,7 +21,6 @@
     <string name="menu_group_by">Agrupar por</string>
     <string name="menu_ignore_folder">Ignorar pasta</string>
     <string name="menu_refresh">Atualizar</string>
-    <string name="menu_rescan_all">Reanalisar tudo</string>
     <string name="menu_settings">Definições</string>
 
     <!-- Media grid -->
@@ -79,7 +78,7 @@
     <string name="setting_interface_size">Tamanho da interface</string>
     <string name="setting_language">Idioma da app</string>
     <string name="section_sorting">Ordenação predefinida</string>
-    <string name="setting_sort_all">Ordenar tudo por</string>
+    <string name="setting_sort_all">Ordenar fotos e vídeos por</string>
     <string name="setting_sort_direction">Direção da ordem</string>
     <string name="order_old_new">Antigo → novo</string>
     <string name="order_new_old">Novo → antigo</string>
@@ -465,6 +464,12 @@
     </string-array>
 
     <string name="menu_sort_layout">Ordenação e vista</string>
+    <string name="sort_path">Caminho</string>
+    <string name="sort_custom">Personalizado</string>
+    <string name="menu_arrange_folders">Organizar pastas</string>
+    <string name="arrange_hint">Mantenha uma pasta premida e arraste-a para outro lugar</string>
+    <string name="setting_sort_folders">Ordenar pastas por</string>
+    <string name="setting_folder_sort_direction">Direção da ordem das pastas</string>
 
     <string name="menu_sort">Ordenar por</string>
     <string name="sort_reset">Repor predefinição</string>

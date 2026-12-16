@@ -15,12 +15,14 @@ import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import app.simplifymy.gallery.core.model.BarAction
 import app.simplifymy.gallery.core.model.BarLayout
+import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.core.model.Grouping
 import app.simplifymy.gallery.core.model.HoldSpeed
 import app.simplifymy.gallery.core.model.MediaFilter
 import app.simplifymy.gallery.core.model.ScrollDirection
 import app.simplifymy.gallery.core.model.SortKey
 import app.simplifymy.gallery.core.model.Sorting
+import app.simplifymy.gallery.core.model.asFolderSorting
 import androidx.compose.ui.graphics.toArgb
 import app.simplifymy.gallery.ui.theme.Accent
 import app.simplifymy.gallery.ui.theme.AppIcon
@@ -51,6 +53,7 @@ data class GallerySettings(
     val folderColumns: Int = 3,
     val mediaColumns: Int = 3,
     val sorting: Sorting = Sorting(),
+    val folderSorting: FolderSorting = FolderSorting(),
     val grouping: Grouping = Grouping.Day,
     val mediaFilter: MediaFilter = MediaFilter.All,
     val scrollDirection: ScrollDirection = ScrollDirection.Down,
@@ -103,6 +106,8 @@ private object Keys {
     val mediaColumns = intPreferencesKey("media_columns")
     val sortKey = stringPreferencesKey("sort_key")
     val sortDesc = booleanPreferencesKey("sort_desc")
+    val folderSortKey = stringPreferencesKey("folder_sort_key")
+    val folderSortDesc = booleanPreferencesKey("folder_sort_desc")
     val grouping = stringPreferencesKey("grouping")
     val mediaFilter = stringPreferencesKey("media_filter")
     val scrollDirection = stringPreferencesKey("scroll_direction")
@@ -140,6 +145,11 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
 
     val settings: Flow<GallerySettings> = context.dataStore.data.map { p ->
         val defaults = GallerySettings()
+        val sorting = Sorting(
+            p.enum(Keys.sortKey, defaults.sorting.key),
+            p[Keys.sortDesc] ?: defaults.sorting.descending,
+        )
+        val inheritedFolderSorting = sorting.asFolderSorting()
         GallerySettings(
             themeMode = p.enum(Keys.themeMode, defaults.themeMode),
             accentArgb = p[Keys.accentArgb] ?: defaults.accentArgb,
@@ -151,9 +161,10 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             appIcon = p.enum(Keys.appIcon, defaults.appIcon),
             folderColumns = p[Keys.folderColumns] ?: defaults.folderColumns,
             mediaColumns = p[Keys.mediaColumns] ?: defaults.mediaColumns,
-            sorting = Sorting(
-                p.enum(Keys.sortKey, defaults.sorting.key),
-                p[Keys.sortDesc] ?: defaults.sorting.descending,
+            sorting = sorting,
+            folderSorting = FolderSorting(
+                p.enum(Keys.folderSortKey, inheritedFolderSorting.key),
+                p[Keys.folderSortDesc] ?: inheritedFolderSorting.descending,
             ),
             grouping = p.enum(Keys.grouping, defaults.grouping),
             mediaFilter = p.enum(Keys.mediaFilter, defaults.mediaFilter),
@@ -231,6 +242,13 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         context.dataStore.edit {
             it[Keys.sortKey] = value.key.name
             it[Keys.sortDesc] = value.descending
+        }
+    }
+
+    suspend fun setFolderSorting(value: FolderSorting) {
+        context.dataStore.edit {
+            it[Keys.folderSortKey] = value.key.name
+            it[Keys.folderSortDesc] = value.descending
         }
     }
 

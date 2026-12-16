@@ -21,6 +21,7 @@ class BackupTest {
         ignoredFolders = listOf(IgnoredFolder(42L, "Screenshots")),
         pinnedFolders = listOf(7L),
         folderViews = listOf(FolderViewBackup(7L, sortKey = "Name", columns = 4)),
+        folderOrder = listOf(7L, 3L),
     )
 
     @Test

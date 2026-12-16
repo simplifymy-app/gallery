@@ -44,6 +44,7 @@ class PickIntentE2eTest {
 
     @Before
     fun seed() {
+        AppState.reset(context)
         runBlocking { SettingsRepository(context).setStartFolder(null) }
         MediaSeed.clear(context)
         MediaSeed.insert(context, SEEDED)

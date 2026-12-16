@@ -8,6 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import app.simplifymy.gallery.core.backup.BackupRepository
 import app.simplifymy.gallery.core.model.BarLayout
 import app.simplifymy.gallery.core.model.Grouping
+import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.core.model.Sorting
 import app.simplifymy.gallery.core.settings.AppIconManager
 import app.simplifymy.gallery.core.settings.GallerySettings
@@ -60,6 +61,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setGrouping(value: Grouping) = update { repository.setGrouping(value) }
     fun setSorting(value: Sorting) = update { repository.setSorting(value) }
+    fun setFolderSorting(value: FolderSorting) = update { repository.setFolderSorting(value) }
     fun setFolderColumns(value: Int) = update { repository.setFolderColumns(value) }
     fun setMediaColumns(value: Int) = update { repository.setMediaColumns(value) }
     fun setScrollDirection(value: ScrollDirection) = update { repository.setScrollDirection(value) }

@@ -57,6 +57,7 @@ class GridTouchE2eTest {
 
     @Before
     fun seed() {
+        AppState.reset(context)
         before = runBlocking { settings.settings.first() }
         runBlocking {
             settings.setStartFolder(null)

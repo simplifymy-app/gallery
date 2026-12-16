@@ -1,0 +1,15 @@
+Sort folders on their own, arrange them by hand
+
+Folders on the Gallery screen always followed the default photo sorting, so there was no way to keep photos newest 
+first while giving folders a fixed order you can find at a glance.
+
+- Menu → Sort and layout sorts folders by date taken, modified, name, size, path or a custom order, and sets the number of folder columns
+- Settings → Default sorting gains Sort folders by and Folder sort direction; the existing option is now Sort photos and videos by
+- Until a folder sort is chosen, folders keep following the photo sorting, so nothing moves after the update
+- With Custom chosen, Arrange folders lets you hold a folder and drag it to a new place; the grid scrolls at the edges and pinned folders stay on top
+- The custom order is kept in the database and in backups, stays with a folder when it is renamed, and keeps hidden
+folders in their place; new folders go to the end
+- The rename, new folder and new private folder dialogs no longer crash when they open
+- The favorite and details buttons in the viewer are announced by screen readers
+- End-to-end tests now cover videos, private folders, database migrations, the viewer, copy, move, rename, pinned
+folder renames, folder arranging and backups, and every test starts from a clean database

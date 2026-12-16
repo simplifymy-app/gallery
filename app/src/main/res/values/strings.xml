@@ -21,7 +21,6 @@
     <string name="menu_group_by">Group by</string>
     <string name="menu_ignore_folder">Ignore folder</string>
     <string name="menu_refresh">Refresh</string>
-    <string name="menu_rescan_all">Rescan everything</string>
     <string name="menu_settings">Settings</string>
 
     <!-- Media grid -->
@@ -79,7 +78,7 @@
     <string name="setting_interface_size">Interface size</string>
     <string name="setting_language">App language</string>
     <string name="section_sorting">Default sorting</string>
-    <string name="setting_sort_all">Sort everything by</string>
+    <string name="setting_sort_all">Sort photos and videos by</string>
     <string name="setting_sort_direction">Sort direction</string>
     <string name="order_old_new">Old → new</string>
     <string name="order_new_old">New → old</string>
@@ -464,6 +463,12 @@
     </string-array>
 
     <string name="menu_sort_layout">Sort and layout</string>
+    <string name="sort_path">Path</string>
+    <string name="sort_custom">Custom</string>
+    <string name="menu_arrange_folders">Arrange folders</string>
+    <string name="arrange_hint">Hold a folder, then drag it to a new place</string>
+    <string name="setting_sort_folders">Sort folders by</string>
+    <string name="setting_folder_sort_direction">Folder sort direction</string>
 
     <string name="menu_sort">Sort by</string>
     <string name="sort_reset">Reset to default</string>

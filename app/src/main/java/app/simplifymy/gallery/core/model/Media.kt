@@ -29,16 +29,16 @@ private const val DAY_MS = 24 * 60 * 60 * 1000L
 
 data class Folder(
     val bucketId: Long,
-    override val name: String,
+    val name: String,
     val itemCount: Int,
-    override val size: Long,
-    override val dateTaken: Long,
-    override val dateModified: Long,
+    val size: Long,
+    val dateTaken: Long,
+    val dateModified: Long,
     val coverId: Long,
     val coverType: Int,
     val isPinned: Boolean = false,
-) : Sortable {
-    override val typeRank: Int get() = coverType
+    val path: String = "",
+) {
     val isRecent: Boolean get() = bucketId == RECENT_BUCKET_ID
     val coverUri: Uri get() = mediaUri(coverId, MediaType.entries[coverType])
 }

@@ -3,6 +3,8 @@ package app.simplifymy.gallery.core.data
 import android.net.Uri
 
 import app.simplifymy.gallery.core.database.FavoriteDao
+import app.simplifymy.gallery.core.database.FolderOrderDao
+import app.simplifymy.gallery.core.database.FolderOrderEntity
 import app.simplifymy.gallery.core.database.FolderRow
 import app.simplifymy.gallery.core.database.FolderViewDao
 import app.simplifymy.gallery.core.database.FolderViewEntity
@@ -27,6 +29,7 @@ import app.simplifymy.gallery.core.model.SortKey
 import app.simplifymy.gallery.core.model.TrashedMedium
 import app.simplifymy.gallery.core.model.Sorting
 import app.simplifymy.gallery.core.model.mediaUri
+import app.simplifymy.gallery.core.model.mergedOrder
 import app.simplifymy.gallery.core.model.renamedFolderPath
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -45,6 +48,7 @@ class MediaRepository @Inject constructor(
     private val ignored: IgnoredFolderDao,
     private val pinned: PinnedFolderDao,
     private val views: FolderViewDao,
+    private val order: FolderOrderDao,
     private val scanner: MediaStoreScanner,
     private val paths: MediaPaths,
     private val writer: MediaWriter,
@@ -64,6 +68,10 @@ class MediaRepository @Inject constructor(
             val pinnedIds = pins.toHashSet()
             rows.map { it.toFolder(it.bucketId in pinnedIds) }
         }
+
+    val folderOrder: Flow<List<Long>> = order.ids()
+
+    suspend fun arrangeFolders(shown: List<Long>) = order.replaceAll(mergedOrder(order.ids().first(), shown))
 
     val folderEntries: Flow<List<FolderEntry>> =
         combine(media.allFolders(), ignored.all()) { rows, hidden ->
@@ -134,7 +142,7 @@ class MediaRepository @Inject constructor(
 
     suspend fun forget(items: List<Medium>) = items.map(Medium::id).chunked(500).forEach { media.removeIds(it) }
 
-    suspend fun rescan(bucketIds: Set<Long>?) {
+    suspend fun rescan(bucketIds: Set<Long>) {
         withTimeoutOrNull(RESCAN_TIMEOUT) { scanner.rescan(paths.folders(bucketIds)) }
         sync()
     }
@@ -159,15 +167,18 @@ class MediaRepository @Inject constructor(
     suspend fun renameFolder(bucketId: Long, items: List<Medium>, target: String): Long? {
         val wasPinned = bucketId in pinned.ids().first()
         val view = views.get(bucketId)
+        val position = order.positionOf(bucketId)
         val moved = move(items, target) == items.size
         sync()
         val renamed = media.bucketIdOf(target)
         if (renamed != null) {
             if (wasPinned) pinned.addAll(listOf(PinnedFolderEntity(renamed)))
             if (view != null) views.upsert(view.copy(bucketId = renamed))
+            if (position != null) order.upsert(FolderOrderEntity(renamed, position))
             if (moved) {
                 pinned.removeAll(listOf(bucketId))
                 views.delete(bucketId)
+                order.remove(bucketId)
             }
         }
         return renamed.takeIf { moved }
@@ -231,4 +242,5 @@ private fun FolderRow.toFolder(isPinned: Boolean) = Folder(
     coverId = coverId,
     coverType = coverType,
     isPinned = isPinned,
+    path = relativePath,
 )

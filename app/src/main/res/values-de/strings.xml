@@ -21,7 +21,6 @@
     <string name="menu_group_by">Gruppieren nach</string>
     <string name="menu_ignore_folder">Ordner ignorieren</string>
     <string name="menu_refresh">Aktualisieren</string>
-    <string name="menu_rescan_all">Alles neu scannen</string>
     <string name="menu_settings">Einstellungen</string>
 
     <!-- Media grid -->
@@ -79,7 +78,7 @@
     <string name="setting_interface_size">Größe der Oberfläche</string>
     <string name="setting_language">App-Sprache</string>
     <string name="section_sorting">Standardsortierung</string>
-    <string name="setting_sort_all">Alles sortieren nach</string>
+    <string name="setting_sort_all">Fotos und Videos sortieren nach</string>
     <string name="setting_sort_direction">Sortierrichtung</string>
     <string name="order_old_new">Alt → neu</string>
     <string name="order_new_old">Neu → alt</string>
@@ -464,6 +463,12 @@
     </string-array>
 
     <string name="menu_sort_layout">Sortierung und Ansicht</string>
+    <string name="sort_path">Pfad</string>
+    <string name="sort_custom">Eigene Reihenfolge</string>
+    <string name="menu_arrange_folders">Ordner anordnen</string>
+    <string name="arrange_hint">Ordner gedrückt halten und an eine neue Stelle ziehen</string>
+    <string name="setting_sort_folders">Ordner sortieren nach</string>
+    <string name="setting_folder_sort_direction">Sortierrichtung der Ordner</string>
 
     <string name="menu_sort">Sortieren nach</string>
     <string name="sort_reset">Auf Standard zurücksetzen</string>

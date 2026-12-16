@@ -21,7 +21,6 @@
     <string name="menu_group_by">Agrupar por</string>
     <string name="menu_ignore_folder">Ignorar carpeta</string>
     <string name="menu_refresh">Actualizar</string>
-    <string name="menu_rescan_all">Volver a escanear todo</string>
     <string name="menu_settings">Ajustes</string>
 
     <!-- Media grid -->
@@ -79,7 +78,7 @@
     <string name="setting_interface_size">Tamaño de la interfaz</string>
     <string name="setting_language">Idioma de la app</string>
     <string name="section_sorting">Orden predeterminado</string>
-    <string name="setting_sort_all">Ordenar todo por</string>
+    <string name="setting_sort_all">Ordenar fotos y vídeos por</string>
     <string name="setting_sort_direction">Dirección de orden</string>
     <string name="order_old_new">Antiguo → nuevo</string>
     <string name="order_new_old">Nuevo → antiguo</string>
@@ -465,6 +464,12 @@
     </string-array>
 
     <string name="menu_sort_layout">Orden y vista</string>
+    <string name="sort_path">Ruta</string>
+    <string name="sort_custom">Personalizado</string>
+    <string name="menu_arrange_folders">Ordenar carpetas</string>
+    <string name="arrange_hint">Mantén pulsada una carpeta y arrástrala a otro lugar</string>
+    <string name="setting_sort_folders">Ordenar carpetas por</string>
+    <string name="setting_folder_sort_direction">Dirección de orden de carpetas</string>
 
     <string name="menu_sort">Ordenar por</string>
     <string name="sort_reset">Restablecer predeterminado</string>

@@ -21,7 +21,6 @@
     <string name="menu_group_by">Групувати за</string>
     <string name="menu_ignore_folder">Ігнорувати теку</string>
     <string name="menu_refresh">Оновити</string>
-    <string name="menu_rescan_all">Пересканувати все</string>
     <string name="menu_settings">Налаштування</string>
 
     <!-- Сітка медіа -->
@@ -79,7 +78,7 @@
     <string name="setting_interface_size">Розмір інтерфейсу</string>
     <string name="setting_language">Мова застосунку</string>
     <string name="section_sorting">Типове сортування</string>
-    <string name="setting_sort_all">Сортувати все за</string>
+    <string name="setting_sort_all">Сортувати фото й відео за</string>
     <string name="setting_sort_direction">Напрямок сортування</string>
     <string name="order_old_new">Старі → нові</string>
     <string name="order_new_old">Нові → старі</string>
@@ -466,6 +465,12 @@
     </string-array>
 
     <string name="menu_sort_layout">Сортування й вигляд</string>
+    <string name="sort_path">Шляхом</string>
+    <string name="sort_custom">Власним порядком</string>
+    <string name="menu_arrange_folders">Упорядкувати папки</string>
+    <string name="arrange_hint">Утримуйте папку й перетягніть її на нове місце</string>
+    <string name="setting_sort_folders">Сортувати папки за</string>
+    <string name="setting_folder_sort_direction">Напрямок сортування папок</string>
 
     <string name="menu_sort">Сортувати за</string>
     <string name="sort_reset">Скинути до типових</string>

@@ -68,3 +68,39 @@ fun <T : Sortable> List<T>.sortedBy(sorting: Sorting): List<T> {
     }
     return if (sorting.descending) ordered.asReversed() else ordered
 }
+
+enum class FolderSortKey(@StringRes val labelRes: Int, val directions: SortKey?) {
+    DateTaken(R.string.sort_date_taken, SortKey.DateTaken),
+    DateModified(R.string.sort_modified, SortKey.DateModified),
+    Name(R.string.sort_name, SortKey.Name),
+    Size(R.string.sort_size, SortKey.Size),
+    Path(R.string.sort_path, SortKey.Name),
+    Custom(R.string.sort_custom, null),
+}
+
+data class FolderSorting(val key: FolderSortKey = FolderSortKey.DateTaken, val descending: Boolean = true)
+
+fun Sorting.asFolderSorting(): FolderSorting =
+    FolderSorting(FolderSortKey.entries.firstOrNull { it.name == key.name } ?: FolderSortKey.DateTaken, descending)
+
+fun List<Folder>.sortedBy(sorting: FolderSorting, customOrder: List<Long>): List<Folder> {
+    if (sorting.key == FolderSortKey.Custom) {
+        val rank = customOrder.withIndex().associate { it.value to it.index }
+        return sortedWith(compareBy<Folder> { rank[it.bucketId] ?: Int.MAX_VALUE }.thenByDescending { it.dateTaken })
+    }
+    val ordered = when (sorting.key) {
+        FolderSortKey.DateModified -> sortedBy { it.dateModified }
+        FolderSortKey.Name -> sortedBy { it.name.lowercase() }
+        FolderSortKey.Size -> sortedBy { it.size }
+        FolderSortKey.Path -> sortedBy { it.path.lowercase() }
+        else -> sortedBy { it.dateTaken }
+    }
+    return if (sorting.descending) ordered.asReversed() else ordered
+}
+
+fun mergedOrder(stored: List<Long>, shown: List<Long>): List<Long> {
+    val shownIds = shown.toHashSet()
+    val known = stored.toHashSet()
+    val next = shown.iterator()
+    return (stored + shown.filter { it !in known }).map { if (it in shownIds) next.next() else it }
+}

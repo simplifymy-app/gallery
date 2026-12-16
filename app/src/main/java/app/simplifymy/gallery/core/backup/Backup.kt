@@ -18,6 +18,7 @@ data class Backup(
     val ignoredFolders: List<IgnoredFolder> = emptyList(),
     val pinnedFolders: List<Long> = emptyList(),
     val folderViews: List<FolderViewBackup> = emptyList(),
+    val folderOrder: List<Long> = emptyList(),
 )
 
 @Serializable

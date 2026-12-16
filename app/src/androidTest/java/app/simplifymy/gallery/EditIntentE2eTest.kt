@@ -40,6 +40,7 @@ class EditIntentE2eTest {
 
     @Before
     fun seed() {
+        AppState.reset(context)
         MediaSeed.clear(context)
         MediaSeed.insert(context, listOf(SCREENSHOT))
     }
@@ -53,7 +54,7 @@ class EditIntentE2eTest {
     }
 
     @Test
-    fun anEditedDownloadIsSavedToPictures() {
+    fun anEditedDownloadIsSavedBesideTheOriginal() {
         MediaSeed.insert(
             context,
             listOf(DOWNLOAD),
@@ -63,7 +64,9 @@ class EditIntentE2eTest {
         ActivityScenario.launch<MainActivity>(editIntent(DOWNLOAD)).use {
             awaitEditor()
             compose.onNodeWithText(context.getString(R.string.action_save)).performClick()
-            compose.waitUntil(20_000) { MediaSeed.count(context, "e2e_download_edited_%", folderLike = "Pictures/") == 1 }
+            compose.waitUntil(20_000) {
+                MediaSeed.count(context, "e2e_download_edited_%", folderLike = "Download/${MediaSeed.FOLDER}/") == 1
+            }
         }
     }
 

@@ -66,6 +66,7 @@ import app.simplifymy.gallery.core.model.Grouping
 import app.simplifymy.gallery.core.model.ScrollDirection
 import app.simplifymy.gallery.core.model.FOLDER_COLUMN_RANGE
 import app.simplifymy.gallery.core.model.MEDIA_COLUMN_RANGE
+import app.simplifymy.gallery.core.model.FolderSortKey
 import app.simplifymy.gallery.core.model.SortKey
 import app.simplifymy.gallery.core.settings.GallerySettings
 import app.simplifymy.gallery.feature.editor.ValueSlider
@@ -225,6 +226,22 @@ fun SettingsScreen(
                         selected = settings.sorting.descending,
                         onSelect = { viewModel.setSorting(settings.sorting.copy(descending = it)) },
                     ) { stringResource(settings.sorting.key.directionRes(it)) }
+                }
+                DropdownSetting(
+                    label = stringResource(R.string.setting_sort_folders),
+                    options = FolderSortKey.entries,
+                    selected = settings.folderSorting.key,
+                    onSelect = { viewModel.setFolderSorting(settings.folderSorting.copy(key = it)) },
+                    modifier = Modifier.padding(horizontal = Spacing.screen, vertical = 6.dp),
+                ) { stringResource(it.labelRes) }
+                settings.folderSorting.key.directions?.let { directions ->
+                    PickerRow(stringResource(R.string.setting_folder_sort_direction)) {
+                        SegmentedPicker(
+                            options = listOf(false, true),
+                            selected = settings.folderSorting.descending,
+                            onSelect = { viewModel.setFolderSorting(settings.folderSorting.copy(descending = it)) },
+                        ) { stringResource(directions.directionRes(it)) }
+                    }
                 }
             }
 

@@ -580,8 +580,14 @@ private fun TopChrome(
             GalleryIcons.Heart,
             onClick = onToggleFavorite,
             tint = if (medium.isFavorite) accent else CHROME_TEXT,
+            label = stringResource(R.string.action_favorite),
         )
-        IconAction(GalleryIcons.Info, onClick = onToggleInfo, tint = if (infoOpen) accent else CHROME_TEXT)
+        IconAction(
+            GalleryIcons.Info,
+            onClick = onToggleInfo,
+            tint = if (infoOpen) accent else CHROME_TEXT,
+            label = stringResource(R.string.details_title),
+        )
     }
 }
 

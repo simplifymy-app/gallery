@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import app.simplifymy.gallery.core.data.MediaRepository
 import app.simplifymy.gallery.core.data.MediaWriter
 import app.simplifymy.gallery.core.model.Folder
+import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.core.model.MediaFilter
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.RECENT_BUCKET_ID
@@ -54,10 +55,11 @@ class FoldersViewModel @Inject constructor(
         combine(
             settings.settings.flatMapLatest { repository.folders(it.mediaFilter) },
             settings.settings,
+            repository.folderOrder,
             selected,
             refreshing,
-        ) { folders, config, picked, busy ->
-            val sorted = folders.sortedBy(config.sorting).sortedByDescending(Folder::isPinned)
+        ) { folders, config, order, picked, busy ->
+            val sorted = folders.sortedBy(config.folderSorting, order).sortedByDescending(Folder::isPinned)
             loaded = sorted
             val shown = listOfNotNull(folders.recent().takeIf { config.showRecent }) + sorted
             FoldersUiState(shown, config, picked.intersect(sorted.map(Folder::bucketId).toSet()), busy)
@@ -71,8 +73,6 @@ class FoldersViewModel @Inject constructor(
     fun sync() = viewModelScope.launch { repository.sync() }
 
     fun refresh() = whileRefreshing { repository.sync() }
-
-    fun rescanAll() = whileRefreshing { repository.rescan(null) }
 
     private fun whileRefreshing(work: suspend () -> Unit) {
         if (refreshing.value) return
@@ -128,4 +128,8 @@ class FoldersViewModel @Inject constructor(
     }
 
     fun setColumns(columns: Int) = viewModelScope.launch { settings.setFolderColumns(columns) }
+
+    fun setSorting(sorting: FolderSorting) = viewModelScope.launch { settings.setFolderSorting(sorting) }
+
+    fun arrange(folders: List<Folder>) = viewModelScope.launch { repository.arrangeFolders(folders.map(Folder::bucketId)) }
 }

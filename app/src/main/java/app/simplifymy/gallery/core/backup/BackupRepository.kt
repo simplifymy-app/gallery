@@ -32,6 +32,7 @@ class BackupRepository @Inject constructor(
                 ignoredFolders = dao.ignoredFolders().map { it.toBackup() },
                 pinnedFolders = dao.pinnedFolders().map(PinnedFolderEntity::bucketId),
                 folderViews = dao.folderViews().map { it.toBackup() },
+                folderOrder = dao.folderOrder(),
             )
             context.contentResolver.openOutputStream(uri, "wt")!!.bufferedWriter().use { it.write(encodeBackup(backup)) }
         }.isSuccess
@@ -45,6 +46,7 @@ class BackupRepository @Inject constructor(
             ignoredFolders = backup.ignoredFolders.map { it.toEntity() },
             pinnedFolders = backup.pinnedFolders.map(::PinnedFolderEntity),
             folderViews = backup.folderViews.map { it.toEntity() },
+            folderOrder = backup.folderOrder,
         )
         appIcons.request(settings.settings.first().appIcon)
         true

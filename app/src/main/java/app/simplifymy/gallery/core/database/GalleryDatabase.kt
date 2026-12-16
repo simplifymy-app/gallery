@@ -12,10 +12,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         IgnoredFolderEntity::class,
         PinnedFolderEntity::class,
         FolderViewEntity::class,
+        FolderOrderEntity::class,
         VaultFolderEntity::class,
         VaultMediumEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class GalleryDatabase : RoomDatabase() {
@@ -24,6 +25,7 @@ abstract class GalleryDatabase : RoomDatabase() {
     abstract fun ignoredFolderDao(): IgnoredFolderDao
     abstract fun pinnedFolderDao(): PinnedFolderDao
     abstract fun folderViewDao(): FolderViewDao
+    abstract fun folderOrderDao(): FolderOrderDao
     abstract fun vaultDao(): VaultDao
     abstract fun backupDao(): BackupDao
 
@@ -66,5 +68,16 @@ abstract class GalleryDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_vault_media_folder_id ON vault_media (folder_id)")
             }
         }
+
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS folder_order " +
+                        "(bucket_id INTEGER NOT NULL, position INTEGER NOT NULL, PRIMARY KEY(bucket_id))"
+                )
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
     }
 }

@@ -18,7 +18,8 @@ interface MediaDao {
                (SELECT c.id FROM media c WHERE c.bucket_id = m.bucket_id AND c.type IN (:types)
                 ORDER BY c.date_taken DESC LIMIT 1) AS cover_id,
                (SELECT c.type FROM media c WHERE c.bucket_id = m.bucket_id AND c.type IN (:types)
-                ORDER BY c.date_taken DESC LIMIT 1) AS cover_type
+                ORDER BY c.date_taken DESC LIMIT 1) AS cover_type,
+               MIN(m.relative_path) AS relative_path
         FROM media m
         WHERE m.type IN (:types)
           AND m.bucket_id NOT IN (SELECT bucket_id FROM ignored_folders)
@@ -124,6 +125,33 @@ interface FavoriteDao {
 }
 
 @Dao
+interface FolderOrderDao {
+    @Query("SELECT bucket_id FROM folder_order ORDER BY position")
+    fun ids(): Flow<List<Long>>
+
+    @Query("SELECT position FROM folder_order WHERE bucket_id = :bucketId")
+    suspend fun positionOf(bucketId: Long): Int?
+
+    @Upsert
+    suspend fun upsert(entry: FolderOrderEntity)
+
+    @Query("DELETE FROM folder_order WHERE bucket_id = :bucketId")
+    suspend fun remove(bucketId: Long)
+
+    @Query("DELETE FROM folder_order")
+    suspend fun clear()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<FolderOrderEntity>)
+
+    @Transaction
+    suspend fun replaceAll(bucketIds: List<Long>) {
+        clear()
+        insertAll(bucketIds.mapIndexed { position, id -> FolderOrderEntity(id, position) })
+    }
+}
+
+@Dao
 interface FolderViewDao {
     @Query("SELECT * FROM folder_views WHERE bucket_id = :bucketId")
     fun observe(bucketId: Long): Flow<FolderViewEntity?>
@@ -190,6 +218,15 @@ interface BackupDao {
     @Query("SELECT * FROM folder_views")
     suspend fun folderViews(): List<FolderViewEntity>
 
+    @Query("SELECT bucket_id FROM folder_order ORDER BY position")
+    suspend fun folderOrder(): List<Long>
+
+    @Query("DELETE FROM folder_order")
+    suspend fun clearFolderOrder()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertFolderOrder(items: List<FolderOrderEntity>)
+
     @Query("DELETE FROM favorites")
     suspend fun clearFavorites()
 
@@ -220,14 +257,17 @@ interface BackupDao {
         ignoredFolders: List<IgnoredFolderEntity>,
         pinnedFolders: List<PinnedFolderEntity>,
         folderViews: List<FolderViewEntity>,
+        folderOrder: List<Long>,
     ) {
         clearFavorites()
         clearIgnoredFolders()
         clearPinnedFolders()
         clearFolderViews()
+        clearFolderOrder()
         insertFavorites(favorites)
         insertIgnoredFolders(ignoredFolders)
         insertPinnedFolders(pinnedFolders)
         insertFolderViews(folderViews)
+        insertFolderOrder(folderOrder.mapIndexed { position, id -> FolderOrderEntity(id, position) })
     }
 }

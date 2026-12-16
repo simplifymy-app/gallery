@@ -143,9 +143,8 @@ fun TextDialog(
     val valid = isValid(value.text)
     val submit = { if (valid) onConfirm(value.text) }
 
-    LaunchedEffect(Unit) { focus.requestFocus() }
-
     DialogCard(title, onDismiss) {
+        LaunchedEffect(Unit) { focus.requestFocus() }
         BasicTextField(
             value = value,
             onValueChange = { value = it },
@@ -205,5 +204,32 @@ fun DialogButton(label: String, filled: Boolean, enabled: Boolean, onClick: () -
         contentAlignment = Alignment.Center,
     ) {
         Text(label, style = GalleryTheme.type.label, color = if (filled) colors.onAccent else colors.textMuted)
+    }
+}
+
+@Composable
+fun DialogSection(label: String) {
+    Text(
+        label.uppercase(),
+        style = GalleryTheme.type.section,
+        color = GalleryTheme.colors.textFaint,
+        modifier = Modifier.padding(top = 18.dp, bottom = 6.dp),
+    )
+}
+
+@Composable
+fun DialogOption(label: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = GalleryTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 40.dp)
+            .clip(RoundedCornerShape(ControlRadius))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = GalleryTheme.type.body, color = colors.text, modifier = Modifier.weight(1f))
+        if (selected) Icon(GalleryIcons.Check, contentDescription = null, tint = colors.accent, modifier = Modifier.iconSize(18.dp))
     }
 }

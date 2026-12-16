@@ -21,7 +21,6 @@
     <string name="menu_group_by">Grouper par</string>
     <string name="menu_ignore_folder">Ignorer le dossier</string>
     <string name="menu_refresh">Actualiser</string>
-    <string name="menu_rescan_all">Tout réanalyser</string>
     <string name="menu_settings">Paramètres</string>
 
     <!-- Media grid -->
@@ -79,7 +78,7 @@
     <string name="setting_interface_size">Taille de l’interface</string>
     <string name="setting_language">Langue de l’app</string>
     <string name="section_sorting">Tri par défaut</string>
-    <string name="setting_sort_all">Tout trier par</string>
+    <string name="setting_sort_all">Trier photos et vidéos par</string>
     <string name="setting_sort_direction">Sens du tri</string>
     <string name="order_old_new">Ancien → récent</string>
     <string name="order_new_old">Récent → ancien</string>
@@ -465,6 +464,12 @@
     </string-array>
 
     <string name="menu_sort_layout">Tri et affichage</string>
+    <string name="sort_path">Chemin</string>
+    <string name="sort_custom">Personnalisé</string>
+    <string name="menu_arrange_folders">Réorganiser les dossiers</string>
+    <string name="arrange_hint">Maintenez un dossier, puis faites-le glisser ailleurs</string>
+    <string name="setting_sort_folders">Trier les dossiers par</string>
+    <string name="setting_folder_sort_direction">Sens du tri des dossiers</string>
 
     <string name="menu_sort">Trier par</string>
     <string name="sort_reset">Rétablir par défaut</string>

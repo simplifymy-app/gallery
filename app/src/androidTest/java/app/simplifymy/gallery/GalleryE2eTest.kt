@@ -31,6 +31,7 @@ import androidx.compose.ui.test.performTouchInput
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.feature.editor.EDITOR_PREVIEW
 import app.simplifymy.gallery.ui.component.PULL_INDICATOR
+import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.core.settings.Language
 import app.simplifymy.gallery.core.settings.SettingsRepository
 import kotlinx.coroutines.runBlocking
@@ -60,7 +61,11 @@ class GalleryE2eTest {
 
     private val media = object : ExternalResource() {
         override fun before() {
-            runBlocking { SettingsRepository(context).setLanguage(Language.System) }
+            AppState.reset(context)
+            runBlocking {
+                SettingsRepository(context).setLanguage(Language.System)
+                SettingsRepository(context).setFolderSorting(FolderSorting())
+            }
             MediaSeed.clear(context)
             MediaSeed.insert(context, SEEDED)
         }
@@ -168,14 +173,43 @@ class GalleryE2eTest {
     }
 
     @Test
-    fun rescanningEverythingFromTheMenuFinishes() {
+    fun foldersFollowTheirOwnSortOrder() {
+        val second = "${MediaSeed.FOLDER}Zed"
+        MediaSeed.insert(context, listOf("e2e_zed.png"), folder = "Pictures/$second")
+        awaitText(second)
+
+        compose.onNodeWithContentDescription(str(R.string.action_more)).performClick()
+        awaitText(str(R.string.menu_sort_layout))
+        compose.onNodeWithText(str(R.string.menu_sort_layout)).performClick()
+        awaitText(str(R.string.sort_path))
+        compose.onNodeWithText(str(R.string.sort_name)).performClick()
+        awaitText(str(R.string.order_z_a))
+        compose.onNodeWithText(str(R.string.order_a_z)).performClick()
+        compose.onNodeWithText(str(R.string.action_done)).performClick()
+        compose.waitUntil(TIMEOUT) { comesBefore(MediaSeed.FOLDER, second) }
+
+        compose.onNodeWithContentDescription(str(R.string.action_more)).performClick()
+        awaitText(str(R.string.menu_sort_layout))
+        compose.onNodeWithText(str(R.string.menu_sort_layout)).performClick()
+        awaitText(str(R.string.order_z_a))
+        compose.onNodeWithText(str(R.string.order_z_a)).performClick()
+        compose.onNodeWithText(str(R.string.action_done)).performClick()
+        compose.waitUntil(TIMEOUT) { comesBefore(second, MediaSeed.FOLDER) }
+    }
+
+    @Test
+    fun customFolderSortingOffersArranging() {
         awaitText(MediaSeed.FOLDER)
         compose.onNodeWithContentDescription(str(R.string.action_more)).performClick()
-        awaitText(str(R.string.menu_rescan_all))
-        compose.onNodeWithText(str(R.string.menu_rescan_all)).performClick()
-        awaitIndicator()
-        awaitIndicatorGone()
-        compose.onNodeWithText(MediaSeed.FOLDER).assertIsDisplayed()
+        awaitText(str(R.string.menu_sort_layout))
+        compose.onNodeWithText(str(R.string.menu_sort_layout)).performClick()
+        awaitText(str(R.string.sort_custom))
+        compose.onNodeWithText(str(R.string.sort_custom)).performClick()
+        awaitText(str(R.string.menu_arrange_folders))
+        compose.onNodeWithText(str(R.string.menu_arrange_folders)).performClick()
+        awaitText(str(R.string.arrange_hint))
+        compose.onNodeWithText(str(R.string.action_done)).performClick()
+        awaitText(str(R.string.app_name))
     }
 
     @Test
@@ -189,7 +223,8 @@ class GalleryE2eTest {
     @Test
     fun settingsOfferGlobalSortingIncludingContentType() {
         openSettings()
-        tapInSettings(str(R.string.sort_date_taken))
+        awaitText(str(R.string.setting_sort_folders))
+        compose.onAllNodesWithText(str(R.string.sort_date_taken)).onFirst().performScrollTo().performClick()
         awaitText(str(R.string.sort_type))
         compose.onNodeWithText(str(R.string.sort_type)).assertIsDisplayed()
     }
@@ -367,6 +402,12 @@ class GalleryE2eTest {
 
     private fun awaitIndicatorGone() =
         compose.waitUntil(TIMEOUT) { compose.onAllNodesWithTag(PULL_INDICATOR).fetchSemanticsNodes().isEmpty() }
+
+    private fun comesBefore(first: String, second: String): Boolean {
+        val a = compose.onAllNodesWithText(first).fetchSemanticsNodes().firstOrNull()?.boundsInRoot ?: return false
+        val b = compose.onAllNodesWithText(second).fetchSemanticsNodes().firstOrNull()?.boundsInRoot ?: return false
+        return a.top < b.top || (a.top == b.top && a.left < b.left)
+    }
 
     private fun awaitGone(text: String) =
         compose.waitUntil(TIMEOUT) {

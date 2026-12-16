@@ -7,6 +7,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,12 +47,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import app.simplifymy.gallery.ui.theme.captionShade
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.core.model.Folder
+import app.simplifymy.gallery.core.model.FolderSortKey
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.feature.vault.MoveToPrivate
 import app.simplifymy.gallery.core.model.MediaFilter
@@ -98,6 +105,7 @@ fun FoldersScreen(
     var renaming by remember { mutableStateOf<FolderToRename?>(null) }
     var creating by remember { mutableStateOf(false) }
     var privateMove by remember { mutableStateOf<Pair<List<Medium>, Map<Long, String>>?>(null) }
+    var sortingOpen by remember { mutableStateOf(false) }
     val labelled = state.settings.showFolderNames
     val below = state.settings.detailsPlacement == DetailsPlacement.Below
     val gap = state.settings.thumbnailSpacing.gap
@@ -105,15 +113,48 @@ fun FoldersScreen(
 
     val overlay = state.settings.overlayUi
     val recentName = stringResource(R.string.folder_recent)
-    val folders = state.folders.map { if (it.isRecent) it.copy(name = recentName) else it }
     var barHeight by remember { mutableStateOf(0.dp) }
     val gridState = rememberLazyGridState()
+    val arrangement = rememberFolderArrangement(gridState)
+    val folders = arrangement.folders ?: state.folders.map { if (it.isRecent) it.copy(name = recentName) else it }
+    val arrange = {
+        viewModel.clearSelection()
+        arrangement.open(state.folders)
+    }
+    BackHandler(enabled = arrangement.active, onBack = arrangement::close)
     val pinch = rememberPinchColumns(state.settings.folderColumns, FOLDER_COLUMN_RANGE, viewModel::setColumns)
     val density = LocalDensity.current
     val scrolled by remember { derivedStateOf { gridState.canScrollBackward } }
 
     val bar: @Composable () -> Unit = {
-        if (state.selecting) {
+        if (arrangement.active) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = Spacing.screen, end = Spacing.screen, top = islandGap(overlay), bottom = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(islandGap(overlay)),
+            ) {
+                Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                    Text(
+                        stringResource(R.string.menu_arrange_folders),
+                        style = GalleryTheme.type.title.shadowed(overlay),
+                        color = colors.accent,
+                    )
+                    Text(
+                        stringResource(R.string.arrange_hint),
+                        style = GalleryTheme.type.meta.shadowed(overlay),
+                        color = colors.textMuted,
+                    )
+                }
+                Text(
+                    stringResource(R.string.action_done),
+                    style = GalleryTheme.type.label,
+                    color = colors.text,
+                    modifier = Modifier.island(overlay).clickable(onClick = arrangement::close).padding(8.dp),
+                )
+            }
+        } else if (state.selecting) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -163,7 +204,10 @@ fun FoldersScreen(
             )
             OverflowMenu(Modifier.island(overlay)) { dismiss ->
                 MenuEntry(stringResource(R.string.files_new_folder)) { dismiss(); creating = true }
-                MenuEntry(stringResource(R.string.menu_rescan_all)) { dismiss(); viewModel.rescanAll() }
+                MenuEntry(stringResource(R.string.menu_sort_layout)) { dismiss(); sortingOpen = true }
+                if (state.settings.folderSorting.key == FolderSortKey.Custom) {
+                    MenuEntry(stringResource(R.string.menu_arrange_folders)) { dismiss(); arrange() }
+                }
                 MenuEntry(stringResource(R.string.menu_show), value = stringResource(state.settings.mediaFilter.labelRes)) { viewModel.cycleFilter() }
                 MenuEntry(stringResource(R.string.setting_ignored)) { dismiss(); onOpenIgnored() }
                 MenuEntry(stringResource(R.string.vault_title)) { dismiss(); onOpenPrivate() }
@@ -187,20 +231,36 @@ fun FoldersScreen(
         PullToRefresh(
             refreshing = state.refreshing,
             onRefresh = viewModel::refresh,
-            atTop = { !gridState.canScrollBackward },
+            atTop = { !gridState.canScrollBackward && !arrangement.active },
             indicatorOffset = if (overlay) barHeight else 0.dp,
             modifier = Modifier.weight(1f),
         ) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(pinch.columns),
                 state = gridState,
-                modifier = Modifier.fillMaxSize().pinchColumns(pinch),
+                modifier = Modifier.fillMaxSize().pinchColumns(pinch).arrangeable(arrangement, viewModel::arrange),
                 contentPadding = PaddingValues(start = gap, end = gap, top = if (overlay) barHeight else 0.dp),
                 horizontalArrangement = Arrangement.spacedBy(gap),
                 verticalArrangement = Arrangement.spacedBy(if (captioned && below) gap + 14.dp else gap),
             ) {
                 items(folders, key = { it.bucketId }) { folder ->
+                    val lifted = folder.bucketId == arrangement.dragged
                     FolderCard(
+                        modifier = if (arrangement.active) {
+                            Modifier
+                                .zIndex(if (lifted) 1f else 0f)
+                                .graphicsLayer {
+                                    val shift = arrangement.translation(folder.bucketId)
+                                    translationX = shift.x
+                                    translationY = shift.y
+                                    if (lifted) {
+                                        scaleX = LIFTED_SCALE
+                                        scaleY = LIFTED_SCALE
+                                    }
+                                }
+                                .animateItem(placementSpec = if (lifted) null else spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold))
+                        } else Modifier,
+                        arranging = arrangement.active,
                         folder = folder,
                         selected = folder.bucketId in state.selected,
                         selecting = state.selecting,
@@ -259,6 +319,17 @@ fun FoldersScreen(
         }
     }
 
+    if (sortingOpen) {
+        FolderSortDialog(
+            sorting = state.settings.folderSorting,
+            columns = state.settings.folderColumns,
+            onSort = viewModel::setSorting,
+            onColumns = viewModel::setColumns,
+            onArrange = arrange,
+            onDismiss = { sortingOpen = false },
+        )
+    }
+
     privateMove?.let { (media, names) ->
         MoveToPrivate(
             media = media,
@@ -293,6 +364,8 @@ fun FoldersScreen(
 
 @Composable
 private fun FolderCard(
+    modifier: Modifier,
+    arranging: Boolean,
     folder: Folder,
     selected: Boolean,
     selecting: Boolean,
@@ -309,7 +382,7 @@ private fun FolderCard(
     val captioned = showName || showDetails
 
     if (captioned && !below) {
-        Box(Modifier.selectable(selected, onClick, onLongClick)) {
+        Box(modifier.selectable(selected, !arranging, onClick, onLongClick)) {
             MediaThumbnail(model = folder.coverUri, crop = crop, modifier = Modifier.fillMaxWidth())
             if (folder.isPinned) PinBadge(Modifier.align(Alignment.TopEnd))
             Box(
@@ -326,7 +399,7 @@ private fun FolderCard(
     }
 
     Column(
-        modifier = Modifier.selectable(selected, onClick, onLongClick),
+        modifier = modifier.selectable(selected, !arranging, onClick, onLongClick),
         verticalArrangement = Arrangement.spacedBy(Spacing.base),
     ) {
         Box {
@@ -355,12 +428,14 @@ private fun PinBadge(modifier: Modifier = Modifier) {
 
 private val PIN_BACKDROP = Color(0xB3000000)
 
+private const val LIFTED_SCALE = 1.05f
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Modifier.selectable(selected: Boolean, onClick: () -> Unit, onLongClick: () -> Unit): Modifier {
+private fun Modifier.selectable(selected: Boolean, enabled: Boolean, onClick: () -> Unit, onLongClick: () -> Unit): Modifier {
     val accent = GalleryTheme.colors.accent
     return this
-        .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+        .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick)
         .then(if (selected) Modifier.border(2.dp, accent, RoundedCornerShape(4.dp)).padding(3.dp) else Modifier)
 }
 
