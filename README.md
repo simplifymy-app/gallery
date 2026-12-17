@@ -45,6 +45,27 @@ There is no analytics, no crash reporting and no account in the app, and no netw
   <img src="docs/make-it-yours.png" alt="Settings: theme mode, accent, text contrast, corner radius, app icon, font, language, text size, sorting and folder columns" width="32%">
 </p>
 
+## <img src="docs/family/duck.svg" alt="" height="30" align="top"> Simplify Family
+
+Free apps in the same design, with no ads, no accounts and no tracking. More at [simplifymy.app](https://simplifymy.app/apps/).
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <a href="https://github.com/simplifymy-app/gallery"><img src="docs/family/gallery.svg" alt="Gallery icon" width="72"></a><br>
+      <a href="https://github.com/simplifymy-app/gallery"><b>Gallery</b></a><br>
+      <sub>Your&nbsp;photos&nbsp;by&nbsp;folder,&nbsp;on&nbsp;the&nbsp;phone</sub><br>
+      <sub><a href="https://play.google.com/store/apps/details?id=app.simplifymy.gallery">Google&nbsp;Play</a>&nbsp;·&nbsp;you&nbsp;are&nbsp;here</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <a href="https://github.com/simplifymy-app/player"><img src="docs/family/player.svg" alt="Player icon" width="72"></a><br>
+      <a href="https://github.com/simplifymy-app/player"><b>Player</b></a><br>
+      <sub>The&nbsp;music&nbsp;on&nbsp;your&nbsp;phone,&nbsp;playing</sub><br>
+      <sub><a href="https://play.google.com/store/apps/details?id=app.simplifymy.player">Google&nbsp;Play</a>&nbsp;·&nbsp;<a href="https://github.com/simplifymy-app/player">Source</a></sub>
+    </td>
+  </tr>
+</table>
+
 ## 📦 Install
 
 <a href="https://play.google.com/store/apps/details?id=app.simplifymy.gallery"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80"></a>
