@@ -6,6 +6,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
@@ -18,6 +19,7 @@ object MediaSeed {
     private val COLLECTION = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
     private val VIDEOS = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
     private const val VIDEO_ASSET = "e2e_clip.mp4"
+    const val EDITABLE_VIDEO_ASSET = "e2e_clip_long.mp4"
 
     fun insert(
         context: Context,
@@ -80,6 +82,16 @@ object MediaSeed {
             null,
         )?.use { if (it.moveToFirst()) ContentUris.withAppendedId(COLLECTION, it.getLong(0)) else null }
 
+    fun moveTo(context: Context, name: String, folder: String) {
+        val uri = uriOf(context, name) ?: return
+        context.contentResolver.update(
+            uri,
+            ContentValues().apply { put(MediaStore.MediaColumns.RELATIVE_PATH, folder) },
+            null,
+            null,
+        )
+    }
+
     fun trash(context: Context, name: String) {
         val uri = uriOf(context, name) ?: return
         context.contentResolver.update(
@@ -90,7 +102,7 @@ object MediaSeed {
         )
     }
 
-    fun insertVideo(context: Context, name: String, folder: String = "Movies/$FOLDER") {
+    fun insertVideo(context: Context, name: String, folder: String = "Movies/$FOLDER", asset: String = VIDEO_ASSET) {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
             put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
@@ -99,9 +111,28 @@ object MediaSeed {
         }
         val uri = context.contentResolver.insert(VIDEOS, values) ?: return
         context.contentResolver.openOutputStream(uri)?.use { output ->
-            InstrumentationRegistry.getInstrumentation().context.assets.open(VIDEO_ASSET).use { it.copyTo(output) }
+            InstrumentationRegistry.getInstrumentation().context.assets.open(asset).use { it.copyTo(output) }
         }
         context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+    }
+
+    fun editedVideoSize(context: Context): Pair<Int, Int>? {
+        val uri = context.contentResolver.query(
+            VIDEOS,
+            arrayOf(MediaStore.MediaColumns._ID),
+            "${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?",
+            arrayOf("e2e_%_edited_%"),
+            null,
+        )?.use { if (it.moveToFirst()) ContentUris.withAppendedId(VIDEOS, it.getLong(0)) else null } ?: return null
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(context, uri)
+            val width = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)!!.toInt()
+            val height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)!!.toInt()
+            width to height
+        } finally {
+            retriever.release()
+        }
     }
 
     fun folderOf(context: Context, name: String): String? = foldersOf(context, name).firstOrNull()

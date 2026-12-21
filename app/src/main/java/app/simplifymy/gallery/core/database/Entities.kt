@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import app.simplifymy.gallery.core.model.PRIMARY_VOLUME
 
 @Entity(tableName = "media", indices = [Index("bucket_id"), Index("date_taken")])
 data class MediumEntity(
@@ -18,6 +19,7 @@ data class MediumEntity(
     val size: Long,
     val type: Int,
     @ColumnInfo(name = "duration_ms") val durationMs: Long,
+    @ColumnInfo(defaultValue = PRIMARY_VOLUME) val volume: String,
 )
 
 @Entity(tableName = "ignored_folders")
@@ -25,6 +27,9 @@ data class IgnoredFolderEntity(
     @PrimaryKey @ColumnInfo(name = "bucket_id") val bucketId: Long,
     val name: String,
 )
+
+@Entity(tableName = "ignored_roots")
+data class IgnoredRootEntity(@PrimaryKey val path: String)
 
 @Entity(tableName = "pinned_folders")
 data class PinnedFolderEntity(@PrimaryKey @ColumnInfo(name = "bucket_id") val bucketId: Long)
@@ -88,6 +93,7 @@ data class FolderRow(
     @ColumnInfo(name = "cover_id") val coverId: Long,
     @ColumnInfo(name = "cover_type") val coverType: Int,
     @ColumnInfo(name = "relative_path") val relativePath: String,
+    val volume: String,
 )
 
 data class FolderNameRow(

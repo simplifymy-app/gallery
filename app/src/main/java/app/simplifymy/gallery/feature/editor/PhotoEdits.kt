@@ -290,13 +290,14 @@ fun movedCorner(quad: List<Offset>, corner: Int, to: Offset): List<Offset> {
 fun orientedSize(width: Int, height: Int, turns: Int): Pair<Int, Int> =
     if (turns % 2 == 0) width to height else height to width
 
+fun Rect.turned(clockwise: Boolean): Rect =
+    if (clockwise) Rect(1f - bottom, left, 1f - top, right) else Rect(top, 1f - right, bottom, 1f - left)
+
+fun Rect.mirroredAcross(): Rect = Rect(1f - right, top, 1f - left, bottom)
+
 fun PhotoEdits.turned(clockwise: Boolean, widthOverHeight: Float): PhotoEdits {
-    val box = crop.let {
-        if (clockwise) Rect(1f - it.bottom, it.left, 1f - it.top, it.right)
-        else Rect(it.top, 1f - it.right, it.bottom, 1f - it.left)
-    }
     return copy(
-        crop = box,
+        crop = crop.turned(clockwise),
         turns = Math.floorMod(turns + if (clockwise) 1 else -1, 4),
         quad = if (clockwise) listOf(quad[3], quad[0], quad[1], quad[2]).map { Offset(1f - it.y, it.x) }
         else listOf(quad[1], quad[2], quad[3], quad[0]).map { Offset(it.y, 1f - it.x) },
@@ -312,7 +313,7 @@ fun PhotoEdits.turned(clockwise: Boolean, widthOverHeight: Float): PhotoEdits {
 }
 
 fun PhotoEdits.mirrored(): PhotoEdits = copy(
-    crop = Rect(1f - crop.right, crop.top, 1f - crop.left, crop.bottom),
+    crop = crop.mirroredAcross(),
     turns = Math.floorMod(-turns, 4),
     flipped = !flipped,
     straighten = -straighten,

@@ -15,6 +15,15 @@ object AppState {
     }
 }
 
+object MediaManagement {
+
+    fun set(context: Context, allowed: Boolean) {
+        val mode = if (allowed) "allow" else "default"
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+            .executeShellCommand("appops set --uid ${context.packageName} MANAGE_MEDIA $mode")
+    }
+}
+
 object SystemDialog {
 
     private val POSITIVE = Pattern.compile("(?i)^(allow|move to trash|move|delete|modify|ok)$")

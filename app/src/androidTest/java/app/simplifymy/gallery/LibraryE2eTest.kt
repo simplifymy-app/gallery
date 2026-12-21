@@ -29,6 +29,7 @@ import app.simplifymy.gallery.core.model.FolderSortKey
 import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.core.model.MediaFilter
 import app.simplifymy.gallery.core.settings.SettingsRepository
+import app.simplifymy.gallery.feature.editor.CropRatio
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.first
@@ -64,7 +65,7 @@ class LibraryE2eTest {
 
     @get:Rule
     val rules: RuleChain = RuleChain
-        .outerRule(GrantPermissionRule.grant(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO))
+        .outerRule(GrantPermissionRule.grant(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.ACCESS_MEDIA_LOCATION))
         .around(hilt)
         .around(compose)
 
@@ -83,6 +84,7 @@ class LibraryE2eTest {
 
     @After
     fun clear() {
+        MediaManagement.set(context, allowed = false)
         MediaSeed.clear(context)
         runBlocking {
             settings.setMediaFilter(MediaFilter.All)
@@ -113,6 +115,30 @@ class LibraryE2eTest {
     }
 
     @Test
+    fun aVideoCroppedToASquareIsSavedAsASquareCopy() {
+        val clip = "e2e_lib_clip.mp4"
+        MediaSeed.insertVideo(context, clip, folder = FOLDER_PATH, asset = MediaSeed.EDITABLE_VIDEO_ASSET)
+        launch {
+            openFolder()
+            awaitDescription(clip)
+            compose.onNodeWithContentDescription(clip).performClick()
+            awaitText(clip)
+            compose.waitUntil(TIMEOUT) { compose.onAllNodesWithText(MediaSeed.FOLDER).fetchSemanticsNodes().isEmpty() }
+            compose.onNodeWithContentDescription(str(R.string.action_edit)).performClick()
+            awaitText(str(R.string.editor_crop))
+            compose.onNodeWithText(str(R.string.editor_crop)).performClick()
+            awaitText(CropRatio.Square.label)
+            compose.onNodeWithText(CropRatio.Square.label).performClick()
+            compose.onNodeWithText(str(R.string.action_save)).performClick()
+            awaitText(str(R.string.video_save_copy))
+            compose.onNodeWithContentDescription(str(R.string.action_done)).performClick()
+            compose.waitUntil(TIMEOUT) { MediaSeed.editedVideoSize(context) != null }
+        }
+        val (width, height) = MediaSeed.editedVideoSize(context)!!
+        assertEquals(width, height)
+    }
+
+    @Test
     fun swipingInTheViewerMovesToTheNextPhoto() {
         launch {
             val first = openFirstPhoto()
@@ -130,6 +156,53 @@ class LibraryE2eTest {
             compose.waitUntil(TIMEOUT) { MediaSeed.isTrashed(context, first) }
             compose.waitUntil(TIMEOUT) { shownTitle().let { it != null && it != first } }
         }
+    }
+
+    @Test
+    fun mediaManagementTrashesAndRenamesWithoutAPrompt() {
+        MediaManagement.set(context, allowed = true)
+        launch {
+            val first = openFirstPhoto()
+            openViewerMenu(R.string.action_rename)
+            awaitTextField()
+            compose.onNode(hasSetTextAction()).performTextReplacement("e2e_lib_renamed")
+            compose.onNodeWithText(str(R.string.action_done)).performClick()
+            compose.waitUntil(TIMEOUT) { MediaSeed.folderOf(context, "e2e_lib_renamed.png") == FOLDER_PATH }
+            assertTrue(MediaSeed.foldersOf(context, first).isEmpty())
+
+            awaitText("e2e_lib_renamed.png")
+            compose.onNodeWithContentDescription(str(R.string.action_delete)).performClick()
+            compose.waitUntil(TIMEOUT) { MediaSeed.isTrashed(context, "e2e_lib_renamed.png") }
+        }
+    }
+
+    @Test
+    fun deletingForeverStillAsksUnderMediaManagement() {
+        MediaManagement.set(context, allowed = true)
+        val trashed = PHOTOS.first()
+        MediaSeed.trash(context, trashed)
+        launch {
+            openTrashAndSelect(trashed)
+            compose.onNodeWithContentDescription(str(R.string.action_delete_forever)).performClick()
+            awaitText(str(R.string.vault_delete_title))
+            compose.onNodeWithText(str(R.string.action_cancel)).performClick()
+            assertTrue(MediaSeed.isTrashed(context, trashed))
+
+            compose.onNodeWithContentDescription(str(R.string.action_delete_forever)).performClick()
+            awaitText(str(R.string.vault_delete_title))
+            compose.onNodeWithText(str(R.string.action_delete)).performClick()
+            compose.waitUntil(TIMEOUT) { !MediaSeed.isTrashed(context, trashed) }
+        }
+    }
+
+    private fun openTrashAndSelect(name: String) {
+        awaitText(MediaSeed.FOLDER)
+        compose.onNodeWithContentDescription(str(R.string.action_more)).performClick()
+        awaitText(str(R.string.trash_title))
+        compose.onNodeWithText(str(R.string.trash_title)).performClick()
+        awaitDescription(name)
+        compose.onNodeWithContentDescription(name).performClick()
+        awaitDescription(str(R.string.action_delete_forever))
     }
 
     @Test

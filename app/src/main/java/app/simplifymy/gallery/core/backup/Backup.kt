@@ -16,6 +16,7 @@ data class Backup(
     val settings: SettingsSnapshot = SettingsSnapshot(),
     val favorites: List<String> = emptyList(),
     val ignoredFolders: List<IgnoredFolder> = emptyList(),
+    val ignoredRoots: List<String> = emptyList(),
     val pinnedFolders: List<Long> = emptyList(),
     val folderViews: List<FolderViewBackup> = emptyList(),
     val folderOrder: List<Long> = emptyList(),

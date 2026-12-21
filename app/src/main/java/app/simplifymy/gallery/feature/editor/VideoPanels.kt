@@ -273,7 +273,9 @@ fun SavePanel(state: VideoEditorUiState, viewModel: VideoEditorViewModel) {
     val type = GalleryTheme.type
     val options = state.saveOptions
     val edits = state.edits
-    val output = outputSize(state.frame, edits.turns, options.resolution)
+    val frame = edits.croppedFrame(state.frame)
+    val resolutions = resolutionsFor(frame)
+    val output = outputSize(frame, options.resolution)
     val bytes = estimatedBytes(videoBitrate(output, options.quality), edits.lengthMs, sound = !edits.muted)
     val progress = state.progress
     Column(
@@ -301,8 +303,8 @@ fun SavePanel(state: VideoEditorUiState, viewModel: VideoEditorViewModel) {
         }
         SaveRow(stringResource(R.string.video_resolution)) {
             SegmentedPicker(
-                options = resolutionsFor(state.frame),
-                selected = options.resolution,
+                options = resolutions,
+                selected = options.resolution.takeIf { it in resolutions } ?: VideoResolution.Original,
                 onSelect = viewModel::pickResolution,
                 label = { if (it.edge == null) stringResource(R.string.crop_original) else it.label },
             )

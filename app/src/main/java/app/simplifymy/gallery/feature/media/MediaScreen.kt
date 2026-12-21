@@ -92,6 +92,7 @@ import app.simplifymy.gallery.feature.files.FileActions
 import app.simplifymy.gallery.feature.files.FolderRename
 import app.simplifymy.gallery.feature.files.FolderToRename
 import app.simplifymy.gallery.feature.vault.MoveToPrivate
+import app.simplifymy.gallery.ui.dateLabel
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.ActionBar
 import app.simplifymy.gallery.ui.component.FastScroller
@@ -505,12 +506,11 @@ private fun Context.copyToClipboard(text: String) {
 
 @Composable
 private fun headerLabel(header: GridItem.Header): String {
-    val locale = LocalConfiguration.current.locales[0]
     return when (header.kind) {
         HeaderKind.Today -> stringResource(R.string.group_today)
         HeaderKind.Yesterday -> stringResource(R.string.group_yesterday)
-        HeaderKind.Month -> header.date.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
-        HeaderKind.Day -> header.date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", locale))
+        HeaderKind.Month -> header.date.format(DateTimeFormatter.ofPattern("LLLL yyyy", LocalConfiguration.current.locales[0]))
+        HeaderKind.Day -> dateLabel(header.date)
     }
 }
 

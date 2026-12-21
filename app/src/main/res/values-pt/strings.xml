@@ -77,6 +77,8 @@
     <string name="setting_font">Tipo de letra</string>
     <string name="setting_interface_size">Tamanho da interface</string>
     <string name="setting_language">Idioma da app</string>
+    <string name="setting_date_format">Formato da data</string>
+    <string name="date_format_device">Como no dispositivo</string>
     <string name="section_sorting">Ordenação predefinida</string>
     <string name="setting_sort_all">Ordenar fotos e vídeos por</string>
     <string name="setting_sort_direction">Direção da ordem</string>
@@ -340,6 +342,7 @@
     <string name="action_copy_path">Copiar caminho</string>
     <string name="paths_copied">Caminhos copiados</string>
     <string name="files_new_folder">Nova pasta</string>
+    <string name="files_search_folders">Pesquisar pastas</string>
     <string name="files_copy_failed">Não foi possível copiar alguns ficheiros</string>
     <string name="files_move_failed">Não foi possível mover alguns ficheiros</string>
     <string name="files_rename_failed">Não foi possível mudar o nome do ficheiro</string>
@@ -362,6 +365,8 @@
     <string name="setting_viewer_scrim_hint">Quão escuras ficam as barras do visualizador em tela cheia e a sombra atrás dos nomes das pastas nas capas. Deslize para a direita para preto sólido.</string>
     <string name="setting_panorama_all">360° para todos os ficheiros</string>
     <string name="setting_panorama_all_hint">O botão 360° aparece em todas as fotos e vídeos. Os ficheiros sem metadados 360° abrem planos e o botão mostra-os como esfera.</string>
+    <string name="setting_skip_prompts">Não perguntar antes de alterações</string>
+    <string name="setting_skip_prompts_hint">Elimine, mova, mude o nome e edite fotos sem o Android perguntar sempre. O Android abre uma página onde o permite. Apagar para sempre continua a pedir confirmação.</string>
     <string name="setting_sharp_pixels">Píxeis nítidos ao ampliar</string>
     <string name="setting_sharp_pixels_hint">Mostra imagens pequenas, como pixel art, sem suavização</string>
     <string name="action_metadata">Metadados</string>

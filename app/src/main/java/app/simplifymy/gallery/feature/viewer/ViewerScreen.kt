@@ -65,7 +65,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.ScaleFactor
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -73,6 +72,9 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.simplifymy.gallery.ui.dateLabel
+import app.simplifymy.gallery.ui.timeLabel
+import app.simplifymy.gallery.ui.toZoned
 import app.simplifymy.gallery.ui.component.iconSize
 import coil3.compose.AsyncImage
 import app.simplifymy.gallery.core.media.MediaDetails
@@ -113,8 +115,6 @@ import me.saket.telephoto.zoomable.rememberZoomableState
 import kotlin.math.max
 import kotlin.math.min
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 
 internal val CHROME_TEXT = Color(0xFFEDEDEF)
@@ -568,9 +568,9 @@ private fun TopChrome(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            val taken = medium.dateTaken.toZoned()
             Text(
-                SimpleDateFormat("d MMMM yyyy · HH:mm", LocalConfiguration.current.locales[0])
-                    .format(Date(medium.dateTaken)),
+                "${dateLabel(taken)} · ${timeLabel(taken)}",
                 style = GalleryTheme.type.meta,
                 color = CHROME_TEXT.copy(alpha = 0.62f),
             )

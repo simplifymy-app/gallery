@@ -1,6 +1,8 @@
 package app.simplifymy.gallery.feature.files
 
+import app.simplifymy.gallery.core.model.Folder
 import app.simplifymy.gallery.core.model.MediaType
+import app.simplifymy.gallery.core.model.PRIMARY_VOLUME
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -30,4 +32,13 @@ class FolderReachTest {
         assertNull(reachOf("Download/", image))
         assertNull(reachOf("Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/", image))
     }
+
+    @Test
+    fun searchLooksAtNameAndPath() {
+        val destination = Destination(folder(2, "Pictures/Trips/", PRIMARY_VOLUME), needsAccess = false)
+        assertEquals(listOf(true, true, false), listOf(" trip", "PICTURES", "camera").map(destination::matches))
+    }
+
+    private fun folder(id: Long, path: String, volume: String) =
+        Folder(id, path.trimEnd('/').substringAfterLast('/'), 1, 0, 0, 0, 1, 0, path = path, volume = volume)
 }

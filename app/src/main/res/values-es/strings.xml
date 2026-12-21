@@ -77,6 +77,8 @@
     <string name="setting_font">Fuente</string>
     <string name="setting_interface_size">Tamaño de la interfaz</string>
     <string name="setting_language">Idioma de la app</string>
+    <string name="setting_date_format">Formato de fecha</string>
+    <string name="date_format_device">Según el dispositivo</string>
     <string name="section_sorting">Orden predeterminado</string>
     <string name="setting_sort_all">Ordenar fotos y vídeos por</string>
     <string name="setting_sort_direction">Dirección de orden</string>
@@ -340,6 +342,7 @@
     <string name="action_copy_path">Copiar ruta</string>
     <string name="paths_copied">Rutas copiadas</string>
     <string name="files_new_folder">Nueva carpeta</string>
+    <string name="files_search_folders">Buscar carpetas</string>
     <string name="files_copy_failed">No se pudieron copiar algunos archivos</string>
     <string name="files_move_failed">No se pudieron mover algunos archivos</string>
     <string name="files_rename_failed">No se pudo cambiar el nombre del archivo</string>
@@ -362,6 +365,8 @@
     <string name="setting_viewer_scrim_hint">Qué tan oscuras son las barras del visor a pantalla completa y la sombra detrás de los nombres de carpeta en las portadas. Desliza a la derecha para negro sólido.</string>
     <string name="setting_panorama_all">360° para todo el contenido</string>
     <string name="setting_panorama_all_hint">El botón 360° aparece en todas las fotos y vídeos. Los archivos sin metadatos 360° se abren planos y el botón los muestra como esfera.</string>
+    <string name="setting_skip_prompts">No preguntar antes de los cambios</string>
+    <string name="setting_skip_prompts_hint">Elimina, mueve, renombra y edita fotos sin que Android pregunte cada vez. Android abre una página donde lo permites. Eliminar para siempre sigue pidiendo confirmación.</string>
     <string name="setting_sharp_pixels">Píxeles nítidos al ampliar</string>
     <string name="setting_sharp_pixels_hint">Muestra imágenes pequeñas, como pixel art, sin suavizado</string>
     <string name="action_metadata">Metadatos</string>

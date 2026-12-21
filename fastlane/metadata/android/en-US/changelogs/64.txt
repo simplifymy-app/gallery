@@ -1,0 +1,16 @@
+Crop videos, find folders faster, and stop Android asking before every change
+
+New subfolders of an ignored folder kept showing up in the gallery, and so did renamed ones. Every delete, move
+and rename brought up an Android prompt. The move and copy list was always sorted by name, and two folders with the
+same path on the phone and on an SD card looked the same, so files could end up on the wrong storage.
+
+- Ignoring a folder with everything in it now also hides subfolders that are added or renamed later; folders already ignored this way are picked up after the update
+- Settings → Advanced → Don’t ask before changes turns off Android's prompts for deleting, moving, renaming and editing; it needs Android 12 or newer and access to all photos, and deleting forever still asks (#65)
+- The video editor has a Crop tab with a free frame and fixed ratios from 1:1 to 16:9 and 9:16, and shows the resulting size in pixels
+- The move and copy list follows the folder order of the main screen with pinned folders first, shows a thumbnail for each folder, and gets a search field once there are more than eight folders (#62)
+- Folders on an SD card are labelled in that list, and copying or moving puts files on the storage you picked
+- Moving a photo to another storage keeps its location data
+- Dates look the same in the grid, the viewer and the details, and times follow the phone's 12 or 24-hour setting
+- Settings → Typography → Date format offers the device default and five fixed formats; widgets use it too 
+- Ignored folder rules and the date format are included in backups
+- End-to-end tests now cover ignored subfolders, changes without prompts, video cropping, and copying and moving between storages

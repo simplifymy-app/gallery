@@ -32,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -48,15 +47,15 @@ import app.simplifymy.gallery.ui.component.GallerySheet
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.TextDialog
 import app.simplifymy.gallery.ui.component.iconSize
+import app.simplifymy.gallery.ui.dateLabel
 import app.simplifymy.gallery.ui.formatSize
+import app.simplifymy.gallery.ui.timeLabel
+import app.simplifymy.gallery.ui.toZoned
 import app.simplifymy.gallery.ui.theme.GalleryTheme
 import app.simplifymy.gallery.ui.theme.Spacing
 import java.time.Instant
-import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 private enum class Field { Date, Time, Description, Author }
 
@@ -78,7 +77,6 @@ fun MetadataSheet(
         author = author.takeIf { it != details.author },
         removeLocation = removeLocation,
     )
-    val locale = LocalConfiguration.current.locales[0]
     val moment = taken.toZoned()
     val editable = details.editable
     fun editor(field: Field): (() -> Unit)? = if (editable) ({ editing = field }) else null
@@ -87,12 +85,12 @@ fun MetadataSheet(
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = Spacing.base)) {
             MetadataRow(
                 R.string.metadata_date,
-                DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(moment),
+                dateLabel(moment),
                 onEdit = editor(Field.Date),
             )
             MetadataRow(
                 R.string.metadata_time,
-                DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(moment),
+                timeLabel(moment),
                 onEdit = editor(Field.Time),
             )
             MetadataRow(R.string.metadata_description, description.ifEmpty { "—" }, onEdit = editor(Field.Description))
@@ -267,5 +265,3 @@ private fun TimeDialog(moment: ZonedDateTime, onPick: (Long) -> Unit, onDismiss:
         )
     }
 }
-
-private fun Long.toZoned(): ZonedDateTime = Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault())

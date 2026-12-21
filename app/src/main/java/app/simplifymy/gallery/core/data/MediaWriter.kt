@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.IntentSender
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +17,8 @@ import app.simplifymy.gallery.core.media.write
 import app.simplifymy.gallery.core.model.MediaType
 import androidx.exifinterface.media.ExifInterface
 import app.simplifymy.gallery.core.model.Medium
+import app.simplifymy.gallery.core.model.PRIMARY_VOLUME
+import app.simplifymy.gallery.core.model.Place
 import java.io.File
 import java.io.OutputStream
 import javax.inject.Inject
@@ -95,28 +98,30 @@ class MediaWriter @Inject constructor(
         }.also { draft.delete() }.isSuccess
     }
 
-    suspend fun copy(source: Medium, folder: String): Boolean = withContext(Dispatchers.IO) {
-        copyOf(source, folder) != null
+    suspend fun copy(source: Medium, place: Place): Boolean = withContext(Dispatchers.IO) {
+        copyOf(source, place) { copyContent(source, it) } != null
     }
 
-    suspend fun move(medium: Medium, folder: String): String? =
-        if (update(medium, MediaStore.MediaColumns.RELATIVE_PATH, folder)) medium.name
-        else moveByCopy(medium, folder)
+    suspend fun move(medium: Medium, place: Place): String? {
+        val staysOnVolume = volumeOf(medium) == place.volume
+        return if (staysOnVolume && update(medium, MediaStore.MediaColumns.RELATIVE_PATH, place.path)) medium.name
+        else moveByCopy(medium, place)
+    }
 
     suspend fun rename(medium: Medium, name: String): String? =
         name.takeIf { update(medium, MediaStore.MediaColumns.DISPLAY_NAME, name) }
 
     suspend fun copyInto(source: Medium, tree: Uri): Boolean = withContext(Dispatchers.IO) {
-        documentCopyOf(source, tree) != null
+        documentCopyOf(source, tree) { copyContent(source, it) } != null
     }
 
     suspend fun moveInto(medium: Medium, tree: Uri): String? = withContext(Dispatchers.IO) {
-        val copy = documentCopyOf(medium, tree) ?: return@withContext null
+        val copy = documentCopyOf(medium, tree) { copyOriginal(medium, it) } ?: return@withContext null
         replaceOriginal(medium, copy) { DocumentsContract.deleteDocument(resolver, copy) }
     }
 
-    private suspend fun moveByCopy(medium: Medium, folder: String): String? = withContext(Dispatchers.IO) {
-        val copy = copyOf(medium, folder, medium.dateModified) ?: return@withContext null
+    private suspend fun moveByCopy(medium: Medium, place: Place): String? = withContext(Dispatchers.IO) {
+        val copy = copyOf(medium, place, medium.dateModified) { copyOriginal(medium, it) } ?: return@withContext null
         replaceOriginal(medium, copy) { resolver.delete(copy, null, null) }
     }
 
@@ -129,13 +134,13 @@ class MediaWriter @Inject constructor(
         return displayNameOf(copy) ?: medium.name
     }
 
-    private fun documentCopyOf(source: Medium, tree: Uri): Uri? {
+    private fun documentCopyOf(source: Medium, tree: Uri, content: (OutputStream) -> Unit): Uri? {
         val mime = resolver.getType(source.uri) ?: return null
         val folder = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         val created = runCatching { DocumentsContract.createDocument(resolver, folder, mime, source.name) }.getOrNull()
             ?: return null
         runCatching {
-            resolver.openOutputStream(created)?.use { output -> writeKeepingDate(source, mime, output) }
+            resolver.openOutputStream(created)?.use { output -> writeKeepingDate(source, mime, output, content) }
                 ?: error("Unable to open $created.")
         }.onFailure {
             runCatching { DocumentsContract.deleteDocument(resolver, created) }
@@ -144,11 +149,11 @@ class MediaWriter @Inject constructor(
         return created
     }
 
-    private fun writeKeepingDate(source: Medium, mime: String, output: OutputStream) {
-        if (mime !in EDITABLE_MIME_TYPES) return copyContent(source, output)
+    private fun writeKeepingDate(source: Medium, mime: String, output: OutputStream, content: (OutputStream) -> Unit) {
+        if (mime !in EDITABLE_MIME_TYPES) return content(output)
         val draft = File.createTempFile("copy", null, context.cacheDir)
         try {
-            draft.outputStream().use { copyContent(source, it) }
+            draft.outputStream().use(content)
             runCatching {
                 ExifInterface(draft).run {
                     if (getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL) == null) {
@@ -167,12 +172,19 @@ class MediaWriter @Inject constructor(
         resolver.openInputStream(source.uri)?.use { it.copyTo(output) } ?: error("Unable to read ${source.uri}.")
     }
 
-    private fun copyOf(source: Medium, folder: String, modified: Long? = null): Uri? {
-        val mime = resolver.getType(source.uri) ?: return null
-        return insert(source.type, source.name, mime, folder, modified) { output ->
-            resolver.openInputStream(source.uri)?.use { it.copyTo(output) } ?: error("Unable to read ${source.uri}.")
-        }
+    private fun copyOriginal(source: Medium, output: OutputStream) {
+        resolver.openFileDescriptor(source.uri, "rw")?.let(ParcelFileDescriptor::AutoCloseInputStream)?.use { it.copyTo(output) }
+            ?: error("Unable to read ${source.uri}.")
     }
+
+    private fun copyOf(source: Medium, place: Place, modified: Long? = null, content: (OutputStream) -> Unit): Uri? {
+        val mime = resolver.getType(source.uri) ?: return null
+        return insert(source.type, source.name, mime, place.path, modified, place.volume, content)
+    }
+
+    private fun volumeOf(medium: Medium): String? =
+        resolver.query(medium.uri, arrayOf(MediaStore.MediaColumns.VOLUME_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
 
     private fun displayNameOf(uri: Uri): String? =
         resolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)
@@ -190,12 +202,13 @@ class MediaWriter @Inject constructor(
         mime: String,
         folder: String,
         dateTaken: Long? = null,
+        volume: String = PRIMARY_VOLUME,
         write: (OutputStream) -> Unit,
     ): Uri? {
         val collection = when {
-            folder.startsWith(DOWNLOADS) -> MediaStore.Downloads.EXTERNAL_CONTENT_URI
-            type == MediaType.Video -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-            else -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            folder.startsWith(DOWNLOADS) -> MediaStore.Downloads.getContentUri(volume)
+            type == MediaType.Video -> MediaStore.Video.Media.getContentUri(volume)
+            else -> MediaStore.Images.Media.getContentUri(volume)
         }
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)

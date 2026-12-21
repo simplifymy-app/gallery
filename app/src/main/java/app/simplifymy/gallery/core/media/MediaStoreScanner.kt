@@ -13,6 +13,7 @@ import android.provider.MediaStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import app.simplifymy.gallery.core.database.MediumEntity
 import app.simplifymy.gallery.core.model.MediaType
+import app.simplifymy.gallery.core.model.PRIMARY_VOLUME
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +38,7 @@ private val BASE_COLUMNS = arrayOf(
     MediaStore.MediaColumns.DATE_MODIFIED,
     MediaStore.MediaColumns.SIZE,
     MediaStore.MediaColumns.MIME_TYPE,
+    MediaStore.MediaColumns.VOLUME_NAME,
 )
 
 private val VIDEO_COLUMNS = BASE_COLUMNS + MediaStore.Video.VideoColumns.DURATION
@@ -70,6 +72,7 @@ class MediaStoreScanner @Inject constructor(
             val modified = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_MODIFIED)
             val size = c.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
             val mime = c.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)
+            val volume = c.getColumnIndexOrThrow(MediaStore.MediaColumns.VOLUME_NAME)
             val duration = if (video) c.getColumnIndex(MediaStore.Video.VideoColumns.DURATION) else -1
             val expires = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_EXPIRES)
 
@@ -86,6 +89,7 @@ class MediaStoreScanner @Inject constructor(
                     size = c.getLong(size),
                     type = typeOf(video, c.getString(mime)).ordinal,
                     durationMs = if (duration >= 0) c.getLong(duration) else 0L,
+                    volume = c.getString(volume) ?: PRIMARY_VOLUME,
                 )
                 out += ScannedEntity(medium, c.getLong(expires) * 1000)
             }

@@ -29,9 +29,9 @@ A gallery for Android that opens on your folders, the way they are on the phone,
 | **Viewer** | Pinch and double-tap zoom, swipe between items, swipe up for details with camera, exposure, size, dimensions and path, swipe down to close |
 | **Video** | Built-in player with seeking, mute, playback speed from 0.25× to 2×, and autoplay of the next video in the folder |
 | **Edit** | Crop, rotate, mirror, straighten and fix perspective. Light and colour sliders, tone curve, colour mix, split tone. Presets, retro camera looks, film effects, markup and text. Saved as a copy, the original stays |
-| **Video editing** | Trim, rotate, the same presets and light and colour sliders as photos, mute the sound. Pick resolution and quality, saved as a copy in Movies, the original stays |
+| **Video editing** | Trim, crop, rotate, the same presets and light and colour sliders as photos, mute the sound. Pick resolution and quality, saved as a copy in Movies, the original stays |
 | **Select** | Long press to start, keep holding and slide to select a run, tap to add or remove. Share, favourite, copy, move or delete many at once |
-| **Files** | Copy or move to any folder or a new one, rename in place. Android asks before anything you didn't create is changed |
+| **Files** | Copy or move to any folder or a new one, rename in place. Android asks before anything you didn't create is changed, unless you switch that off in settings (Android 12 and newer) |
 | **Delete** | Goes to the system's own trash, so a deleted photo can come back |
 | **Search** | Find any photo or video by file name |
 | **Widgets** | Photos on the home screen as a single photo, a mosaic or a strip. From your favourites or chosen folders, random, newest or on this day, refreshed every 15 minutes, hourly, daily or by hand |

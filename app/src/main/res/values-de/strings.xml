@@ -77,6 +77,8 @@
     <string name="setting_font">Schriftart</string>
     <string name="setting_interface_size">Größe der Oberfläche</string>
     <string name="setting_language">App-Sprache</string>
+    <string name="setting_date_format">Datumsformat</string>
+    <string name="date_format_device">Wie auf dem Gerät</string>
     <string name="section_sorting">Standardsortierung</string>
     <string name="setting_sort_all">Fotos und Videos sortieren nach</string>
     <string name="setting_sort_direction">Sortierrichtung</string>
@@ -340,6 +342,7 @@
     <string name="action_copy_path">Pfad kopieren</string>
     <string name="paths_copied">Pfade kopiert</string>
     <string name="files_new_folder">Neuer Ordner</string>
+    <string name="files_search_folders">Ordner suchen</string>
     <string name="files_copy_failed">Einige Dateien konnten nicht kopiert werden</string>
     <string name="files_move_failed">Einige Dateien konnten nicht verschoben werden</string>
     <string name="files_rename_failed">Datei konnte nicht umbenannt werden</string>
@@ -362,6 +365,8 @@
     <string name="setting_viewer_scrim_hint">Wie dunkel die Leisten in der Vollbildansicht und der Schatten hinter Ordnernamen auf Covern sind. Ganz rechts ist durchgehend schwarz.</string>
     <string name="setting_panorama_all">360° für alle Medien</string>
     <string name="setting_panorama_all_hint">Die 360°-Schaltfläche erscheint bei jedem Foto und Video. Dateien ohne 360°-Metadaten öffnen flach und wechseln über die Schaltfläche zur Kugel.</string>
+    <string name="setting_skip_prompts">Vor Änderungen nicht fragen</string>
+    <string name="setting_skip_prompts_hint">Fotos löschen, verschieben, umbenennen und bearbeiten, ohne dass Android jedes Mal nachfragt. Android öffnet eine Seite, auf der du das erlaubst. Endgültiges Löschen fragt weiterhin nach.</string>
     <string name="setting_sharp_pixels">Scharfe Pixel beim Zoomen</string>
     <string name="setting_sharp_pixels_hint">Kleine Bilder wie Pixel-Art ohne Glättung anzeigen</string>
     <string name="action_metadata">Metadaten</string>

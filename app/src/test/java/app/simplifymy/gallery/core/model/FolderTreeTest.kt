@@ -34,4 +34,27 @@ class FolderTreeTest {
         assertEquals(listOf(true, false), rows[3].guides)
         assertEquals(listOf(false), rows[4].guides)
     }
+
+    @Test
+    fun aFullyIgnoredParentBecomesTheOnlyRoot() {
+        assertEquals(listOf("ABC/"), ignoredRoots(folders, setOf(1, 2, 3), emptyList()))
+    }
+
+    @Test
+    fun aPartlyIgnoredParentLeavesOnlyItsIgnoredBranches() {
+        assertEquals(listOf("ABC/Image_1/"), ignoredRoots(folders, setOf(1, 2), listOf("ABC/")))
+    }
+
+    @Test
+    fun aSavedRootSurvivesWhileNothingInsideItIsShown() {
+        val single = listOf(folders[0], folders[3])
+        assertEquals(listOf("ABC/", "ABC/Image_1/Place-1/"), ignoredRoots(single, setOf(1), listOf("ABC/")))
+        assertEquals(listOf("ABC/"), ignoredRoots(listOf(folders[3]), emptySet(), listOf("ABC/")))
+        assertEquals(emptyList<String>(), ignoredRoots(single, emptySet(), listOf("ABC/")))
+    }
+
+    @Test
+    fun foldersWithoutAPathNeverBecomeRoots() {
+        assertEquals(emptyList<String>(), ignoredRoots(folders, setOf(5), emptyList()))
+    }
 }

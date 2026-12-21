@@ -26,10 +26,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,7 +41,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.feature.media.MediaTile
+import app.simplifymy.gallery.feature.permission.skipsMediaPrompts
 import app.simplifymy.gallery.ui.component.BackAction
+import app.simplifymy.gallery.ui.component.ConfirmDialog
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.theme.GalleryTheme
@@ -51,6 +56,8 @@ fun TrashScreen(onBack: () -> Unit, viewModel: TrashViewModel = hiltViewModel())
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
     ) { if (it.resultCode == Activity.RESULT_OK) viewModel.onRequestDone() }
+    val context = LocalContext.current
+    var confirmDelete by remember { mutableStateOf(false) }
     val launch: (IntentSender) -> Unit = { launcher.launch(IntentSenderRequest.Builder(it).build()) }
     BackHandler(enabled = state.selecting, onBack = viewModel::clearSelection)
 
@@ -76,7 +83,9 @@ fun TrashScreen(onBack: () -> Unit, viewModel: TrashViewModel = hiltViewModel())
             }
             if (state.selecting) {
                 IconAction(GalleryIcons.Undo, label = stringResource(R.string.action_restore), onClick = { launch(viewModel.restoreSelected()) })
-                IconAction(GalleryIcons.Trash, label = stringResource(R.string.action_delete_forever), onClick = { launch(viewModel.deleteSelected()) })
+                IconAction(GalleryIcons.Trash, label = stringResource(R.string.action_delete_forever), onClick = {
+                    if (context.skipsMediaPrompts()) confirmDelete = true else launch(viewModel.deleteSelected())
+                })
             }
             if (state.items.isNotEmpty()) {
                 Text(
@@ -129,5 +138,18 @@ fun TrashScreen(onBack: () -> Unit, viewModel: TrashViewModel = hiltViewModel())
                 }
             }
         }
+    }
+
+    if (confirmDelete) {
+        ConfirmDialog(
+            title = stringResource(R.string.vault_delete_title),
+            message = stringResource(R.string.vault_delete_message),
+            confirmLabel = stringResource(R.string.action_delete),
+            onConfirm = {
+                confirmDelete = false
+                launch(viewModel.deleteSelected())
+            },
+            onDismiss = { confirmDelete = false },
+        )
     }
 }

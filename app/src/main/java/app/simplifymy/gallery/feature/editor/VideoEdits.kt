@@ -1,6 +1,7 @@
 package app.simplifymy.gallery.feature.editor
 
 import androidx.annotation.StringRes
+import androidx.compose.ui.geometry.Rect
 import app.simplifymy.gallery.R
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -9,6 +10,7 @@ enum class VideoTab(@StringRes val labelRes: Int) {
     Presets(R.string.editor_presets),
     Adjust(R.string.editor_adjust),
     Trim(R.string.editor_trim),
+    Crop(R.string.editor_crop),
     Rotate(R.string.editor_rotate),
 }
 
@@ -40,6 +42,8 @@ data class VideoEdits(
     val turns: Int = 0,
     val mirrored: Boolean = false,
     val muted: Boolean = false,
+    val crop: Rect = FULL_FRAME,
+    val ratio: CropRatio = CropRatio.Free,
 ) {
     val lengthMs: Long get() = endMs - startMs
     val sideways: Boolean get() = turns % 2 == 1
@@ -59,9 +63,30 @@ data class VideoEdits(
     fun endingAt(ms: Long, durationMs: Long): VideoEdits =
         copy(endMs = ms.coerceIn((startMs + shortest(durationMs)).coerceAtMost(durationMs), durationMs))
 
-    fun turned(clockwise: Boolean): VideoEdits = copy(turns = (turns + if (clockwise) 1 else 3) % 4)
-    fun mirroredAcross(): VideoEdits = copy(turns = (4 - turns) % 4, mirrored = !mirrored)
-    fun flippedVertically(): VideoEdits = copy(turns = (6 - turns) % 4, mirrored = !mirrored)
+    fun turned(clockwise: Boolean): VideoEdits =
+        copy(turns = (turns + if (clockwise) 1 else 3) % 4, crop = crop.turned(clockwise))
+
+    fun mirroredAcross(): VideoEdits =
+        copy(turns = (4 - turns) % 4, mirrored = !mirrored, crop = crop.mirroredAcross())
+
+    fun flippedVertically(): VideoEdits =
+        copy(turns = (6 - turns) % 4, mirrored = !mirrored, crop = Rect(crop.left, 1f - crop.bottom, crop.right, 1f - crop.top))
+
+    fun upright(): VideoEdits {
+        val unturned = (0 until turns).fold(this) { edits, _ -> edits.turned(clockwise = false) }
+        return if (mirrored) unturned.mirroredAcross() else unturned
+    }
+
+    fun croppedTo(ratio: CropRatio, source: FrameSize): VideoEdits {
+        val frame = orientedFrame(source)
+        return copy(ratio = ratio, crop = centredCrop(frame.width, frame.height, ratio.aspect(frame.width, frame.height)))
+    }
+
+    fun orientedFrame(source: FrameSize): FrameSize = if (sideways) source.turned else source
+
+    fun croppedFrame(source: FrameSize): FrameSize = orientedFrame(source).let { frame ->
+        if (crop == FULL_FRAME) frame else cropPixels(crop, frame).let { FrameSize(it.width, it.height) }
+    }
 
     private fun shortest(durationMs: Long) = MIN_CLIP_MS.coerceAtMost(durationMs)
 }
@@ -89,11 +114,28 @@ data class FrameSize(val width: Int, val height: Int) {
     val turned: FrameSize get() = FrameSize(height, width)
 }
 
+data class PixelBox(val left: Int, val top: Int, val width: Int, val height: Int)
+
+fun cropPixels(crop: Rect, frame: FrameSize): PixelBox {
+    val width = evenSpan(crop.width, frame.width)
+    val height = evenSpan(crop.height, frame.height)
+    return PixelBox(
+        left = (crop.left * frame.width).roundToInt().coerceIn(0, frame.width - width),
+        top = (crop.top * frame.height).roundToInt().coerceIn(0, frame.height - height),
+        width = width,
+        height = height,
+    )
+}
+
+private fun evenSpan(fraction: Float, length: Int): Int {
+    val span = (fraction * length).roundToInt().coerceIn(2, length)
+    return span - span % 2
+}
+
 fun resolutionsFor(source: FrameSize): List<VideoResolution> =
     VideoResolution.entries.filter { it.edge == null || it.edge < source.shortEdge }
 
-fun outputSize(source: FrameSize, turns: Int, resolution: VideoResolution): FrameSize {
-    val frame = if (turns % 2 == 1) source.turned else source
+fun outputSize(frame: FrameSize, resolution: VideoResolution): FrameSize {
     val edge = resolution.edge?.takeIf { it < frame.shortEdge } ?: return frame.even()
     val scale = edge.toFloat() / frame.shortEdge
     return FrameSize((frame.width * scale).roundToInt(), (frame.height * scale).roundToInt()).even()

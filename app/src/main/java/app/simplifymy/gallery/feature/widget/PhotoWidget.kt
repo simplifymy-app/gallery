@@ -67,10 +67,6 @@ import app.simplifymy.gallery.ui.theme.ThemeMode
 import app.simplifymy.gallery.ui.theme.galleryColors
 import app.simplifymy.gallery.ui.theme.isDark
 import kotlinx.coroutines.flow.first
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 class PhotoWidget : GlanceAppWidget() {
 
@@ -255,8 +251,7 @@ private fun Caption(photo: WidgetPhoto, config: PhotoWidgetConfig) {
         }
         if (config.showDate) {
             Text(
-                DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-                    .format(Instant.ofEpochMilli(photo.medium.dateTaken).atZone(ZoneId.systemDefault())),
+                photo.date,
                 style = TextStyle(ColorProvider(CaptionText.copy(alpha = 0.7f)), fontSize = 11.sp, fontFamily = FontFamily.Monospace),
                 maxLines = 1,
             )

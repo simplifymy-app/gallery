@@ -38,10 +38,16 @@ data class Folder(
     val coverType: Int,
     val isPinned: Boolean = false,
     val path: String = "",
+    val volume: String = PRIMARY_VOLUME,
 ) {
+    val place: Place get() = Place(path, volume)
     val isRecent: Boolean get() = bucketId == RECENT_BUCKET_ID
     val coverUri: Uri get() = mediaUri(coverId, MediaType.entries[coverType])
 }
+
+const val PRIMARY_VOLUME = MediaStore.VOLUME_EXTERNAL_PRIMARY
+
+data class Place(val path: String, val volume: String = PRIMARY_VOLUME)
 
 const val RECENT_BUCKET_ID = Long.MIN_VALUE
 

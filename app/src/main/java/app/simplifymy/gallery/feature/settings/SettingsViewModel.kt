@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import app.simplifymy.gallery.core.backup.BackupRepository
 import app.simplifymy.gallery.core.model.BarLayout
+import app.simplifymy.gallery.core.model.DateFormat
 import app.simplifymy.gallery.core.model.Grouping
 import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.core.model.Sorting
@@ -84,6 +85,7 @@ class SettingsViewModel @Inject constructor(
     fun setSharpPixels(value: Boolean) = update { repository.setSharpPixels(value) }
     fun setSelectionBar(value: BarLayout) = update { repository.setSelectionBar(value) }
     fun setViewerBar(value: BarLayout) = update { repository.setViewerBar(value) }
+    fun setDateFormat(value: DateFormat) = update { repository.setDateFormat(value) }
     fun setLanguage(value: Language, onApplied: () -> Unit) = viewModelScope.launch {
         repository.setLanguage(value)
         onApplied()

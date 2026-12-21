@@ -77,6 +77,8 @@
     <string name="setting_font">Шрифт</string>
     <string name="setting_interface_size">Розмір інтерфейсу</string>
     <string name="setting_language">Мова застосунку</string>
+    <string name="setting_date_format">Формат дати</string>
+    <string name="date_format_device">Як на пристрої</string>
     <string name="section_sorting">Типове сортування</string>
     <string name="setting_sort_all">Сортувати фото й відео за</string>
     <string name="setting_sort_direction">Напрямок сортування</string>
@@ -340,6 +342,7 @@
     <string name="action_copy_path">Копіювати шлях</string>
     <string name="paths_copied">Шляхи скопійовано</string>
     <string name="files_new_folder">Нова папка</string>
+    <string name="files_search_folders">Пошук папки</string>
     <string name="files_copy_failed">Деякі файли не вдалося скопіювати</string>
     <string name="files_move_failed">Деякі файли не вдалося перемістити</string>
     <string name="files_rename_failed">Не вдалося перейменувати файл</string>
@@ -362,6 +365,8 @@
     <string name="setting_viewer_scrim_hint">Наскільки темні панелі в повноекранному перегляді та тінь під назвами тек на обкладинках. Праворуч — суцільний чорний.</string>
     <string name="setting_panorama_all">360° для всіх медіа</string>
     <string name="setting_panorama_all_hint">Кнопка 360° зʼявляється на кожному фото й відео. Файли без 360° метаданих відкриваються пласкими, а сферу вмикає кнопка.</string>
+    <string name="setting_skip_prompts">Не питати перед змінами</string>
+    <string name="setting_skip_prompts_hint">Видаляти, переміщувати, перейменовувати й редагувати фото без запиту Android щоразу. Android відкриє сторінку, де це можна дозволити. Видалення назавжди й далі потребує підтвердження.</string>
     <string name="setting_sharp_pixels">Чіткі пікселі при збільшенні</string>
     <string name="setting_sharp_pixels_hint">Показувати малі зображення, як-от піксель-арт, без згладжування</string>
     <string name="action_metadata">Метадані</string>

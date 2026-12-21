@@ -77,6 +77,8 @@
     <string name="setting_font">Font</string>
     <string name="setting_interface_size">Interface size</string>
     <string name="setting_language">App language</string>
+    <string name="setting_date_format">Date format</string>
+    <string name="date_format_device">Device default</string>
     <string name="section_sorting">Default sorting</string>
     <string name="setting_sort_all">Sort photos and videos by</string>
     <string name="setting_sort_direction">Sort direction</string>
@@ -340,6 +342,7 @@
     <string name="action_copy_path">Copy path</string>
     <string name="paths_copied">Paths copied</string>
     <string name="files_new_folder">New folder</string>
+    <string name="files_search_folders">Search folders</string>
     <string name="files_copy_failed">Some items could not be copied</string>
     <string name="files_move_failed">Some items could not be moved</string>
     <string name="files_rename_failed">Couldn\'t rename the file</string>
@@ -362,6 +365,8 @@
     <string name="setting_viewer_scrim_hint">How dark the bars in the full-screen viewer and the shade behind folder names on covers are. Slide right for solid black.</string>
     <string name="setting_panorama_all">Show 360° for all media</string>
     <string name="setting_panorama_all_hint">The 360° button appears on every photo and video. Files without 360° metadata open flat and switch to a sphere from the button.</string>
+    <string name="setting_skip_prompts">Don’t ask before changes</string>
+    <string name="setting_skip_prompts_hint">Delete, move, rename and edit photos without Android asking every time. Android opens a page where you allow it. Deleting forever still asks.</string>
     <string name="setting_sharp_pixels">Sharp pixels when zoomed</string>
     <string name="setting_sharp_pixels_hint">Show small images such as pixel art without smoothing</string>
     <string name="action_metadata">Metadata</string>

@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -33,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -64,6 +67,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import kotlin.math.roundToInt
 
 const val VIDEO_EDITOR_PREVIEW = "video_editor_preview"
 
@@ -191,7 +195,10 @@ private fun VideoEditorLayout(
         }
 
         Box(
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(if (state.cropping) PaddingValues(CROP_MARGIN) else PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (state.ready) VideoFrame(state, viewModel, onTogglePlay, video)
@@ -218,6 +225,7 @@ private fun VideoEditorLayout(
                 VideoTab.Presets -> VideoPresetsPanel(state, viewModel)
                 VideoTab.Adjust -> VideoAdjustPanel(state, viewModel)
                 VideoTab.Trim -> TrimPanel(state, positionMs, viewModel, onSeek)
+                VideoTab.Crop -> RatioRow(state.edits.ratio, viewModel::pickRatio)
                 VideoTab.Rotate -> RotatePanel(viewModel)
             }
         }
@@ -239,17 +247,19 @@ private fun VideoFrame(
     video: @Composable () -> Unit,
 ) {
     val edits = if (state.comparing) VideoEdits() else state.edits
-    val shown = if (edits.sideways) state.frame.turned else state.frame
+    val frame = edits.orientedFrame(state.frame)
+    val window = if (state.cropping) FULL_FRAME else edits.crop
     val toggle by rememberUpdatedState(onTogglePlay)
+    val comparable by rememberUpdatedState(!state.cropping)
     Box(
         Modifier
-            .aspectRatio(shown.width.toFloat() / shown.height)
-            .clip(RoundedCornerShape(2.dp))
+            .aspectRatio(frame.width * window.width / (frame.height * window.height))
+            .then(if (state.cropping) Modifier else Modifier.clip(RoundedCornerShape(2.dp)))
             .testTag(VIDEO_EDITOR_PREVIEW)
             .pointerInput(Unit) {
                 detectTapGestures(
                     onTap = { toggle() },
-                    onLongPress = { viewModel.compare(true) },
+                    onLongPress = { if (comparable) viewModel.compare(true) },
                     onPress = {
                         tryAwaitRelease()
                         viewModel.compare(false)
@@ -257,14 +267,43 @@ private fun VideoFrame(
                 )
             }
     ) {
-        Box(
-            Modifier
-                .sideways(edits.sideways)
-                .graphicsLayer {
-                    scaleX = if (edits.mirrored) -1f else 1f
-                    rotationZ = 90f * edits.turns
-                }
-        ) { video() }
+        Box(Modifier.windowed(window)) {
+            Box(
+                Modifier
+                    .sideways(edits.sideways)
+                    .graphicsLayer {
+                        scaleX = if (edits.mirrored) -1f else 1f
+                        rotationZ = 90f * edits.turns
+                    }
+            ) { video() }
+        }
+        if (state.cropping) {
+            CropBox(
+                crop = edits.crop,
+                ratio = edits.ratio.aspect(frame.width, frame.height),
+                interactive = true,
+                lines = 3,
+                onStart = viewModel::beginGesture,
+                onCrop = viewModel::setCrop,
+                onEnd = viewModel::endGesture,
+            )
+        }
+    }
+}
+
+private val VideoEditorUiState.cropping: Boolean get() = tab == VideoTab.Crop && !choosingSave
+
+private fun Modifier.windowed(window: Rect) = layout { measurable, constraints ->
+    val zoom = 1f / minOf(window.width, window.height)
+    val fullWidth = constraints.maxWidth / window.width
+    val fullHeight = constraints.maxHeight / window.height
+    val placeable = measurable.measure(Constraints.fixed((fullWidth / zoom).roundToInt(), (fullHeight / zoom).roundToInt()))
+    layout(constraints.maxWidth, constraints.maxHeight) {
+        placeable.placeWithLayer((-window.left * fullWidth).roundToInt(), (-window.top * fullHeight).roundToInt()) {
+            transformOrigin = TransformOrigin(0f, 0f)
+            scaleX = zoom
+            scaleY = zoom
+        }
     }
 }
 
@@ -345,7 +384,8 @@ private fun VideoCaption(state: VideoEditorUiState) {
         }
         if (state.trimmed) add(formatDuration(edits.lengthMs))
         if (edits.turns != 0) add("${edits.turns * 90}°")
-        add(stringResource(R.string.editor_hold_to_compare).uppercase(Locale.getDefault()))
+        if (edits.crop != FULL_FRAME) edits.croppedFrame(state.frame).let { add("${it.width} × ${it.height}") }
+        if (!state.cropping) add(stringResource(R.string.editor_hold_to_compare).uppercase(Locale.getDefault()))
     }
     Text(
         parts.joinToString(" · "),
@@ -362,6 +402,7 @@ private val VideoTab.icon
         VideoTab.Presets -> GalleryIcons.Filter
         VideoTab.Adjust -> GalleryIcons.Adjust
         VideoTab.Trim -> GalleryIcons.Trim
+        VideoTab.Crop -> GalleryIcons.Crop
         VideoTab.Rotate -> GalleryIcons.RotateRight
     }
 

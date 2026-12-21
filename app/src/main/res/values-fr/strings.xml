@@ -77,6 +77,8 @@
     <string name="setting_font">Police</string>
     <string name="setting_interface_size">Taille de l’interface</string>
     <string name="setting_language">Langue de l’app</string>
+    <string name="setting_date_format">Format de date</string>
+    <string name="date_format_device">Comme sur l’appareil</string>
     <string name="section_sorting">Tri par défaut</string>
     <string name="setting_sort_all">Trier photos et vidéos par</string>
     <string name="setting_sort_direction">Sens du tri</string>
@@ -340,6 +342,7 @@
     <string name="action_copy_path">Copier le chemin</string>
     <string name="paths_copied">Chemins copiés</string>
     <string name="files_new_folder">Nouveau dossier</string>
+    <string name="files_search_folders">Rechercher un dossier</string>
     <string name="files_copy_failed">Certains fichiers n\'ont pas pu être copiés</string>
     <string name="files_move_failed">Certains fichiers n\'ont pas pu être déplacés</string>
     <string name="files_rename_failed">Impossible de renommer le fichier</string>
@@ -362,6 +365,8 @@
     <string name="setting_viewer_scrim_hint">Opacité des barres de la visionneuse plein écran et de l’ombre derrière les noms de dossiers sur les couvertures. Tout à droite : noir opaque.</string>
     <string name="setting_panorama_all">360° pour tous les médias</string>
     <string name="setting_panorama_all_hint">Le bouton 360° apparaît sur chaque photo et vidéo. Les fichiers sans métadonnées 360° s’ouvrent à plat et le bouton les affiche en sphère.</string>
+    <string name="setting_skip_prompts">Ne pas demander avant les modifications</string>
+    <string name="setting_skip_prompts_hint">Supprimez, déplacez, renommez et modifiez des photos sans qu’Android demande à chaque fois. Android ouvre une page où l’autoriser. La suppression définitive demande toujours confirmation.</string>
     <string name="setting_sharp_pixels">Pixels nets au zoom</string>
     <string name="setting_sharp_pixels_hint">Affiche les petites images, comme le pixel art, sans lissage</string>
     <string name="action_metadata">Métadonnées</string>

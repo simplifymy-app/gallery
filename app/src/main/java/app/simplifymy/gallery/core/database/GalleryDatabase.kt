@@ -4,19 +4,24 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import app.simplifymy.gallery.core.model.FolderEntry
+import app.simplifymy.gallery.core.model.PRIMARY_VOLUME
+import app.simplifymy.gallery.core.model.folderTree
+import app.simplifymy.gallery.core.model.fullyIgnoredNodes
 
 @Database(
     entities = [
         MediumEntity::class,
         FavoriteEntity::class,
         IgnoredFolderEntity::class,
+        IgnoredRootEntity::class,
         PinnedFolderEntity::class,
         FolderViewEntity::class,
         FolderOrderEntity::class,
         VaultFolderEntity::class,
         VaultMediumEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class GalleryDatabase : RoomDatabase() {
@@ -78,6 +83,29 @@ abstract class GalleryDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE media ADD COLUMN volume TEXT NOT NULL DEFAULT '$PRIMARY_VOLUME'")
+                db.execSQL("CREATE TABLE IF NOT EXISTS ignored_roots (path TEXT NOT NULL, PRIMARY KEY(path))")
+                val ignored = db.query("SELECT bucket_id FROM ignored_folders").use { cursor ->
+                    buildSet { while (cursor.moveToNext()) add(cursor.getLong(0)) }
+                }
+                val folders = db.query(
+                    "SELECT bucket_id, MIN(bucket_name), MIN(relative_path), COUNT(*) FROM media GROUP BY bucket_id"
+                ).use { cursor ->
+                    buildList {
+                        while (cursor.moveToNext()) {
+                            add(FolderEntry(cursor.getLong(0), cursor.getString(1), cursor.getString(2), cursor.getInt(3)))
+                        }
+                    }
+                }
+                fullyIgnoredNodes(folderTree(folders), ignored)
+                    .filter { it.children.isNotEmpty() }
+                    .forEach { db.execSQL("INSERT INTO ignored_roots(path) VALUES (?)", arrayOf(it.path)) }
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> =
+            arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
     }
 }

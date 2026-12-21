@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.ui.platform.LocalContext
 import app.simplifymy.gallery.ui.component.ConfirmDialog
 import java.time.LocalDate
+import java.util.Locale
 import app.simplifymy.gallery.core.settings.Language
 import app.simplifymy.gallery.core.settings.storedLanguage
 import app.simplifymy.gallery.core.settings.withLanguage
@@ -62,6 +63,7 @@ import app.simplifymy.gallery.ui.component.GallerySheet
 import app.simplifymy.gallery.ui.component.SheetRow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import app.simplifymy.gallery.core.model.DateFormat
 import app.simplifymy.gallery.core.model.Grouping
 import app.simplifymy.gallery.core.model.ScrollDirection
 import app.simplifymy.gallery.core.model.FOLDER_COLUMN_RANGE
@@ -70,6 +72,7 @@ import app.simplifymy.gallery.core.model.FolderSortKey
 import app.simplifymy.gallery.core.model.SortKey
 import app.simplifymy.gallery.core.settings.GallerySettings
 import app.simplifymy.gallery.feature.editor.ValueSlider
+import app.simplifymy.gallery.feature.permission.SkipMediaPromptsRow
 import app.simplifymy.gallery.ui.component.AccentPicker
 import app.simplifymy.gallery.ui.component.DropdownSetting
 import app.simplifymy.gallery.ui.component.GalleryIcons
@@ -98,6 +101,7 @@ import app.simplifymy.gallery.ui.theme.ThumbnailSpacing
 import kotlin.math.roundToInt
 
 private const val CONTACT_URL = "https://www.simplifymy.app/contact/"
+private val SAMPLE_DATE = LocalDate.of(1981, 1, 31)
 private const val BACKUP_MIME = "application/json"
 private val BACKUP_OPEN_TYPES = arrayOf(BACKUP_MIME, "application/octet-stream", "text/plain")
 
@@ -207,6 +211,13 @@ fun SettingsScreen(
                     },
                     modifier = Modifier.padding(horizontal = Spacing.screen, vertical = 6.dp),
                 ) { if (it == Language.System) stringResource(R.string.follow_system) else it.label }
+                DropdownSetting(
+                    label = stringResource(R.string.setting_date_format),
+                    options = DateFormat.entries,
+                    selected = settings.dateFormat,
+                    onSelect = viewModel::setDateFormat,
+                    modifier = Modifier.padding(horizontal = Spacing.screen, vertical = 6.dp),
+                ) { if (it == DateFormat.Device) stringResource(R.string.date_format_device) else it.format(SAMPLE_DATE, Locale.ROOT) }
                 PickerRow(stringResource(R.string.setting_interface_size)) {
                     SegmentedPicker(TextScale.entries, settings.textScale, viewModel::setTextScale) { it.label }
                 }
@@ -384,6 +395,7 @@ fun SettingsScreen(
                     stringResource(R.string.setting_actions_hint),
                     onOpenActionBars,
                 )
+                SkipMediaPromptsRow()
                 ToggleRow(
                     stringResource(R.string.setting_panorama_all),
                     stringResource(R.string.setting_panorama_all_hint),

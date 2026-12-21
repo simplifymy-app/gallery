@@ -19,7 +19,7 @@ interface MediaDao {
                 ORDER BY c.date_taken DESC LIMIT 1) AS cover_id,
                (SELECT c.type FROM media c WHERE c.bucket_id = m.bucket_id AND c.type IN (:types)
                 ORDER BY c.date_taken DESC LIMIT 1) AS cover_type,
-               MIN(m.relative_path) AS relative_path
+               MIN(m.relative_path) AS relative_path, MIN(m.volume) AS volume
         FROM media m
         WHERE m.type IN (:types)
           AND m.bucket_id NOT IN (SELECT bucket_id FROM ignored_folders)
@@ -60,8 +60,11 @@ interface MediaDao {
     @Query("SELECT relative_path FROM media WHERE bucket_id = :bucketId LIMIT 1")
     suspend fun relativePathOf(bucketId: Long): String?
 
-    @Query("SELECT bucket_id FROM media WHERE relative_path = :relativePath LIMIT 1")
-    suspend fun bucketIdOf(relativePath: String): Long?
+    @Query("SELECT volume FROM media WHERE bucket_id = :bucketId LIMIT 1")
+    suspend fun volumeOf(bucketId: Long): String?
+
+    @Query("SELECT bucket_id FROM media WHERE relative_path = :relativePath AND volume = :volume LIMIT 1")
+    suspend fun bucketIdOf(relativePath: String, volume: String): Long?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<MediumEntity>)
@@ -93,10 +96,35 @@ interface IgnoredFolderDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun addAll(folders: List<IgnoredFolderEntity>)
 
+    @Query("SELECT bucket_id FROM ignored_folders")
+    suspend fun ids(): List<Long>
+
+    @Query("SELECT path FROM ignored_roots")
+    suspend fun roots(): List<String>
+
+    @Query("DELETE FROM ignored_roots")
+    suspend fun clearRoots()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun addRoots(roots: List<IgnoredRootEntity>)
+
     @Transaction
-    suspend fun replaceAll(folders: List<IgnoredFolderEntity>) {
+    suspend fun replaceAll(folders: List<IgnoredFolderEntity>, rootsFrom: (List<String>) -> List<String>) {
+        val roots = rootsFrom(roots())
         clear()
         addAll(folders)
+        clearRoots()
+        addRoots(roots.map(::IgnoredRootEntity))
+    }
+
+    @Transaction
+    suspend fun ignoreInsideRoots(items: List<MediumEntity>) {
+        val roots = roots()
+        if (roots.isEmpty()) return
+        val known = ids().toHashSet()
+        val inherited = items.distinctBy(MediumEntity::bucketId)
+            .filter { item -> item.bucketId !in known && roots.any(item.relativePath::startsWith) }
+        if (inherited.isNotEmpty()) addAll(inherited.map { IgnoredFolderEntity(it.bucketId, it.bucketName) })
     }
 }
 
@@ -212,6 +240,9 @@ interface BackupDao {
     @Query("SELECT * FROM ignored_folders")
     suspend fun ignoredFolders(): List<IgnoredFolderEntity>
 
+    @Query("SELECT path FROM ignored_roots")
+    suspend fun ignoredRoots(): List<String>
+
     @Query("SELECT * FROM pinned_folders")
     suspend fun pinnedFolders(): List<PinnedFolderEntity>
 
@@ -233,6 +264,9 @@ interface BackupDao {
     @Query("DELETE FROM ignored_folders")
     suspend fun clearIgnoredFolders()
 
+    @Query("DELETE FROM ignored_roots")
+    suspend fun clearIgnoredRoots()
+
     @Query("DELETE FROM pinned_folders")
     suspend fun clearPinnedFolders()
 
@@ -246,6 +280,9 @@ interface BackupDao {
     suspend fun insertIgnoredFolders(items: List<IgnoredFolderEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertIgnoredRoots(items: List<IgnoredRootEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPinnedFolders(items: List<PinnedFolderEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -255,17 +292,20 @@ interface BackupDao {
     suspend fun replaceAll(
         favorites: List<FavoriteEntity>,
         ignoredFolders: List<IgnoredFolderEntity>,
+        ignoredRoots: List<IgnoredRootEntity>,
         pinnedFolders: List<PinnedFolderEntity>,
         folderViews: List<FolderViewEntity>,
         folderOrder: List<Long>,
     ) {
         clearFavorites()
         clearIgnoredFolders()
+        clearIgnoredRoots()
         clearPinnedFolders()
         clearFolderViews()
         clearFolderOrder()
         insertFavorites(favorites)
         insertIgnoredFolders(ignoredFolders)
+        insertIgnoredRoots(ignoredRoots)
         insertPinnedFolders(pinnedFolders)
         insertFolderViews(folderViews)
         insertFolderOrder(folderOrder.mapIndexed { position, id -> FolderOrderEntity(id, position) })

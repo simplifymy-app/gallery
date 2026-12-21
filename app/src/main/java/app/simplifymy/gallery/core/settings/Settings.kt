@@ -15,6 +15,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import app.simplifymy.gallery.core.model.BarAction
 import app.simplifymy.gallery.core.model.BarLayout
+import app.simplifymy.gallery.core.model.DateFormat
 import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.core.model.Grouping
 import app.simplifymy.gallery.core.model.HoldSpeed
@@ -76,6 +77,7 @@ data class GallerySettings(
     val selectionBar: BarLayout = BarLayout.Selection,
     val viewerBar: BarLayout = BarLayout.Viewer,
     val language: Language = Language.System,
+    val dateFormat: DateFormat = DateFormat.Device,
     val startFolder: Long? = null,
 )
 
@@ -131,6 +133,7 @@ private object Keys {
     val selectionBar = stringPreferencesKey("selection_bar")
     val viewerBar = stringPreferencesKey("viewer_bar")
     val language = stringPreferencesKey("language")
+    val dateFormat = stringPreferencesKey("date_format")
     val startFolder = longPreferencesKey("start_folder")
 }
 
@@ -191,6 +194,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             ),
             viewerBar = BarLayout.decode(p[Keys.viewerBar], defaults.viewerBar),
             language = p.enum(Keys.language, defaults.language),
+            dateFormat = p.enum(Keys.dateFormat, defaults.dateFormat),
             startFolder = p[Keys.startFolder],
         )
     }
@@ -226,6 +230,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setSharpPixels(value: Boolean) = put(Keys.sharpPixels, value)
     suspend fun setSelectionBar(value: BarLayout) = put(Keys.selectionBar, value.encode())
     suspend fun setViewerBar(value: BarLayout) = put(Keys.viewerBar, value.encode())
+    suspend fun setDateFormat(value: DateFormat) = put(Keys.dateFormat, value.name)
     suspend fun setStartFolder(bucketId: Long?) {
         context.dataStore.edit { if (bucketId == null) it.remove(Keys.startFolder) else it[Keys.startFolder] = bucketId }
     }

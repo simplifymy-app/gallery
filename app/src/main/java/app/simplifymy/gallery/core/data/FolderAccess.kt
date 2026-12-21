@@ -3,8 +3,12 @@ package app.simplifymy.gallery.core.data
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.storage.StorageManager
 import android.provider.DocumentsContract
+import app.simplifymy.gallery.core.model.PRIMARY_VOLUME
+import app.simplifymy.gallery.core.model.Place
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -16,14 +20,18 @@ class FolderAccess @Inject constructor(
 ) {
     private val resolver get() = context.contentResolver
 
-    fun treeFor(folder: String): Uri? =
-        resolver.persistedUriPermissions.firstOrNull { it.isWritePermission && it.uri.opens(folder) }?.uri
+    fun treeFor(place: Place): Uri? =
+        resolver.persistedUriPermissions.firstOrNull { it.isWritePermission && it.uri.opens(place) }?.uri
 
-    fun pickerStart(folder: String): Uri =
-        DocumentsContract.buildDocumentUri(STORAGE, "primary:${folder.trimEnd('/')}")
+    fun pickerStart(place: Place): Uri = DocumentsContract.buildDocumentUri(STORAGE, place.documentId)
 
-    fun keep(tree: Uri, folder: String): Boolean {
-        if (!tree.opens(folder)) return false
+    fun volumeLabel(volume: String): String? =
+        if (volume == PRIMARY_VOLUME) null
+        else context.getSystemService(StorageManager::class.java).storageVolumes
+            .firstOrNull { it.mediaStoreVolumeName == volume }?.getDescription(context) ?: volume
+
+    fun keep(tree: Uri, place: Place): Boolean {
+        if (!tree.opens(place)) return false
         resolver.takePersistableUriPermission(
             tree,
             Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
@@ -32,6 +40,9 @@ class FolderAccess @Inject constructor(
     }
 }
 
-private fun Uri.opens(folder: String): Boolean =
+private fun Uri.opens(place: Place): Boolean =
     authority == STORAGE &&
-        runCatching { DocumentsContract.getTreeDocumentId(this) }.getOrNull()?.substringAfter(':') == folder.trimEnd('/')
+        runCatching { DocumentsContract.getTreeDocumentId(this) }.getOrNull().equals(place.documentId, ignoreCase = true)
+
+private val Place.documentId: String
+    get() = "${if (volume == PRIMARY_VOLUME) "primary" else volume.uppercase(Locale.ROOT)}:${path.trimEnd('/')}"

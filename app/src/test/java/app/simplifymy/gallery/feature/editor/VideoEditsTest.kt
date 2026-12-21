@@ -1,5 +1,6 @@
 package app.simplifymy.gallery.feature.editor
 
+import androidx.compose.ui.geometry.Rect
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,11 +46,40 @@ class VideoEditsTest {
     @Test
     fun aResolutionNeverEnlargesAndStaysEven() {
         val phone = FrameSize(1080, 1920)
-        assertEquals(FrameSize(720, 1280), outputSize(phone, 0, VideoResolution.P720))
-        assertEquals(FrameSize(1280, 720), outputSize(phone, 1, VideoResolution.P720))
-        assertEquals(phone, outputSize(phone, 0, VideoResolution.P1080))
-        assertEquals(FrameSize(850, 480), outputSize(FrameSize(1279, 721), 0, VideoResolution.P480))
+        assertEquals(FrameSize(720, 1280), outputSize(phone, VideoResolution.P720))
+        assertEquals(FrameSize(1280, 720), outputSize(phone.turned, VideoResolution.P720))
+        assertEquals(phone, outputSize(phone, VideoResolution.P1080))
+        assertEquals(FrameSize(850, 480), outputSize(FrameSize(1279, 721), VideoResolution.P480))
         assertEquals(listOf(VideoResolution.Original, VideoResolution.P720, VideoResolution.P480), resolutionsFor(phone))
+    }
+
+    @Test
+    fun aCropFollowsTheFrameThroughTurnsAndMirrors() {
+        val corner = clip.copy(crop = Rect(0f, 0f, 0.5f, 0.25f))
+        assertEquals(Rect(0.75f, 0f, 1f, 0.5f), corner.turned(clockwise = true).crop)
+        assertEquals(Rect(0.5f, 0f, 1f, 0.25f), corner.mirroredAcross().crop)
+        assertEquals(Rect(0f, 0.75f, 0.5f, 1f), corner.flippedVertically().crop)
+        assertEquals(corner, corner.turned(clockwise = true).turned(clockwise = false))
+        assertEquals(corner, corner.mirroredAcross().turned(clockwise = true).upright())
+        assertEquals(corner, corner.turned(clockwise = true).flippedVertically().upright())
+    }
+
+    @Test
+    fun aCroppedFrameIsEvenAndStaysInsideTheSource() {
+        val source = FrameSize(1921, 1081)
+        val box = cropPixels(Rect(0.5f, 0.5f, 1f, 1f), source)
+        assertEquals(0, box.width % 2 + box.height % 2)
+        assertTrue(box.left + box.width <= source.width && box.top + box.height <= source.height)
+        assertEquals(source, clip.croppedFrame(source))
+    }
+
+    @Test
+    fun aRatioCropsTheTurnedFrame() {
+        val wide = FrameSize(1920, 1080)
+        assertEquals(FrameSize(1080, 1080), clip.croppedTo(CropRatio.Square, wide).croppedFrame(wide))
+        assertEquals(FrameSize(1080, 1350), clip.turned(clockwise = true).croppedTo(CropRatio.Portrait, wide).croppedFrame(wide))
+        val square = clip.croppedTo(CropRatio.Square, wide).croppedFrame(wide)
+        assertEquals(FrameSize(720, 720), outputSize(square, VideoResolution.P720))
     }
 
     @Test

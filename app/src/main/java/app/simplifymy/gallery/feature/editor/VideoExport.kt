@@ -8,6 +8,7 @@ import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.effect.Crop
 import androidx.media3.effect.Presentation
 import androidx.media3.effect.ScaleAndRotateTransformation
 import androidx.media3.effect.SingleColorLut
@@ -43,9 +44,21 @@ private fun exportEffects(edits: VideoEdits, source: FrameSize, resolution: Vide
     gradeEffect(edits.grading)?.let(::add)
     if (edits.mirrored) add(ScaleAndRotateTransformation.Builder().setScale(-1f, 1f).build())
     if (edits.turns != 0) add(ScaleAndRotateTransformation.Builder().setRotationDegrees(-90f * edits.turns).build())
-    val output = outputSize(source, edits.turns, resolution)
-    if (output.shortEdge < source.shortEdge) add(Presentation.createForHeight(output.height))
+    if (edits.crop != FULL_FRAME) add(cropEffect(cropPixels(edits.crop, edits.orientedFrame(source)), edits.orientedFrame(source)))
+    val frame = edits.croppedFrame(source)
+    val output = outputSize(frame, resolution)
+    if (output.shortEdge < frame.shortEdge) {
+        add(Presentation.createForWidthAndHeight(output.width, output.height, Presentation.LAYOUT_STRETCH_TO_FIT))
+    }
 }
+
+@OptIn(UnstableApi::class)
+private fun cropEffect(box: PixelBox, frame: FrameSize): Effect = Crop(
+    2f * box.left / frame.width - 1f,
+    2f * (box.left + box.width) / frame.width - 1f,
+    1f - 2f * (box.top + box.height) / frame.height,
+    1f - 2f * box.top / frame.height,
+)
 
 @OptIn(UnstableApi::class)
 suspend fun exportVideo(
@@ -56,7 +69,7 @@ suspend fun exportVideo(
     target: File,
     onProgress: (Float) -> Unit,
 ) = withContext(Dispatchers.Main.immediate) {
-    val output = outputSize(source.frame, edits.turns, options.resolution)
+    val output = outputSize(edits.croppedFrame(source.frame), options.resolution)
     val effects = withContext(Dispatchers.Default) { exportEffects(edits, source.frame, options.resolution) }
     val clip = MediaItem.ClippingConfiguration.Builder()
         .setStartPositionMs(edits.startMs)

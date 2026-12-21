@@ -2,6 +2,7 @@ package app.simplifymy.gallery
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
@@ -14,6 +15,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import app.simplifymy.gallery.core.settings.GallerySettings
 import app.simplifymy.gallery.core.settings.SettingsRepository
+import app.simplifymy.gallery.ui.LocalDateFormat
 import app.simplifymy.gallery.ui.theme.GalleryTheme
 import app.simplifymy.gallery.ui.theme.isDark
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,7 +43,7 @@ fun AppTheme(content: @Composable () -> Unit) {
         textScale = settings.textScale,
     ) {
         SystemBars(light = !settings.themeMode.isDark())
-        content()
+        CompositionLocalProvider(LocalDateFormat provides settings.dateFormat, content = content)
     }
 }
 

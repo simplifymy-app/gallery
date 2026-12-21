@@ -462,7 +462,7 @@ private fun RowScope.TurnButton(
 }
 
 @Composable
-private fun RatioRow(selected: CropRatio, onPick: (CropRatio) -> Unit) {
+fun RatioRow(selected: CropRatio, onPick: (CropRatio) -> Unit) {
     val colors = GalleryTheme.colors
     Row(
         modifier = Modifier

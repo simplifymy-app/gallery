@@ -24,10 +24,12 @@ import app.simplifymy.gallery.core.model.Grouping
 import app.simplifymy.gallery.core.model.MediaFilter
 import app.simplifymy.gallery.core.model.MediaType
 import app.simplifymy.gallery.core.model.Medium
+import app.simplifymy.gallery.core.model.Place
 import app.simplifymy.gallery.core.model.RECENT_BUCKET_ID
 import app.simplifymy.gallery.core.model.SortKey
 import app.simplifymy.gallery.core.model.TrashedMedium
 import app.simplifymy.gallery.core.model.Sorting
+import app.simplifymy.gallery.core.model.ignoredRoots
 import app.simplifymy.gallery.core.model.mediaUri
 import app.simplifymy.gallery.core.model.mergedOrder
 import app.simplifymy.gallery.core.model.renamedFolderPath
@@ -81,14 +83,10 @@ class MediaRepository @Inject constructor(
                 .sortedBy { it.name.lowercase() }
         }
 
-    val visibleFolderEntries: Flow<List<FolderEntry>> =
-        combine(folderEntries, ignored.all()) { entries, hidden ->
-            val hiddenIds = hidden.map(IgnoredFolderEntity::bucketId).toHashSet()
-            entries.filter { it.bucketId !in hiddenIds }
-        }
-
-    suspend fun setIgnoredFolders(folders: List<FolderEntry>) =
-        ignored.replaceAll(folders.map { IgnoredFolderEntity(it.bucketId, it.name) })
+    suspend fun setIgnoredFolders(folders: List<FolderEntry>, ignoredIds: Set<Long>) =
+        ignored.replaceAll(
+            folders.filter { it.bucketId in ignoredIds }.map { IgnoredFolderEntity(it.bucketId, it.name) },
+        ) { saved -> ignoredRoots(folders, ignoredIds, saved) }
 
     suspend fun setPinned(bucketIds: List<Long>, pin: Boolean) =
         if (pin) pinned.addAll(bucketIds.map(::PinnedFolderEntity)) else pinned.removeAll(bucketIds)
@@ -138,7 +136,11 @@ class MediaRepository @Inject constructor(
 
     suspend fun favorites(): List<Medium> = media.favorites().map { it.toMedium(true) }
 
-    suspend fun sync() = media.replaceAll(scanner.scan())
+    suspend fun sync() {
+        val items = scanner.scan()
+        ignored.ignoreInsideRoots(items)
+        media.replaceAll(items)
+    }
 
     suspend fun forget(items: List<Medium>) = items.map(Medium::id).chunked(500).forEach { media.removeIds(it) }
 
@@ -147,16 +149,16 @@ class MediaRepository @Inject constructor(
         sync()
     }
 
-    suspend fun copy(items: List<Medium>, folder: String): Int {
-        val tree = access.treeFor(folder)
-        return items.count { if (tree != null) writer.copyInto(it, tree) else writer.copy(it, folder) }
+    suspend fun copy(items: List<Medium>, place: Place): Int {
+        val tree = access.treeFor(place)
+        return items.count { if (tree != null) writer.copyInto(it, tree) else writer.copy(it, place) }
     }
 
-    suspend fun move(items: List<Medium>, folder: String): Int {
-        val tree = access.treeFor(folder)
+    suspend fun move(items: List<Medium>, place: Place): Int {
+        val tree = access.treeFor(place)
         return items.count { medium ->
-            relocate(medium, { _, name -> folder + name }) {
-                if (tree != null) writer.moveInto(medium, tree) else writer.move(medium, folder)
+            relocate(medium, { _, name -> place.path + name }) {
+                if (tree != null) writer.moveInto(medium, tree) else writer.move(medium, place)
             }
         }
     }
@@ -168,9 +170,10 @@ class MediaRepository @Inject constructor(
         val wasPinned = bucketId in pinned.ids().first()
         val view = views.get(bucketId)
         val position = order.positionOf(bucketId)
-        val moved = move(items, target) == items.size
+        val volume = media.volumeOf(bucketId) ?: return null
+        val moved = move(items, Place(target, volume)) == items.size
         sync()
-        val renamed = media.bucketIdOf(target)
+        val renamed = media.bucketIdOf(target, volume)
         if (renamed != null) {
             if (wasPinned) pinned.addAll(listOf(PinnedFolderEntity(renamed)))
             if (view != null) views.upsert(view.copy(bucketId = renamed))
@@ -243,4 +246,5 @@ private fun FolderRow.toFolder(isPinned: Boolean) = Folder(
     coverType = coverType,
     isPinned = isPinned,
     path = relativePath,
+    volume = volume,
 )

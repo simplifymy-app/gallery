@@ -10,6 +10,7 @@ import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.settings.SettingsRepository
 import app.simplifymy.gallery.feature.permission.MediaAccess
 import app.simplifymy.gallery.feature.permission.mediaAccess
+import app.simplifymy.gallery.ui.toZoned
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -21,9 +22,11 @@ import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.FormatStyle
+import java.util.Locale
 import kotlin.random.Random
 
-data class WidgetPhoto(val medium: Medium, val folder: String, val bitmap: Bitmap)
+data class WidgetPhoto(val medium: Medium, val folder: String, val date: String, val bitmap: Bitmap)
 
 sealed interface PhotoWidgetState {
     data object NoAccess : PhotoWidgetState
@@ -45,6 +48,7 @@ suspend fun loadPhotos(context: Context, config: PhotoWidgetConfig, turn: Int, s
     withContext(Dispatchers.IO) {
         if (context.mediaAccess() == MediaAccess.Denied) return@withContext PhotoWidgetState.NoAccess
         val repository = context.photoWidgetEntryPoint().media()
+        val dateFormat = context.photoWidgetEntryPoint().settings().settings.first().dateFormat
         val favorites = repository.favorites()
         val chosen = choosePhotos(
             favorites = if (config.favorites) favorites else emptyList(),
@@ -56,7 +60,10 @@ suspend fun loadPhotos(context: Context, config: PhotoWidgetConfig, turn: Int, s
         )
         val names = repository.folders(MediaFilter.All).first().associate { it.bucketId to it.name }
         val photos = chosen.mapNotNull { medium ->
-            thumbnail(context, medium, size)?.let { WidgetPhoto(medium, names[medium.bucketId].orEmpty(), it) }
+            thumbnail(context, medium, size)?.let { bitmap ->
+                val date = dateFormat.format(medium.dateTaken.toZoned(), Locale.getDefault(), FormatStyle.MEDIUM)
+                WidgetPhoto(medium, names[medium.bucketId].orEmpty(), date, bitmap)
+            }
         }
         if (photos.isEmpty()) PhotoWidgetState.Empty else PhotoWidgetState.Photos(photos)
     }

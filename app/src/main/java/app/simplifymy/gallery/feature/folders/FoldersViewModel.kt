@@ -11,8 +11,8 @@ import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.core.model.MediaFilter
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.RECENT_BUCKET_ID
+import app.simplifymy.gallery.core.model.arranged
 import app.simplifymy.gallery.core.model.recent
-import app.simplifymy.gallery.core.model.sortedBy
 import app.simplifymy.gallery.core.settings.GallerySettings
 import app.simplifymy.gallery.core.settings.SettingsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -59,7 +59,7 @@ class FoldersViewModel @Inject constructor(
             selected,
             refreshing,
         ) { folders, config, order, picked, busy ->
-            val sorted = folders.sortedBy(config.folderSorting, order).sortedByDescending(Folder::isPinned)
+            val sorted = folders.arranged(config.folderSorting, order)
             loaded = sorted
             val shown = listOfNotNull(folders.recent().takeIf { config.showRecent }) + sorted
             FoldersUiState(shown, config, picked.intersect(sorted.map(Folder::bucketId).toSet()), busy)

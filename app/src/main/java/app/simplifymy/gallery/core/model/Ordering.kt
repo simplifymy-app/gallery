@@ -98,6 +98,9 @@ fun List<Folder>.sortedBy(sorting: FolderSorting, customOrder: List<Long>): List
     return if (sorting.descending) ordered.asReversed() else ordered
 }
 
+fun List<Folder>.arranged(sorting: FolderSorting, customOrder: List<Long>): List<Folder> =
+    sortedBy(sorting, customOrder).sortedByDescending(Folder::isPinned)
+
 fun mergedOrder(stored: List<Long>, shown: List<Long>): List<Long> {
     val shownIds = shown.toHashSet()
     val known = stored.toHashSet()

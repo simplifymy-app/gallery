@@ -45,6 +45,17 @@ fun flattenTree(nodes: List<FolderNode>): List<FolderTreeRow> {
     return rows
 }
 
+fun fullyIgnoredNodes(nodes: List<FolderNode>, ignored: Set<Long>): List<FolderNode> =
+    nodes.flatMap { node ->
+        if (node.bucketIds.all { it in ignored }) listOf(node) else fullyIgnoredNodes(node.children, ignored)
+    }
+
+fun ignoredRoots(folders: List<FolderEntry>, ignored: Set<Long>, saved: List<String>): List<String> {
+    val stillIgnored = saved.filter { root -> folders.none { it.path.startsWith(root) && it.bucketId !in ignored } }
+    val current = fullyIgnoredNodes(folderTree(folders), ignored).map(FolderNode::path).filter(String::isNotEmpty)
+    return (stillIgnored + current).distinct()
+}
+
 private class PathDir(val path: String) {
     val children = LinkedHashMap<String, PathDir>()
     val folders = mutableListOf<FolderEntry>()

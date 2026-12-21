@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import androidx.annotation.StringRes
+import androidx.compose.ui.geometry.Rect
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -118,10 +119,12 @@ class VideoEditorViewModel @Inject constructor(
     fun resetAdjustments() = edit { it.copy(adjustments = emptyMap()) }
     fun setStart(ms: Long) = edit { it.startingAt(ms) }
     fun setEnd(ms: Long) = edit { it.endingAt(ms, _state.value.durationMs) }
-    fun rotate(clockwise: Boolean) = edit { it.turned(clockwise) }
+    fun rotate(clockwise: Boolean) = edit { it.turned(clockwise).keepingRatio() }
     fun mirror() = edit { it.mirroredAcross() }
     fun flipVertically() = edit { it.flippedVertically() }
-    fun resetRotation() = edit { it.copy(turns = 0, mirrored = false) }
+    fun resetRotation() = edit { if (it.sideways) it.upright().keepingRatio() else it.upright() }
+    fun pickRatio(ratio: CropRatio) = edit { it.croppedTo(ratio, _state.value.frame) }
+    fun setCrop(crop: Rect) = edit { it.copy(crop = crop) }
     fun toggleMute() = edit { it.copy(muted = !it.muted) }
     fun reset() = edit { VideoEdits(endMs = _state.value.durationMs) }
 
@@ -205,6 +208,8 @@ class VideoEditorViewModel @Inject constructor(
         if (gestureStart == null) history.record(before)
         _state.update { it.copy(edits = after).withHistory() }
     }
+
+    private fun VideoEdits.keepingRatio() = if (ratio == CropRatio.Free) this else croppedTo(ratio, _state.value.frame)
 
     private fun VideoEditorUiState.withHistory() = copy(canUndo = history.canUndo, canRedo = history.canRedo)
 

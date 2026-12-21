@@ -130,6 +130,48 @@ class GalleryE2eTest {
     }
 
     @Test
+    fun newSubfoldersOfAnIgnoredFolderStayHidden() {
+        ignoreFolderWithTwoSubfolders()
+
+        MediaSeed.insert(context, listOf("e2e_third.png"), folder = "Pictures/${MediaSeed.FOLDER}/SubThree")
+        syncUntilShown("${MediaSeed.FOLDER}Zed")
+        compose.onNodeWithText("SubThree").assertDoesNotExist()
+    }
+
+    @Test
+    fun renamedSubfoldersOfAnIgnoredFolderStayHidden() {
+        ignoreFolderWithTwoSubfolders()
+
+        MediaSeed.moveTo(context, "e2e_second.png", "Pictures/${MediaSeed.FOLDER}/SubFour")
+        assertEquals("Pictures/${MediaSeed.FOLDER}/SubFour/", MediaSeed.folderOf(context, "e2e_second.png"))
+        syncUntilShown("${MediaSeed.FOLDER}Zed")
+        compose.onNodeWithText("SubFour").assertDoesNotExist()
+    }
+
+    private fun ignoreFolderWithTwoSubfolders() {
+        MediaSeed.insert(context, listOf("e2e_first.png"), folder = "Pictures/${MediaSeed.FOLDER}/SubOne")
+        MediaSeed.insert(context, listOf("e2e_second.png"), folder = "Pictures/${MediaSeed.FOLDER}/SubTwo")
+        awaitText("SubOne")
+        awaitText("SubTwo")
+        compose.onNodeWithContentDescription(str(R.string.action_more)).performClick()
+        awaitText(str(R.string.setting_ignored))
+        compose.onNodeWithText(str(R.string.setting_ignored)).performClick()
+        awaitText(str(R.string.ignored_hint, 0))
+        awaitText("Pictures/${MediaSeed.FOLDER}/")
+        compose.onNodeWithText(MediaSeed.FOLDER).performClick()
+        awaitText(str(R.string.ignored_hint, 3))
+        compose.onNodeWithText(str(R.string.action_save)).performClick()
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        awaitText(str(R.string.app_name))
+        awaitGone("SubTwo")
+    }
+
+    private fun syncUntilShown(folder: String) {
+        MediaSeed.insert(context, listOf("e2e_zed.png"), folder = "Pictures/$folder")
+        awaitText(folder)
+    }
+
+    @Test
     fun aTrashedItemIsListedInTrashAndCanBeSelected() {
         MediaSeed.trash(context, SEEDED.first())
         awaitText(MediaSeed.FOLDER)

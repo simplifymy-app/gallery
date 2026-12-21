@@ -1,5 +1,6 @@
 package app.simplifymy.gallery.ui.component
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,6 +89,7 @@ fun SheetRow(
     title: String,
     onClick: () -> Unit,
     icon: ImageVector? = null,
+    thumbnail: Uri? = null,
     subtitle: String? = null,
     trailing: String? = null,
 ) {
@@ -102,6 +104,7 @@ fun SheetRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (icon != null) Icon(icon, contentDescription = null, tint = colors.text, modifier = Modifier.iconSize(20.dp))
+        if (thumbnail != null) MediaThumbnail(thumbnail, Modifier.size(40.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = GalleryTheme.type.body, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {

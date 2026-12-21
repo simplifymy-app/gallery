@@ -96,7 +96,7 @@ class IgnoredFoldersViewModel @Inject constructor(
 
     fun save() = viewModelScope.launch {
         val current = state.first()
-        repository.setIgnoredFolders(current.folders.filter { it.bucketId in current.checked })
+        repository.setIgnoredFolders(current.folders, current.checked)
         edits.value = null
     }
 }

@@ -8,11 +8,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import app.simplifymy.gallery.core.data.FolderAccess
 import app.simplifymy.gallery.core.data.MediaRepository
 import app.simplifymy.gallery.core.data.MediaWriter
-import app.simplifymy.gallery.core.model.FolderEntry
+import app.simplifymy.gallery.core.model.Folder
+import app.simplifymy.gallery.core.model.MediaFilter
 import app.simplifymy.gallery.core.model.MediaType
 import app.simplifymy.gallery.core.model.Medium
+import app.simplifymy.gallery.core.model.Place
+import app.simplifymy.gallery.core.model.arranged
+import app.simplifymy.gallery.core.settings.SettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -22,24 +27,29 @@ class FileActionsViewModel @Inject constructor(
     private val repository: MediaRepository,
     private val writer: MediaWriter,
     private val access: FolderAccess,
+    settings: SettingsRepository,
 ) : ViewModel() {
 
-    val folders: StateFlow<List<FolderEntry>> =
-        repository.visibleFolderEntries.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val folders: StateFlow<List<Folder>> =
+        combine(repository.folders(MediaFilter.All), repository.folderOrder, settings.settings) { folders, order, config ->
+            folders.arranged(config.folderSorting, order)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun writeRequest(media: List<Medium>): IntentSender = writer.writeRequest(media)
 
-    fun hasAccess(folder: String): Boolean = access.treeFor(folder) != null
+    fun hasAccess(place: Place): Boolean = access.treeFor(place) != null
 
-    fun pickerStart(folder: String): Uri = access.pickerStart(folder)
+    fun pickerStart(place: Place): Uri = access.pickerStart(place)
 
-    fun keepAccess(tree: Uri, folder: String): Boolean = access.keep(tree, folder)
+    fun volumeLabel(place: Place): String? = access.volumeLabel(place.volume)
 
-    fun copy(media: List<Medium>, folder: String, onDone: (Boolean) -> Unit) =
-        perform(onDone) { repository.copy(media, folder) == media.size }
+    fun keepAccess(tree: Uri, place: Place): Boolean = access.keep(tree, place)
 
-    fun move(media: List<Medium>, folder: String, onDone: (Boolean) -> Unit) =
-        perform(onDone) { repository.move(media, folder) == media.size }
+    fun copy(media: List<Medium>, place: Place, onDone: (Boolean) -> Unit) =
+        perform(onDone) { repository.copy(media, place) == media.size }
+
+    fun move(media: List<Medium>, place: Place, onDone: (Boolean) -> Unit) =
+        perform(onDone) { repository.move(media, place) == media.size }
 
     fun rename(medium: Medium, name: String, onDone: (Boolean) -> Unit) =
         perform(onDone) { repository.rename(medium, name) }
@@ -48,20 +58,23 @@ class FileActionsViewModel @Inject constructor(
         viewModelScope.launch { onDone(work()) }
 }
 
-data class Destination(val folder: FolderEntry, val needsAccess: Boolean)
+data class Destination(val folder: Folder, val needsAccess: Boolean) {
+    fun matches(query: String): Boolean =
+        folder.name.contains(query.trim(), ignoreCase = true) || folder.path.contains(query.trim(), ignoreCase = true)
+}
 
 enum class FolderReach { MediaStore, UserGrant }
 
 fun destinationsFor(
     media: List<Medium>,
-    folders: List<FolderEntry>,
-    hasAccess: (String) -> Boolean,
+    folders: List<Folder>,
+    hasAccess: (Place) -> Boolean,
 ): List<Destination> =
     folders.mapNotNull { folder ->
         if (folder.path.isEmpty() || media.none { it.bucketId != folder.bucketId }) return@mapNotNull null
         when (reachOf(folder.path, media.map(Medium::type))) {
             FolderReach.MediaStore -> Destination(folder, needsAccess = false)
-            FolderReach.UserGrant -> Destination(folder, needsAccess = !hasAccess(folder.path))
+            FolderReach.UserGrant -> Destination(folder, needsAccess = !hasAccess(folder.place))
             null -> null
         }
     }

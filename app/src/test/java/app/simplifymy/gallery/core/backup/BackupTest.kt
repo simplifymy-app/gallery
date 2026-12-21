@@ -19,6 +19,7 @@ class BackupTest {
         ),
         favorites = listOf("DCIM/Camera/IMG_0001.jpg"),
         ignoredFolders = listOf(IgnoredFolder(42L, "Screenshots")),
+        ignoredRoots = listOf("Pictures/Root/"),
         pinnedFolders = listOf(7L),
         folderViews = listOf(FolderViewBackup(7L, sortKey = "Name", columns = 4)),
         folderOrder = listOf(7L, 3L),
