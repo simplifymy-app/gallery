@@ -72,6 +72,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.compose.PlayerSurface
 import app.simplifymy.gallery.core.codec.AviFirstExtractorsFactory
 import app.simplifymy.gallery.core.codec.GalleryRenderersFactory
+import app.simplifymy.gallery.core.codec.softwareDecoderCanRecover
 import app.simplifymy.gallery.core.media.Panorama
 import app.simplifymy.gallery.core.model.HoldSpeed
 import app.simplifymy.gallery.ui.component.GalleryIcons
@@ -121,7 +122,10 @@ fun VideoPlayer(
     onLeave: (position: Long, duration: Long) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
-    val player = remember(uri) { ExoPlayer.Builder(context, GalleryRenderersFactory(context), DefaultMediaSourceFactory(context, AviFirstExtractorsFactory())).build() }
+    var softwareDecoding by remember(uri) { mutableStateOf(false) }
+    val player = remember(uri, softwareDecoding) {
+        ExoPlayer.Builder(context, GalleryRenderersFactory(context, softwareDecoding), DefaultMediaSourceFactory(context, AviFirstExtractorsFactory())).build()
+    }
     val currentAutoplayNext by rememberUpdatedState(autoplayNext)
     val currentOnEnded by rememberUpdatedState(onEnded)
     val currentOnLeave by rememberUpdatedState(onLeave)
@@ -176,8 +180,9 @@ fun VideoPlayer(
         player.volume = if (muted) 0f else 1f
         player.prepare()
         player.playWhenReady = playing
+        var retrying = false
         val listener = object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying }
+            override fun onIsPlayingChanged(isPlaying: Boolean) { if (!retrying) playing = isPlaying }
 
             override fun onVideoSizeChanged(videoSize: VideoSize) {
                 if (videoSize.width > 0 && videoSize.height > 0) {
@@ -191,7 +196,12 @@ fun VideoPlayer(
 
             override fun onPlayerError(error: PlaybackException) {
                 Log.w("VideoPlayer", "Playback failed: ${error.errorCodeName}", error)
-                failed = true
+                if (!softwareDecoding && error.softwareDecoderCanRecover()) {
+                    retrying = true
+                    softwareDecoding = true
+                } else {
+                    failed = true
+                }
             }
         }
         player.addListener(listener)

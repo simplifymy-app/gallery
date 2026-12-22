@@ -6,11 +6,13 @@ import android.view.Surface
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Format
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.decoder.CryptoConfig
 import androidx.media3.decoder.VideoDecoderOutputBuffer
 import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.RendererCapabilities
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
@@ -66,7 +68,7 @@ internal class FfmpegVideoRenderer(
 }
 
 @OptIn(UnstableApi::class)
-class GalleryRenderersFactory(context: Context) : DefaultRenderersFactory(context) {
+class GalleryRenderersFactory(context: Context, private val preferSoftware: Boolean = false) : DefaultRenderersFactory(context) {
 
     init {
         setEnableDecoderFallback(true)
@@ -82,7 +84,8 @@ class GalleryRenderersFactory(context: Context) : DefaultRenderersFactory(contex
         allowedVideoJoiningTimeMs: Long,
         out: ArrayList<Renderer>,
     ) {
-        out += FfmpegVideoRenderer(FfmpegNative.LEGACY, eventHandler, eventListener)
+        val first = if (preferSoftware) FfmpegNative.LEGACY + FfmpegNative.MODERN else FfmpegNative.LEGACY
+        out += FfmpegVideoRenderer(first, eventHandler, eventListener)
         super.buildVideoRenderers(
             context,
             extensionRendererMode,
@@ -93,9 +96,15 @@ class GalleryRenderersFactory(context: Context) : DefaultRenderersFactory(contex
             allowedVideoJoiningTimeMs,
             out,
         )
-        out += FfmpegVideoRenderer(FfmpegNative.MODERN, eventHandler, eventListener)
+        if (!preferSoftware) out += FfmpegVideoRenderer(FfmpegNative.MODERN, eventHandler, eventListener)
     }
 }
+
+@OptIn(UnstableApi::class)
+fun PlaybackException.softwareDecoderCanRecover(): Boolean =
+    this is ExoPlaybackException &&
+        type == ExoPlaybackException.TYPE_RENDERER &&
+        FfmpegNative.canDecode(rendererFormat?.sampleMimeType)
 
 private const val JOINING_TIME_MS = 5_000L
 private const val MAX_DROPPED_FRAMES = 50

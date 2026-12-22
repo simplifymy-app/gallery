@@ -1,0 +1,3 @@
+Play videos the phone's own decoder fails on
+
+When the built-in decoder reported it could play an H.264 or HEVC video and then failed, the viewer showed 'This video can't be played here' straight away. It now retries once with the bundled software decoder and carries on from the same position; the message only appears if that fails too.
