@@ -228,8 +228,6 @@
     <string name="action_next">Seguinte</string>
     <string name="action_reset">Repor</string>
     <string name="action_close">Fechar</string>
-    <string name="action_rotate_left">Rodar para a esquerda</string>
-    <string name="action_rotate_right">Rodar para a direita</string>
     <string name="action_mirror">Espelhar</string>
     <string name="crop_free">Livre</string>
     <string name="editor_exposure">Exposição</string>
@@ -248,7 +246,6 @@
     <string name="editor_reset_all">Repor tudo</string>
     <string name="crop_original">Original</string>
     <string name="editor_straighten">Endireitar</string>
-    <string name="action_flip_vertical">Inverter na vertical</string>
     <string name="action_done">Concluído</string>
     <string name="action_duplicate">Duplicar</string>
     <string name="action_lock">Bloquear</string>
@@ -476,7 +473,9 @@
     <string name="editor_saved_to_pictures">Guardado em Pictures</string>
     <string name="editor_save_failed">Não foi possível guardar a foto</string>
     <string name="editor_trim">Aparar</string>
-    <string name="editor_rotate">Rodar</string>
+    <string name="editor_no_changes">Sem alterações</string>
+    <string name="video_full_length">Duração total</string>
+    <string name="video_trimmed">Cortado</string>
     <string name="video_length">Duração</string>
     <string name="video_save_copy">Guardar cópia</string>
     <string name="video_resolution">Resolução</string>

@@ -11,8 +11,11 @@ enum class VideoTab(@StringRes val labelRes: Int) {
     Adjust(R.string.editor_adjust),
     Trim(R.string.editor_trim),
     Crop(R.string.editor_crop),
-    Rotate(R.string.editor_rotate),
 }
+
+val VIDEO_GROUPS = listOf(AdjustGroup.Light, AdjustGroup.Color)
+
+val Adjustment.videoGroup: AdjustGroup get() = if (group == AdjustGroup.Light) AdjustGroup.Light else AdjustGroup.Color
 
 val VIDEO_ADJUSTMENTS = listOf(
     Adjustment.Exposure,

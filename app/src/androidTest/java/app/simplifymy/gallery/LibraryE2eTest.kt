@@ -131,7 +131,7 @@ class LibraryE2eTest {
             compose.onNodeWithText(CropRatio.Square.label).performClick()
             compose.onNodeWithText(str(R.string.action_save)).performClick()
             awaitText(str(R.string.video_save_copy))
-            compose.onNodeWithContentDescription(str(R.string.action_done)).performClick()
+            compose.onNodeWithText(str(R.string.action_save)).performClick()
             compose.waitUntil(TIMEOUT) { MediaSeed.editedVideoSize(context) != null }
         }
         val (width, height) = MediaSeed.editedVideoSize(context)!!

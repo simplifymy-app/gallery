@@ -228,8 +228,6 @@
     <string name="action_next">Suivant</string>
     <string name="action_reset">Réinitialiser</string>
     <string name="action_close">Fermer</string>
-    <string name="action_rotate_left">Pivoter à gauche</string>
-    <string name="action_rotate_right">Pivoter à droite</string>
     <string name="action_mirror">Miroir</string>
     <string name="crop_free">Libre</string>
     <string name="editor_exposure">Exposition</string>
@@ -248,7 +246,6 @@
     <string name="editor_reset_all">Tout réinitialiser</string>
     <string name="crop_original">Original</string>
     <string name="editor_straighten">Redresser</string>
-    <string name="action_flip_vertical">Retourner verticalement</string>
     <string name="action_done">OK</string>
     <string name="action_duplicate">Dupliquer</string>
     <string name="action_lock">Verrouiller</string>
@@ -476,7 +473,9 @@
     <string name="editor_saved_to_pictures">Enregistré dans Pictures</string>
     <string name="editor_save_failed">Impossible d\'enregistrer la photo</string>
     <string name="editor_trim">Couper</string>
-    <string name="editor_rotate">Pivoter</string>
+    <string name="editor_no_changes">Aucun changement</string>
+    <string name="video_full_length">Durée complète</string>
+    <string name="video_trimmed">Raccourci</string>
     <string name="video_length">Durée</string>
     <string name="video_save_copy">Enregistrer une copie</string>
     <string name="video_resolution">Résolution</string>

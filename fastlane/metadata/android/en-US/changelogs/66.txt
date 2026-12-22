@@ -1,0 +1,12 @@
+Redesign the video editor and refresh the screenshots
+
+Video editor
+- Four tabs instead of five: Presets, Adjust, Trim, Crop. Rotate is gone; Left, Right, Mirror and Flip now sit in Crop under the ratios
+- A status row under the video with Reset for the current tab and Hold to compare, as in the photo editor
+- Presets start with an Original tile; Adjust is grouped into Light and Color and shows each value
+- Trim hides the top scrubber, puts the time labels under the handles and shows the clip length
+- Save copy is its own screen with a full-width Save button, and a progress bar with Cancel while saving
+
+Screenshots
+- README, store listing and F-Droid images retaken on the new design
+- "Make it yours" now shows the main Settings screen with its sections

@@ -1,5 +1,20 @@
 package app.simplifymy.gallery.feature.editor
 
+import app.simplifymy.gallery.ui.theme.ControlRadius
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
@@ -66,7 +81,6 @@ import app.simplifymy.gallery.ui.theme.GalleryTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import java.util.Locale
 import kotlin.math.roundToInt
 
 const val VIDEO_EDITOR_PREVIEW = "video_editor_preview"
@@ -177,7 +191,20 @@ private fun VideoEditorLayout(
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         if (state.choosingSave) {
-            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconAction(GalleryIcons.Back, onClick = viewModel::closeSave, label = stringResource(R.string.action_cancel), enabled = !state.saving)
+                Text(
+                    stringResource(R.string.video_save_copy),
+                    style = GalleryTheme.type.title,
+                    color = colors.text,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.size(GalleryTheme.hitTarget))
+            }
         } else {
             EditorTopBar(
                 canSave = state.ready,
@@ -206,27 +233,24 @@ private fun VideoEditorLayout(
 
         if (state.choosingSave) {
             SavePanel(state, viewModel)
-            if (state.saving) {
-                Spacer(Modifier.height(58.dp))
-            } else {
-                ToolFooter(
-                    title = stringResource(R.string.video_save_copy),
-                    onCancel = viewModel::closeSave,
-                    onDone = viewModel::save,
-                )
-            }
             return@Column
         }
 
         Transport(state, positionMs, playing, viewModel, onTogglePlay, onSeek)
-        VideoCaption(state)
-        Box(Modifier.fillMaxWidth().height(PANEL_HEIGHT), contentAlignment = Alignment.Center) {
+        VideoStatusRow(state, viewModel)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(224.dp)
+                .background(colors.surface)
+                .drawTopHairline(colors.hairline)
+                .padding(vertical = 8.dp),
+        ) {
             when (state.tab) {
                 VideoTab.Presets -> VideoPresetsPanel(state, viewModel)
                 VideoTab.Adjust -> VideoAdjustPanel(state, viewModel)
                 VideoTab.Trim -> TrimPanel(state, positionMs, viewModel, onSeek)
-                VideoTab.Crop -> RatioRow(state.edits.ratio, viewModel::pickRatio)
-                VideoTab.Rotate -> RotatePanel(viewModel)
+                VideoTab.Crop -> VideoCropPanel(state, viewModel)
             }
         }
         TabBar(
@@ -235,6 +259,63 @@ private fun VideoEditorLayout(
             onPick = viewModel::pickTab,
             label = { stringResource(it.labelRes) },
             icon = { it.icon },
+        )
+    }
+}
+
+@Composable
+private fun VideoStatusRow(state: VideoEditorUiState, viewModel: VideoEditorViewModel) {
+    val colors = GalleryTheme.colors
+    val edits = state.edits
+    val changed = VIDEO_ADJUSTMENTS.count { edits[it] != 0 }
+    val status = when (state.tab) {
+        VideoTab.Presets -> edits.preset?.let { "${stringResource(it.labelRes)} · ${edits.presetAmount}%" } ?: stringResource(R.string.crop_original)
+        VideoTab.Adjust ->
+            if (changed == 0) stringResource(R.string.editor_no_changes) else pluralStringResource(R.plurals.adjust_changed, changed, changed)
+        VideoTab.Trim -> stringResource(if (state.trimmed) R.string.video_trimmed else R.string.video_full_length)
+        VideoTab.Crop -> edits.croppedFrame(state.frame).let { frame ->
+            "${frame.width} × ${frame.height}" + if (edits.turns != 0) " · ${edits.turns * 90}°" else ""
+        }
+    }
+    val resettable = when (state.tab) {
+        VideoTab.Presets -> edits.preset != null
+        VideoTab.Adjust -> changed > 0
+        VideoTab.Trim -> state.trimmed
+        VideoTab.Crop -> edits.turns != 0 || edits.mirrored || edits.crop != FULL_FRAME || edits.ratio != VideoEdits().ratio
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().height(GalleryTheme.hitTarget).padding(start = 16.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(status, style = GalleryTheme.type.meta, color = colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(
+            stringResource(R.string.action_reset),
+            style = GalleryTheme.type.label,
+            color = colors.textMuted,
+            modifier = Modifier
+                .alpha(if (resettable) 1f else DISABLED)
+                .clip(RoundedCornerShape(ControlRadius))
+                .clickable(enabled = resettable, onClick = viewModel::resetTab)
+                .padding(horizontal = 10.dp, vertical = 12.dp),
+        )
+        Text(
+            stringResource(R.string.editor_hold_to_compare),
+            style = GalleryTheme.type.label,
+            color = colors.textMuted,
+            maxLines = 1,
+            modifier = Modifier
+                .alpha(if (state.cropping) DISABLED else 1f)
+                .clip(RoundedCornerShape(ControlRadius))
+                .pointerInput(state.cropping) {
+                    if (state.cropping) return@pointerInput
+                    awaitEachGesture {
+                        awaitFirstDown()
+                        viewModel.compare(true)
+                        waitForUpOrCancellation()
+                        viewModel.compare(false)
+                    }
+                }
+                .padding(horizontal = 10.dp, vertical = 12.dp),
         )
     }
 }
@@ -339,62 +420,48 @@ private fun Transport(
             label = stringResource(if (playing) R.string.action_pause else R.string.action_play),
             enabled = state.ready,
         )
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .padding(horizontal = 4.dp)
-                .pointerInput(Unit) {
-                    detectTapGestures { seek(clip.startMs + (it.x / size.width * clip.lengthMs).toLong()) }
-                }
-                .pointerInput(Unit) {
-                    detectHorizontalDragGestures { change, _ ->
-                        change.consume()
-                        seek(clip.startMs + ((change.position.x / size.width).coerceIn(0f, 1f) * clip.lengthMs).toLong())
+        if (state.tab == VideoTab.Trim) {
+            Text(timeLabel(played, length, colors.text), style = GalleryTheme.type.meta, color = colors.textMuted)
+            Spacer(Modifier.weight(1f))
+        } else {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(horizontal = 8.dp)
+                    .pointerInput(Unit) {
+                        detectTapGestures { seek(clip.startMs + (it.x / size.width * clip.lengthMs).toLong()) }
                     }
-                },
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Box(Modifier.fillMaxWidth().height(3.dp).background(colors.surfaceAlt))
-            Box(Modifier.fillMaxWidth(played.toFloat() / length).height(3.dp).background(colors.text))
+                    .pointerInput(Unit) {
+                        detectHorizontalDragGestures { change, _ ->
+                            change.consume()
+                            seek(clip.startMs + ((change.position.x / size.width).coerceIn(0f, 1f) * clip.lengthMs).toLong())
+                        }
+                    },
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                val fraction = played.toFloat() / length
+                Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(colors.surfaceAlt))
+                Box(Modifier.fillMaxWidth(fraction).height(4.dp).clip(CircleShape).background(colors.text))
+                Box(Modifier.fillMaxWidth(fraction), contentAlignment = Alignment.CenterEnd) {
+                    Box(Modifier.offset(x = 8.dp).size(16.dp).clip(CircleShape).background(colors.text))
+                }
+            }
+            Text(timeLabel(played, length, colors.text), style = GalleryTheme.type.meta, color = colors.textMuted)
         }
-        Text(
-            "${formatDuration(played)} / ${formatDuration(length)}",
-            style = GalleryTheme.type.meta,
-            color = colors.textMuted,
-            modifier = Modifier.padding(start = 8.dp),
-        )
         IconAction(
             if (edits.muted) GalleryIcons.VolumeOff else GalleryIcons.VolumeOn,
             onClick = viewModel::toggleMute,
             label = stringResource(if (edits.muted) R.string.action_unmute else R.string.action_mute),
-            tint = if (edits.muted) colors.accent else colors.textMuted,
+            tint = if (edits.muted) colors.accent else colors.text,
             enabled = state.ready,
         )
     }
 }
 
-@Composable
-private fun VideoCaption(state: VideoEditorUiState) {
-    val edits = state.edits
-    val parts = buildList {
-        edits.preset?.let {
-            add(it.code)
-            add("${edits.presetAmount}%")
-        }
-        if (state.trimmed) add(formatDuration(edits.lengthMs))
-        if (edits.turns != 0) add("${edits.turns * 90}°")
-        if (edits.crop != FULL_FRAME) edits.croppedFrame(state.frame).let { add("${it.width} × ${it.height}") }
-        if (!state.cropping) add(stringResource(R.string.editor_hold_to_compare).uppercase(Locale.getDefault()))
-    }
-    Text(
-        parts.joinToString(" · "),
-        style = GalleryTheme.type.meta,
-        color = GalleryTheme.colors.textFaint,
-        maxLines = 1,
-        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
-        textAlign = TextAlign.Center,
-    )
+private fun timeLabel(played: Long, length: Long, emphasis: Color) = buildAnnotatedString {
+    withStyle(SpanStyle(color = emphasis)) { append(formatDuration(played)) }
+    append(" / ${formatDuration(length)}")
 }
 
 private val VideoTab.icon
@@ -403,7 +470,6 @@ private val VideoTab.icon
         VideoTab.Adjust -> GalleryIcons.Adjust
         VideoTab.Trim -> GalleryIcons.Trim
         VideoTab.Crop -> GalleryIcons.Crop
-        VideoTab.Rotate -> GalleryIcons.RotateRight
     }
 
 private const val PLAYING_TICK_MS = 40L

@@ -226,8 +226,6 @@
     <string name="action_next">Next</string>
     <string name="action_reset">Reset</string>
     <string name="action_close">Close</string>
-    <string name="action_rotate_left">Rotate left</string>
-    <string name="action_rotate_right">Rotate right</string>
     <string name="action_mirror">Mirror</string>
     <string name="crop_free">Free</string>
     <string name="editor_exposure">Exposure</string>
@@ -246,7 +244,6 @@
     <string name="editor_reset_all">Reset all</string>
     <string name="crop_original">Original</string>
     <string name="editor_straighten">Straighten</string>
-    <string name="action_flip_vertical">Flip vertically</string>
     <string name="action_done">Done</string>
     <string name="action_duplicate">Duplicate</string>
     <string name="action_lock">Lock</string>
@@ -470,7 +467,9 @@
     <string name="editor_saved_to_pictures">Saved to Pictures</string>
     <string name="editor_save_failed">Couldn\'t save the photo</string>
     <string name="editor_trim">Trim</string>
-    <string name="editor_rotate">Rotate</string>
+    <string name="editor_no_changes">No changes</string>
+    <string name="video_full_length">Full length</string>
+    <string name="video_trimmed">Trimmed</string>
     <string name="video_length">Length</string>
     <string name="video_save_copy">Save copy</string>
     <string name="video_resolution">Resolution</string>

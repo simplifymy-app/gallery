@@ -14,7 +14,7 @@
 
 <p align="center">
   <img src="docs/folders.png" alt="Folders screen with Camera, Telegram, Download, Signal, WhatsApp, Instagram, Trips, Edits and Wallpapers as cover tiles" width="32%">
-  <img src="docs/media.png" alt="Camera folder, 27 items and 4.2 MB, its photos grouped under Yesterday and dates" width="32%">
+  <img src="docs/media.png" alt="Camera folder, 27 items and 1.5 MB, its photos grouped under Yesterday and dates" width="32%">
   <img src="docs/editor.png" alt="Photo editor on a sunset with the Film presets open and the Presets, Adjust, Effects, Crop, Markup and Text tools" width="32%">
 </p>
 
@@ -41,8 +41,8 @@ A gallery for Android that opens on your folders, the way they are on the phone,
 There is no analytics, no crash reporting and no account in the app, and no network permission in the manifest to make any of that possible. It reads your photos and videos, and writes only what you ask it to: an edited copy, or a move to the trash.
 
 <p align="center">
-  <img src="docs/video-editor.png" alt="Video editor on a sunset clip with the trim handles set to 7.7 seconds and the Presets, Adjust, Trim and Rotate tools" width="32%">
-  <img src="docs/make-it-yours.png" alt="Settings: theme mode, accent, text contrast, corner radius, app icon, font, language, text size, sorting and folder columns" width="32%">
+  <img src="docs/video-editor.png" alt="Video editor on a sunset clip with the trim handles set to 7.4 seconds and the Presets, Adjust, Trim and Crop tools" width="32%">
+  <img src="docs/make-it-yours.png" alt="Settings with search and the Appearance, Folders and photos, Viewer and video sections, then language, date format, backup and support" width="32%">
 </p>
 
 ## <img src="docs/family/duck.svg" alt="" height="30" align="top"> Simplify Family

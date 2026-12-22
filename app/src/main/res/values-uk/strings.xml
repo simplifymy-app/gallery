@@ -230,8 +230,6 @@
     <string name="action_next">Далі</string>
     <string name="action_reset">Скинути</string>
     <string name="action_close">Закрити</string>
-    <string name="action_rotate_left">Повернути ліворуч</string>
-    <string name="action_rotate_right">Повернути праворуч</string>
     <string name="action_mirror">Дзеркально</string>
     <string name="crop_free">Вільно</string>
     <string name="editor_exposure">Експозиція</string>
@@ -250,7 +248,6 @@
     <string name="editor_reset_all">Скинути все</string>
     <string name="crop_original">Оригінал</string>
     <string name="editor_straighten">Вирівняти</string>
-    <string name="action_flip_vertical">Віддзеркалити вертикально</string>
     <string name="action_done">Готово</string>
     <string name="action_duplicate">Дублювати</string>
     <string name="action_lock">Заблокувати</string>
@@ -482,7 +479,9 @@
     <string name="editor_saved_to_pictures">Збережено в папку Pictures</string>
     <string name="editor_save_failed">Не вдалося зберегти фото</string>
     <string name="editor_trim">Обрізка</string>
-    <string name="editor_rotate">Поворот</string>
+    <string name="editor_no_changes">Без змін</string>
+    <string name="video_full_length">Повна довжина</string>
+    <string name="video_trimmed">Обрізано</string>
     <string name="video_length">Тривалість</string>
     <string name="video_save_copy">Зберегти копію</string>
     <string name="video_resolution">Роздільність</string>

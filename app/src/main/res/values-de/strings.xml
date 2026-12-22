@@ -226,8 +226,6 @@
     <string name="action_next">Weiter</string>
     <string name="action_reset">Zurücksetzen</string>
     <string name="action_close">Schließen</string>
-    <string name="action_rotate_left">Nach links drehen</string>
-    <string name="action_rotate_right">Nach rechts drehen</string>
     <string name="action_mirror">Spiegeln</string>
     <string name="crop_free">Frei</string>
     <string name="editor_exposure">Belichtung</string>
@@ -246,7 +244,6 @@
     <string name="editor_reset_all">Alles zurücksetzen</string>
     <string name="crop_original">Original</string>
     <string name="editor_straighten">Begradigen</string>
-    <string name="action_flip_vertical">Vertikal spiegeln</string>
     <string name="action_done">Fertig</string>
     <string name="action_duplicate">Duplizieren</string>
     <string name="action_lock">Sperren</string>
@@ -470,7 +467,9 @@
     <string name="editor_saved_to_pictures">In Pictures gespeichert</string>
     <string name="editor_save_failed">Foto konnte nicht gespeichert werden</string>
     <string name="editor_trim">Kürzen</string>
-    <string name="editor_rotate">Drehen</string>
+    <string name="editor_no_changes">Keine Änderungen</string>
+    <string name="video_full_length">Volle Länge</string>
+    <string name="video_trimmed">Gekürzt</string>
     <string name="video_length">Länge</string>
     <string name="video_save_copy">Kopie speichern</string>
     <string name="video_resolution">Auflösung</string>

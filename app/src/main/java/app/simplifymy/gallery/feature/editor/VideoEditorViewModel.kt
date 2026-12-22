@@ -38,6 +38,7 @@ data class VideoEditorUiState(
     val frames: List<Bitmap> = emptyList(),
     val tab: VideoTab = VideoTab.Presets,
     val pack: PresetPack? = null,
+    val group: AdjustGroup = AdjustGroup.Light,
     val adjustment: Adjustment = Adjustment.Exposure,
     val edits: VideoEdits = VideoEdits(),
     val canUndo: Boolean = false,
@@ -110,19 +111,31 @@ class VideoEditorViewModel @Inject constructor(
 
     fun pickTab(tab: VideoTab) = _state.update { it.copy(tab = tab, comparing = false) }
     fun pickPack(pack: PresetPack?) = _state.update { it.copy(pack = pack) }
+    fun pickGroup(group: AdjustGroup) = _state.update { state ->
+        val adjustment = state.adjustment.takeIf { it.videoGroup == group } ?: VIDEO_ADJUSTMENTS.first { it.videoGroup == group }
+        state.copy(group = group, adjustment = adjustment)
+    }
+
+    fun resetTab() = edit { edits ->
+        when (_state.value.tab) {
+            VideoTab.Presets -> edits.copy(preset = null, presetAmount = VideoEdits().presetAmount)
+            VideoTab.Adjust -> edits.copy(adjustments = emptyMap())
+            VideoTab.Trim -> edits.copy(startMs = 0L, endMs = _state.value.durationMs)
+            VideoTab.Crop -> edits.copy(turns = 0, mirrored = false, crop = FULL_FRAME, ratio = VideoEdits().ratio)
+        }
+    }
+
     fun pickAdjustmentTool(adjustment: Adjustment) = _state.update { it.copy(adjustment = adjustment) }
     fun compare(on: Boolean) = _state.update { it.copy(comparing = on) }
 
     fun pickPreset(preset: Preset?) = edit { it.copy(preset = preset) }
     fun setPresetAmount(amount: Int) = edit { it.copy(presetAmount = amount.coerceIn(0, 100)) }
     fun setAdjustment(adjustment: Adjustment, value: Int) = edit { it.with(adjustment, value) }
-    fun resetAdjustments() = edit { it.copy(adjustments = emptyMap()) }
     fun setStart(ms: Long) = edit { it.startingAt(ms) }
     fun setEnd(ms: Long) = edit { it.endingAt(ms, _state.value.durationMs) }
     fun rotate(clockwise: Boolean) = edit { it.turned(clockwise).keepingRatio() }
     fun mirror() = edit { it.mirroredAcross() }
     fun flipVertically() = edit { it.flippedVertically() }
-    fun resetRotation() = edit { if (it.sideways) it.upright().keepingRatio() else it.upright() }
     fun pickRatio(ratio: CropRatio) = edit { it.croppedTo(ratio, _state.value.frame) }
     fun setCrop(crop: Rect) = edit { it.copy(crop = crop) }
     fun toggleMute() = edit { it.copy(muted = !it.muted) }

@@ -1,5 +1,16 @@
 package app.simplifymy.gallery.feature.editor
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.border
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -15,7 +26,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,7 +45,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -57,7 +66,7 @@ import kotlin.math.roundToInt
 @Composable
 fun VideoPresetsPanel(state: VideoEditorUiState, viewModel: VideoEditorViewModel) {
     val edits = state.edits
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    PanelColumn {
         ChipRow(
             options = listOf<PresetPack?>(null) + VIDEO_PACKS,
             selected = state.pack,
@@ -65,7 +74,7 @@ fun VideoPresetsPanel(state: VideoEditorUiState, viewModel: VideoEditorViewModel
             label = { pack -> pack?.let { stringResource(it.labelRes) } ?: stringResource(R.string.pack_all) },
         )
         TileRow {
-            ResetTile { viewModel.pickPreset(null) }
+            PhotoTile(state.thumb, stringResource(R.string.crop_original), edits.preset == null, { viewModel.pickPreset(null) })
             Preset.entries.filter { state.pack == null || it.pack == state.pack }.forEach { preset ->
                 PhotoTile(
                     bitmap = state.presetThumbs[preset] ?: state.thumb,
@@ -75,31 +84,45 @@ fun VideoPresetsPanel(state: VideoEditorUiState, viewModel: VideoEditorViewModel
                 )
             }
         }
-        if (edits.preset != null) {
-            ValueSlider(
-                label = stringResource(R.string.editor_intensity),
-                value = edits.presetAmount,
-                range = 0..100,
-                onChange = viewModel::setPresetAmount,
-                onStart = viewModel::beginGesture,
-                onEnd = viewModel::endGesture,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
-        }
+        ValueSlider(
+            label = stringResource(R.string.editor_intensity),
+            value = edits.presetAmount,
+            range = 0..100,
+            onChange = viewModel::setPresetAmount,
+            onStart = viewModel::beginGesture,
+            onEnd = viewModel::endGesture,
+            modifier = Modifier.padding(SLIDER_PADDING),
+            labelWidth = 0.dp,
+            enabled = edits.preset != null,
+        )
     }
 }
 
 @Composable
 fun VideoAdjustPanel(state: VideoEditorUiState, viewModel: VideoEditorViewModel) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        TileRow {
-            ToolItem(GalleryIcons.Reset, stringResource(R.string.action_reset), selected = false, onClick = viewModel::resetAdjustments)
-            VIDEO_ADJUSTMENTS.forEach { adjustment ->
+    PanelColumn {
+        ChipRow(
+            options = VIDEO_GROUPS,
+            selected = state.group,
+            onSelect = viewModel::pickGroup,
+            label = { stringResource(it.labelRes) },
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            VIDEO_ADJUSTMENTS.filter { it.videoGroup == state.group }.forEach { adjustment ->
+                val value = state.edits[adjustment]
                 ToolItem(
                     icon = adjustment.icon,
                     label = stringResource(adjustment.labelRes),
                     selected = state.adjustment == adjustment,
                     onClick = { viewModel.pickAdjustmentTool(adjustment) },
+                    value = when {
+                        value == 0 -> ""
+                        adjustment.bipolar -> signed(value)
+                        else -> "$value"
+                    },
                 )
             }
         }
@@ -110,7 +133,8 @@ fun VideoAdjustPanel(state: VideoEditorUiState, viewModel: VideoEditorViewModel)
             onChange = { viewModel.setAdjustment(state.adjustment, it) },
             onStart = viewModel::beginGesture,
             onEnd = viewModel::endGesture,
-            modifier = Modifier.padding(horizontal = 20.dp),
+            modifier = Modifier.padding(SLIDER_PADDING),
+            labelWidth = 0.dp,
         )
     }
 }
@@ -120,7 +144,11 @@ fun TrimPanel(state: VideoEditorUiState, positionMs: Long, viewModel: VideoEdito
     val colors = GalleryTheme.colors
     val type = GalleryTheme.type
     val edits = state.edits
-    Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val span = state.durationMs.coerceAtLeast(1L).toFloat()
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+    ) {
         TrimStrip(
             frames = state.frames,
             durationMs = state.durationMs,
@@ -138,18 +166,46 @@ fun TrimPanel(state: VideoEditorUiState, positionMs: Long, viewModel: VideoEdito
             onDragStart = viewModel::beginGesture,
             onDragEnd = viewModel::endGesture,
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(formatClock(edits.startMs), style = type.meta, color = colors.textMuted)
-            Text(formatClock(edits.endMs), style = type.meta, color = colors.textMuted)
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 4.dp).height(22.dp)) {
+            val left = edits.startMs / span
+            val right = 1f - edits.endMs / span
+            val tight = (LABEL_ROOM - (1f - left - right)).coerceAtLeast(0f)
+            val start = (left - tight / 2f).coerceIn(0f, left)
+            val end = (right - tight / 2f - (tight / 2f - left).coerceAtLeast(0f)).coerceAtLeast(0f)
+            Text(formatClock(edits.startMs), style = type.meta, color = colors.textMuted, modifier = Modifier.padding(start = maxWidth * start))
+            Text(
+                formatClock(edits.endMs),
+                style = type.meta,
+                color = colors.textMuted,
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = maxWidth * end),
+            )
         }
         Row(
             modifier = Modifier.fillMaxWidth().height(Spacing.hitTarget),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(R.string.video_length), style = type.label, color = colors.textMuted, modifier = Modifier.width(84.dp))
-            Text("/ ${formatDuration(state.durationMs)}", style = type.meta, color = colors.textFaint, modifier = Modifier.weight(1f))
-            Text(formatClock(edits.lengthMs), style = type.meta, color = colors.text)
+            Text(stringResource(R.string.video_length), style = type.body, color = colors.text, modifier = Modifier.weight(1f))
+            Text(formatClock(edits.lengthMs), style = type.meta.let { it.copy(fontSize = it.fontSize * 1.25f) }, color = colors.text)
+            Text("/ ${formatDuration(state.durationMs)}", style = type.meta, color = colors.textMuted)
+        }
+    }
+}
+
+private const val LABEL_ROOM = 0.36f
+
+@Composable
+fun VideoCropPanel(state: VideoEditorUiState, viewModel: VideoEditorViewModel) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically)) {
+        RatioRow(state.edits.ratio, viewModel::pickRatio)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            val action: @Composable (ImageVector, Int, () -> Unit) -> Unit = { icon, label, onClick ->
+                ToolItem(icon, stringResource(label), selected = false, onClick = onClick, modifier = Modifier.weight(1f))
+            }
+            action(GalleryIcons.RotateLeft, R.string.crop_left) { viewModel.rotate(false) }
+            action(GalleryIcons.RotateRight, R.string.crop_right) { viewModel.rotate(true) }
+            action(GalleryIcons.Mirror, R.string.action_mirror, viewModel::mirror)
+            action(GalleryIcons.FlipVertical, R.string.crop_flip, viewModel::flipVertically)
         }
     }
 }
@@ -216,7 +272,7 @@ private fun TrimStrip(
                 }
             }
     ) {
-        Row(Modifier.fillMaxSize().clip(RoundedCornerShape(ControlRadius)).background(colors.surface)) {
+        Row(Modifier.fillMaxSize().clip(RoundedCornerShape(ControlRadius)).background(colors.surfaceAlt)) {
             frames.forEach { frame ->
                 val image = remember(frame) { frame.asImageBitmap() }
                 Image(image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.weight(1f).fillMaxHeight())
@@ -228,16 +284,11 @@ private fun TrimStrip(
             val grip = GRIP_WIDTH.toPx()
             val edge = 2.dp.toPx()
             val corner = CornerRadius(ControlRadius.toPx())
-            val shade = colors.background.copy(alpha = SHADE)
+            val shade = colors.surface.copy(alpha = SHADE)
             drawRect(shade, size = Size(left, size.height))
             drawRect(shade, topLeft = Offset(right, 0f), size = Size(size.width - right, size.height))
-            drawRoundRect(
-                colors.accent,
-                topLeft = Offset(left + edge / 2f, edge / 2f),
-                size = Size((right - left - edge).coerceAtLeast(0f), size.height - edge),
-                cornerRadius = corner,
-                style = DrawStroke(edge),
-            )
+            drawRect(colors.accent, topLeft = Offset(left, 0f), size = Size((right - left).coerceAtLeast(0f), edge))
+            drawRect(colors.accent, topLeft = Offset(left, size.height - edge), size = Size((right - left).coerceAtLeast(0f), edge))
             listOf(left, right - grip).forEach { x ->
                 drawRoundRect(colors.accent, topLeft = Offset(x, 0f), size = Size(grip, size.height), cornerRadius = corner)
                 drawLine(
@@ -248,24 +299,14 @@ private fun TrimStrip(
                 )
             }
             val head = positionMs.coerceIn(edits.startMs, edits.endMs) / span * size.width
-            drawLine(colors.text, Offset(head, -4.dp.toPx()), Offset(head, size.height + 4.dp.toPx()), strokeWidth = edge)
+            drawLine(colors.surface, Offset(head, -5.dp.toPx()), Offset(head, size.height + 5.dp.toPx()), strokeWidth = edge * 2f)
+            drawLine(colors.text, Offset(head, -5.dp.toPx()), Offset(head, size.height + 5.dp.toPx()), strokeWidth = edge, cap = StrokeCap.Round)
         }
     }
 }
 
 private fun clampedTime(x: Float, width: Int, clip: VideoEdits, durationMs: Long): Long =
     (x / width * durationMs).toLong().coerceIn(clip.startMs, clip.endMs)
-
-@Composable
-fun RotatePanel(viewModel: VideoEditorViewModel) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-        ToolItem(GalleryIcons.Reset, stringResource(R.string.action_reset), selected = false, onClick = viewModel::resetRotation)
-        ToolItem(GalleryIcons.RotateLeft, stringResource(R.string.action_rotate_left), selected = false, onClick = { viewModel.rotate(false) })
-        ToolItem(GalleryIcons.RotateRight, stringResource(R.string.action_rotate_right), selected = false, onClick = { viewModel.rotate(true) })
-        ToolItem(GalleryIcons.Mirror, stringResource(R.string.action_mirror), selected = false, onClick = viewModel::mirror)
-        ToolItem(GalleryIcons.FlipVertical, stringResource(R.string.action_flip_vertical), selected = false, onClick = viewModel::flipVertically)
-    }
-}
 
 @Composable
 fun SavePanel(state: VideoEditorUiState, viewModel: VideoEditorViewModel) {
@@ -278,26 +319,38 @@ fun SavePanel(state: VideoEditorUiState, viewModel: VideoEditorViewModel) {
     val output = outputSize(frame, options.resolution)
     val bytes = estimatedBytes(videoBitrate(output, options.quality), edits.lengthMs, sound = !edits.muted)
     val progress = state.progress
+    val shape = RoundedCornerShape(ControlRadius)
+    val info = "${output.width} × ${output.height} · ${formatDuration(edits.lengthMs)} · ≈ ${formatSize(bytes)} · MP4"
     Column(
-        modifier = Modifier.fillMaxWidth().height(PANEL_HEIGHT).padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 236.dp)
+            .background(colors.surface)
+            .drawTopHairline(colors.hairline)
+            .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 20.dp),
     ) {
         if (progress != null) {
-            SaveRow(stringResource(R.string.video_saving)) {
-                Box(Modifier.weight(1f).height(3.dp).background(colors.surfaceAlt)) {
-                    Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().background(colors.accent))
-                }
+            Row(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                Text(stringResource(R.string.video_saving), style = type.body, color = colors.text, modifier = Modifier.weight(1f))
                 Text("${(progress * 100).roundToInt()}%", style = type.meta, color = colors.text)
             }
+            Box(Modifier.padding(vertical = 16.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(colors.hairline)) {
+                Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().clip(CircleShape).background(colors.accent))
+            }
+            Text(info, style = type.meta, color = colors.textMuted, maxLines = 1, modifier = Modifier.padding(bottom = 24.dp))
             Text(
                 stringResource(R.string.action_cancel),
-                style = type.label,
+                style = type.body.copy(fontWeight = FontWeight.Medium),
                 color = colors.text,
+                textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(ControlRadius))
-                    .background(colors.surface)
+                    .fillMaxWidth()
+                    .height(Spacing.hitTarget)
+                    .clip(shape)
+                    .background(colors.surfaceAlt)
+                    .border(1.dp, colors.hairline, shape)
                     .clickable(onClick = viewModel::cancelSave)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .wrapContentHeight(),
             )
             return@Column
         }
@@ -317,23 +370,31 @@ fun SavePanel(state: VideoEditorUiState, viewModel: VideoEditorViewModel) {
                 label = { stringResource(it.labelRes) },
             )
         }
+        Text(info, style = type.meta, color = colors.textMuted, maxLines = 1, modifier = Modifier.padding(top = 6.dp, bottom = 16.dp))
         Text(
-            "${output.width} × ${output.height} · ${formatDuration(edits.lengthMs)} · ≈ ${formatSize(bytes)} · MP4",
-            style = type.meta,
-            color = colors.textFaint,
-            maxLines = 1,
+            stringResource(R.string.action_save),
+            style = type.body.copy(fontWeight = FontWeight.SemiBold),
+            color = colors.onAccent,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(Spacing.hitTarget)
+                .clip(shape)
+                .background(colors.accent)
+                .clickable(onClick = viewModel::save)
+                .wrapContentHeight(),
         )
     }
 }
 
 @Composable
-private fun SaveRow(label: String, content: @Composable RowScope.() -> Unit) {
+private fun SaveRow(label: String, content: @Composable () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().height(Spacing.hitTarget),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(label, style = GalleryTheme.type.label, color = GalleryTheme.colors.textMuted, maxLines = 1, modifier = Modifier.width(84.dp))
+        Text(label, style = GalleryTheme.type.body, color = GalleryTheme.colors.text, maxLines = 1, modifier = Modifier.weight(1f))
         content()
     }
 }
@@ -341,4 +402,4 @@ private fun SaveRow(label: String, content: @Composable RowScope.() -> Unit) {
 private val STRIP_HEIGHT = 60.dp
 private val GRIP_WIDTH = 14.dp
 private val GRIP_REACH = 28.dp
-private const val SHADE = 0.72f
+private const val SHADE = 0.76f

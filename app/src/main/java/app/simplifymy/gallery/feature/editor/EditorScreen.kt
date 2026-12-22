@@ -206,8 +206,6 @@ fun EditorScreen(
     }
 }
 
-val PANEL_HEIGHT = 200.dp
-
 private val EditorTab.comparable: Boolean
     get() = this == EditorTab.Presets || this == EditorTab.Adjust || this == EditorTab.Effects
 

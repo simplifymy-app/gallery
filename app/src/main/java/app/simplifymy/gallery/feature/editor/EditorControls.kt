@@ -298,24 +298,6 @@ fun PhotoTile(
     }
 }
 
-@Composable
-fun ResetTile(onClick: () -> Unit) {
-    val colors = GalleryTheme.colors
-    Column(
-        modifier = Modifier.width(66.dp).clickable(onClick = onClick).padding(top = 5.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(7.dp),
-    ) {
-        Box(
-            Modifier.size(60.dp).clip(RoundedCornerShape(ControlRadius)).background(colors.surfaceAlt),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(GalleryIcons.Reset, contentDescription = null, tint = colors.textMuted, modifier = Modifier.iconSize(20.dp))
-        }
-        Text(stringResource(R.string.action_reset), style = SMALL_LABEL, color = colors.textMuted)
-    }
-}
-
 fun Modifier.ring(color: Color) = drawWithContent {
     drawContent()
     val gap = 2.dp.toPx()
@@ -396,25 +378,6 @@ fun TileRow(content: @Composable () -> Unit) {
             .padding(PaddingValues(horizontal = 13.dp)),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) { content() }
-}
-
-@Composable
-fun ToolFooter(title: String, onCancel: () -> Unit, onDone: () -> Unit) {
-    val colors = GalleryTheme.colors
-    Row(
-        modifier = Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconAction(GalleryIcons.Close, onClick = onCancel, label = stringResource(R.string.action_cancel), tint = colors.textMuted)
-        Text(
-            title,
-            style = GalleryTheme.type.title,
-            color = colors.text,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f),
-        )
-        IconAction(GalleryIcons.Check, onClick = onDone, label = stringResource(R.string.action_done), tint = colors.accent)
-    }
 }
 
 @Composable
