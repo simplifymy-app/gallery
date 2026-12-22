@@ -126,6 +126,8 @@ fun MediaScreen(
     onFolderRenamed: (FolderToRename) -> Unit,
     pick: PickRequest? = null,
     onPick: (List<Medium>) -> Unit = {},
+    viewedId: Long? = null,
+    onViewedShown: () -> Unit = {},
     viewModel: MediaViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -193,6 +195,18 @@ fun MediaScreen(
         if (state.settings.scrollDirection == ScrollDirection.Up && state.items.isNotEmpty()) {
             gridState.scrollToItem(state.items.lastIndex)
         }
+    }
+
+    LaunchedEffect(viewedId, state.items.isNotEmpty()) {
+        val id = viewedId ?: return@LaunchedEffect
+        if (state.items.isEmpty()) return@LaunchedEffect
+        val index = state.items.indexOfFirst { (it as? GridItem.Item)?.medium?.id == id }
+        val layout = gridState.layoutInfo
+        val shown = layout.visibleItemsInfo.any {
+            it.index == index && it.offset.y >= layout.viewportStartOffset && it.offset.y + it.size.height <= layout.viewportEndOffset
+        }
+        if (index >= 0 && !shown) gridState.scrollToItem(index, -(layout.viewportEndOffset - layout.viewportStartOffset) / 3)
+        onViewedShown()
     }
 
     val bar: @Composable () -> Unit = {

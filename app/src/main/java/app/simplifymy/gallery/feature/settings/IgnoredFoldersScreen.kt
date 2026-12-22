@@ -1,15 +1,19 @@
 package app.simplifymy.gallery.feature.settings
 
+import app.simplifymy.gallery.ui.component.settingHint
+import app.simplifymy.gallery.ui.component.ScreenHeader
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.alpha
 import app.simplifymy.gallery.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +24,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,10 +46,7 @@ import app.simplifymy.gallery.core.model.FolderNode
 import app.simplifymy.gallery.core.model.FolderTreeRow
 import app.simplifymy.gallery.core.model.flattenTree
 import app.simplifymy.gallery.core.model.folderTree
-import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.CheckBox
-import app.simplifymy.gallery.ui.component.BackAction
-import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.formatCount
 import app.simplifymy.gallery.ui.theme.ControlRadius
 import app.simplifymy.gallery.ui.theme.GalleryTheme
@@ -112,30 +112,27 @@ fun IgnoredFoldersScreen(onBack: () -> Unit, viewModel: IgnoredFoldersViewModel 
             .background(colors.background)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        Row(
-            modifier = Modifier.padding(start = 12.dp, end = Spacing.screen, bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BackAction(onClick = onBack)
-            Text(stringResource(R.string.ignored_title), style = GalleryTheme.type.title, color = colors.text)
-            Spacer(Modifier.weight(1f))
+        ScreenHeader(stringResource(R.string.ignored_title), onBack) {
             Text(
                 stringResource(R.string.action_save),
-                style = GalleryTheme.type.label,
+                style = GalleryTheme.type.body.copy(fontWeight = FontWeight.Medium),
                 color = colors.onAccent,
                 modifier = Modifier
+                    .alpha(if (state.dirty) 1f else 0.38f)
+                    .height(34.dp)
                     .clip(RoundedCornerShape(ControlRadius))
-                    .background(if (state.dirty) colors.accent else colors.textFaint)
+                    .background(colors.accent)
                     .clickable(enabled = state.dirty, onClick = viewModel::save)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .wrapContentHeight()
+                    .padding(horizontal = 14.dp),
             )
         }
 
         Text(
             stringResource(R.string.ignored_hint, state.checked.size),
-            style = GalleryTheme.type.meta,
+            style = settingHint,
             color = colors.textMuted,
-            modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.base),
+            modifier = Modifier.padding(start = Spacing.screen, end = Spacing.screen, top = 4.dp, bottom = 12.dp),
         )
 
         LazyColumn {
@@ -152,9 +149,9 @@ fun IgnoredFoldersScreen(onBack: () -> Unit, viewModel: IgnoredFoldersViewModel 
     }
 }
 
-private val TreeIndent = 36.dp
+private val TreeIndent = 28.dp
 private val BoxSize = 22.dp
-private val BoxGap = 14.dp
+private val BoxGap = 12.dp
 
 @Composable
 private fun IgnoreRow(row: FolderTreeRow, checked: Boolean, partial: Boolean, inherited: Boolean, onClick: () -> Unit) {
@@ -167,7 +164,8 @@ private fun IgnoreRow(row: FolderTreeRow, checked: Boolean, partial: Boolean, in
             .background(if (checked) colors.surface else colors.background)
             .clickable(onClick = onClick)
             .treeGuides(row, lineColor)
-            .padding(start = Spacing.screen + TreeIndent * row.depth, end = Spacing.screen, top = 10.dp, bottom = 10.dp),
+            .heightIn(min = 48.dp)
+            .padding(start = Spacing.screen + TreeIndent * row.depth, end = Spacing.screen),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(BoxGap),
     ) {
@@ -184,7 +182,7 @@ private fun IgnoreRow(row: FolderTreeRow, checked: Boolean, partial: Boolean, in
                 Text(
                     folder.path,
                     style = GalleryTheme.type.meta,
-                    color = colors.textFaint,
+                    color = colors.textMuted,
                     maxLines = 1,
                     overflow = TextOverflow.StartEllipsis,
                 )

@@ -1,5 +1,6 @@
 package app.simplifymy.gallery.navigation
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
@@ -29,7 +30,11 @@ import app.simplifymy.gallery.feature.media.PickRequest
 import app.simplifymy.gallery.feature.search.SearchScreen
 import app.simplifymy.gallery.feature.settings.ActionBarsScreen
 import app.simplifymy.gallery.feature.settings.IgnoredFoldersScreen
+import app.simplifymy.gallery.feature.settings.AppearanceScreen
+import app.simplifymy.gallery.feature.settings.LibrarySettingsScreen
+import app.simplifymy.gallery.feature.settings.SettingsPage
 import app.simplifymy.gallery.feature.settings.SettingsScreen
+import app.simplifymy.gallery.feature.settings.ViewerSettingsScreen
 import app.simplifymy.gallery.feature.trash.TrashScreen
 import app.simplifymy.gallery.feature.vault.VaultFolderScreen
 import app.simplifymy.gallery.feature.vault.VaultGate
@@ -38,11 +43,22 @@ import app.simplifymy.gallery.feature.vault.VaultViewerScreen
 import app.simplifymy.gallery.feature.viewer.ViewerScreen
 import kotlinx.serialization.Serializable
 
+private const val VIEWED_MEDIUM = "viewed_medium"
+
 @Serializable
 object Folders
 
 @Serializable
 object Settings
+
+@Serializable
+object AppearanceSettings
+
+@Serializable
+object LibrarySettings
+
+@Serializable
+object ViewerSettings
 
 @Serializable
 object Search
@@ -136,7 +152,10 @@ fun GalleryNavHost(
             }
         }
         composable<Media> { entry ->
+            val viewed by entry.savedStateHandle.getStateFlow<Long?>(VIEWED_MEDIUM, null).collectAsStateWithLifecycle()
             MediaScreen(
+                viewedId = viewed,
+                onViewedShown = { entry.savedStateHandle[VIEWED_MEDIUM] = null },
                 onBack = navController::popBackStack,
                 onOpenMedium = { navController.navigate(Viewer(entry.toRoute<Media>().bucketId, it.id)) },
                 onEdit = openEditor,
@@ -155,6 +174,7 @@ fun GalleryNavHost(
             ViewerScreen(
                 onBack = back,
                 onEdit = openEditor,
+                onViewed = { navController.previousBackStackEntry?.savedStateHandle?.set(VIEWED_MEDIUM, it) },
             )
         }
         composable<Editor> {
@@ -172,9 +192,29 @@ fun GalleryNavHost(
         composable<Settings> {
             SettingsScreen(
                 onBack = navController::popBackStack,
-                onOpenIgnored = { navController.navigate(IgnoredFolders) },
-                onOpenActionBars = { navController.navigate(ActionBars) },
+                onOpenPage = { page ->
+                    when (page) {
+                        SettingsPage.Appearance -> navController.navigate(AppearanceSettings)
+                        SettingsPage.Library -> navController.navigate(LibrarySettings)
+                        SettingsPage.Viewer -> navController.navigate(ViewerSettings)
+                    }
+                },
                 onOpenAbout = { navController.navigate(About) },
+            )
+        }
+        composable<AppearanceSettings> {
+            AppearanceScreen(onBack = navController::popBackStack)
+        }
+        composable<LibrarySettings> {
+            LibrarySettingsScreen(
+                onBack = navController::popBackStack,
+                onOpenIgnored = { navController.navigate(IgnoredFolders) },
+            )
+        }
+        composable<ViewerSettings> {
+            ViewerSettingsScreen(
+                onBack = navController::popBackStack,
+                onOpenActionBars = { navController.navigate(ActionBars) },
             )
         }
         composable<About> {

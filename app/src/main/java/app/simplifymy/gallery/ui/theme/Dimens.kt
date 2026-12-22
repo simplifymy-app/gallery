@@ -25,6 +25,11 @@ enum class CornerStyle(val radius: Dp) {
 
 val ControlRadius = 4.dp
 
+enum class RowDensity(@StringRes val labelRes: Int, val rowHeight: Dp, val rowPadding: Dp, val sectionGap: Dp) {
+    Compact(R.string.density_compact, 46.dp, 4.dp, 14.dp),
+    Comfortable(R.string.density_comfortable, 56.dp, 8.dp, 20.dp),
+}
+
 enum class ThumbnailSpacing(@StringRes val labelRes: Int, val gap: Dp) {
     None(R.string.spacing_none, 0.dp),
     Small(R.string.spacing_small, 4.dp),

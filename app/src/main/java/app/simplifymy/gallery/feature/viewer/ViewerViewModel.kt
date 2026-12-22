@@ -1,5 +1,6 @@
 package app.simplifymy.gallery.feature.viewer
 
+import app.simplifymy.gallery.core.model.PhotoPaging
 import kotlinx.coroutines.NonCancellable
 import app.simplifymy.gallery.core.model.HoldSpeed
 import android.content.IntentSender
@@ -46,6 +47,11 @@ data class ViewerUiState(
     val panoramaForAll: Boolean = false,
     val scrim: Float = 0f,
     val sharpPixels: Boolean = false,
+    val paging: PhotoPaging = PhotoPaging.Swipe,
+    val barsOnPhotos: Boolean = true,
+    val barsOnVideos: Boolean = true,
+    val topFavorite: Boolean = true,
+    val topDetails: Boolean = true,
     val actions: BarLayout = BarLayout.Viewer,
 )
 
@@ -77,6 +83,11 @@ class ViewerViewModel @Inject constructor(
                 panoramaForAll = config.panoramaForAll,
                 scrim = config.viewerScrim,
                 sharpPixels = config.sharpPixels,
+                paging = config.photoPaging,
+                barsOnPhotos = config.barsOnPhotos,
+                barsOnVideos = config.barsOnVideos,
+                topFavorite = config.topFavorite,
+                topDetails = config.topDetails,
                 actions = config.viewerBar,
             )
         }

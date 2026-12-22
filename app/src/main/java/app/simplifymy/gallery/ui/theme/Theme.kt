@@ -30,6 +30,7 @@ private val LocalColors = staticCompositionLocalOf<GalleryColors> { error("No Ga
 private val LocalType = staticCompositionLocalOf { galleryType(GalleryFont.SpaceGrotesk, TextScale.Default) }
 private val LocalCorners = staticCompositionLocalOf { CornerStyle.Default }
 private val LocalIconScale = staticCompositionLocalOf { TextScale.Default.iconFactor }
+private val LocalDensityStyle = staticCompositionLocalOf { RowDensity.Comfortable }
 private val LocalTouchFeedback = staticCompositionLocalOf { true }
 
 object GalleryTheme {
@@ -45,6 +46,8 @@ object GalleryTheme {
         @Composable @ReadOnlyComposable get() = Spacing.hitTarget * LocalIconScale.current
     val touchFeedback: Boolean
         @Composable @ReadOnlyComposable get() = LocalTouchFeedback.current
+    val density: RowDensity
+        @Composable @ReadOnlyComposable get() = LocalDensityStyle.current
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,6 +58,7 @@ fun GalleryTheme(
     contrast: Contrast = Contrast.Normal,
     corners: CornerStyle = CornerStyle.Default,
     touchFeedback: Boolean = true,
+    density: RowDensity = RowDensity.Comfortable,
     font: GalleryFont = GalleryFont.SpaceGrotesk,
     textScale: TextScale = TextScale.Default,
     content: @Composable () -> Unit,
@@ -71,6 +75,7 @@ fun GalleryTheme(
         LocalCorners provides corners,
         LocalIconScale provides textScale.iconFactor,
         LocalTouchFeedback provides touchFeedback,
+        LocalDensityStyle provides density,
         LocalRippleConfiguration provides remember(colors, touchFeedback) {
             RippleConfiguration(colors.text, if (touchFeedback) PressGlow else NoGlow)
         },

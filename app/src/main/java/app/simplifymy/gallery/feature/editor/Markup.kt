@@ -1,105 +1,173 @@
 package app.simplifymy.gallery.feature.editor
 
 import android.graphics.Canvas
+
 import android.graphics.DiscretePathEffect
+
 import android.graphics.Paint
+
 import android.graphics.Path
+
 import android.graphics.RectF
+
 import androidx.compose.foundation.background
+
+import androidx.compose.foundation.border
+
+import androidx.compose.material3.Icon
+
+import androidx.compose.ui.graphics.Path as ComposePath
+
+import androidx.compose.ui.graphics.drawscope.clipRect
+
+import app.simplifymy.gallery.ui.component.iconSize
+
+import app.simplifymy.gallery.ui.theme.Spacing
+
 import androidx.compose.foundation.clickable
+
 import androidx.compose.foundation.layout.Arrangement
+
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+
 import androidx.compose.foundation.layout.fillMaxWidth
+
 import androidx.compose.foundation.layout.height
+
 import androidx.compose.foundation.layout.padding
+
 import androidx.compose.foundation.layout.size
+
 import androidx.compose.foundation.shape.CircleShape
+
 import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.runtime.Composable
+
 import androidx.compose.ui.Alignment
+
 import androidx.compose.ui.Modifier
+
 import androidx.compose.ui.draw.alpha
+
 import androidx.compose.ui.draw.clip
+
 import androidx.compose.ui.geometry.Offset
+
 import androidx.compose.ui.geometry.Rect
+
 import androidx.compose.ui.graphics.Color
+
 import androidx.compose.ui.graphics.vector.ImageVector
+
 import androidx.compose.ui.res.stringResource
+
 import androidx.compose.ui.unit.dp
+
 import app.simplifymy.gallery.R
+
 import app.simplifymy.gallery.ui.component.GalleryIcons
-import app.simplifymy.gallery.ui.component.IconAction
+
 import app.simplifymy.gallery.ui.theme.ControlRadius
+
 import app.simplifymy.gallery.ui.theme.GalleryTheme
+
 import kotlin.math.atan2
+
 import kotlin.math.cos
+
 import kotlin.math.hypot
+
 import kotlin.math.roundToInt
+
 import kotlin.math.sin
+
+
+private val PEN_TOOLS = listOf(MarkupTool.Pen, MarkupTool.Pencil, MarkupTool.Marker, MarkupTool.Highlighter)
+private val SHAPES = listOf(MarkupTool.Arrow, MarkupTool.Line, MarkupTool.Rectangle, MarkupTool.Ellipse)
 
 @Composable
 fun MarkupPanel(state: EditorUiState, viewModel: EditorViewModel) {
     val colors = GalleryTheme.colors
     val erasing = state.markup == MarkupTool.Eraser
-    Column(
-        modifier = Modifier.fillMaxWidth().height(PANEL_HEIGHT).padding(top = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        TileRow {
-            MarkupTool.entries.forEach { tool ->
-                ToolItem(
-                    icon = tool.icon,
-                    label = stringResource(tool.labelRes),
-                    selected = state.markup == tool,
-                    onClick = { viewModel.pickMarkup(tool) },
-                )
+    val shaping = state.markup.shape
+    PanelColumn {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            val item: @Composable (ImageVector, Int, Boolean, () -> Unit) -> Unit = { icon, label, on, pick ->
+                ToolItem(icon, stringResource(label), selected = on, onClick = pick, modifier = Modifier.weight(1f))
             }
+            PEN_TOOLS.forEach { tool -> item(tool.icon, tool.labelRes, state.markup == tool) { viewModel.pickMarkup(tool) } }
+            item(GalleryIcons.Shapes, R.string.markup_shapes, shaping) { viewModel.pickMarkup(state.shape) }
+            item(MarkupTool.Eraser.icon, MarkupTool.Eraser.labelRes, erasing) { viewModel.pickMarkup(MarkupTool.Eraser) }
         }
         Row(
-            modifier = Modifier.padding(horizontal = 20.dp).alpha(if (erasing) DISABLED else 1f),
+            modifier = Modifier.fillMaxWidth().height(Spacing.hitTarget).padding(start = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            INKS.forEach { ink ->
-                SwatchDot(ink, selected = !erasing && ink == state.ink, onClick = { viewModel.pickInk(ink) }, size = 22.dp)
-            }
-        }
-        Row(
-            modifier = Modifier.padding(horizontal = 20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            NIBS.forEach { nib ->
-                val on = nib == state.nib
+            if (shaping) {
+                Row(Modifier.clip(RoundedCornerShape(ControlRadius)).background(colors.surfaceAlt)) {
+                    SHAPES.forEach { tool ->
+                        val on = state.markup == tool
+                        Box(
+                            Modifier
+                                .size(Spacing.hitTarget)
+                                .clip(RoundedCornerShape(ControlRadius))
+                                .background(if (on) colors.accent.copy(alpha = SELECTED) else Color.Transparent)
+                                .clickable { viewModel.pickMarkup(tool) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(tool.icon, contentDescription = stringResource(tool.labelRes), tint = if (on) colors.accent else colors.text, modifier = Modifier.iconSize(20.dp))
+                        }
+                    }
+                }
+            } else {
                 Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(ControlRadius))
-                        .background(if (on) colors.accent.copy(alpha = SELECTED) else Color.Transparent)
-                        .clickable { viewModel.pickNib(nib) },
+                    Modifier.size(40.dp).clip(RoundedCornerShape(ControlRadius)).background(colors.surfaceAlt),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(Modifier.size(nib.dp).clip(CircleShape).background(if (on) colors.accent else colors.textMuted))
+                    val dot = (state.nib * state.markup.scale).coerceIn(3f, 32f).dp
+                    Box(
+                        Modifier
+                            .size(dot)
+                            .clip(CircleShape)
+                            .then(
+                                if (erasing) Modifier.border(1.5.dp, colors.text, CircleShape)
+                                else Modifier.alpha(state.markup.opacity).background(Color(state.ink))
+                            )
+                    )
                 }
             }
-            Spacer(Modifier.weight(1f))
-            IconAction(
-                GalleryIcons.Undo,
-                onClick = viewModel::undoStroke,
-                label = stringResource(R.string.draw_undo_stroke),
-                tint = colors.textMuted,
-                enabled = state.edits.strokes.isNotEmpty(),
-            )
-            IconAction(
-                GalleryIcons.Trash,
-                onClick = viewModel::clearStrokes,
-                label = stringResource(R.string.markup_clear),
-                tint = colors.textMuted,
-                enabled = state.edits.strokes.isNotEmpty(),
+            ValueSlider(
+                label = stringResource(R.string.markup_size),
+                value = state.nib.toInt(),
+                range = NIB_RANGE,
+                onChange = { viewModel.pickNib(it.toFloat()) },
+                onStart = {},
+                onEnd = {},
+                modifier = Modifier.weight(1f).padding(end = 16.dp),
+                labelWidth = 0.dp,
+                readout = "${state.nib.toInt()} px",
+                track = {
+                    val pad = 12.dp.toPx()
+                    val fraction = (state.nib - NIB_RANGE.first) / (NIB_RANGE.last - NIB_RANGE.first)
+                    val middle = size.height / 2f
+                    val half = 8.dp.toPx()
+                    val wedge = ComposePath().apply {
+                        moveTo(pad, middle - half * 0.12f)
+                        lineTo(size.width - pad, middle - half)
+                        lineTo(size.width - pad, middle + half)
+                        lineTo(pad, middle + half * 0.12f)
+                        close()
+                    }
+                    val split = pad + (size.width - pad * 2) * fraction
+                    clipRect(right = split) { drawPath(wedge, colors.accent) }
+                    clipRect(left = split) { drawPath(wedge, colors.hairline) }
+                },
             )
         }
+        InkRow(selected = state.ink, onPick = viewModel::pickInk, enabled = !erasing)
     }
 }
 

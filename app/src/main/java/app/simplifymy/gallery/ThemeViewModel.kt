@@ -1,11 +1,11 @@
 package app.simplifymy.gallery
 
+import androidx.compose.ui.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -39,6 +39,7 @@ fun AppTheme(content: @Composable () -> Unit) {
         contrast = settings.contrast,
         corners = settings.corners,
         touchFeedback = settings.touchFeedback,
+        density = settings.density,
         font = settings.font,
         textScale = settings.textScale,
     ) {

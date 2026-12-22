@@ -1,5 +1,9 @@
 package app.simplifymy.gallery.feature.viewer
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.net.Uri
@@ -71,7 +75,6 @@ import app.simplifymy.gallery.core.codec.GalleryRenderersFactory
 import app.simplifymy.gallery.core.media.Panorama
 import app.simplifymy.gallery.core.model.HoldSpeed
 import app.simplifymy.gallery.ui.component.GalleryIcons
-import app.simplifymy.gallery.ui.component.MenuEntry
 import app.simplifymy.gallery.ui.component.iconSize
 import app.simplifymy.gallery.ui.formatDuration
 import app.simplifymy.gallery.ui.theme.ControlRadius
@@ -440,35 +443,60 @@ private fun Scrubber(progress: Float, modifier: Modifier = Modifier, onSeek: (Fl
 @Composable
 private fun SpeedPicker(speed: Float, onSelect: (Float) -> Unit) {
     var open by remember { mutableStateOf(false) }
+    val accent = GalleryTheme.colors.accent
+    val onAccent = GalleryTheme.colors.onAccent
     Box {
         Pill(speed.speedLabel()) { open = true }
         DropdownMenu(
             expanded = open,
             onDismissRequest = { open = false },
             shape = RoundedCornerShape(6.dp),
-            containerColor = GalleryTheme.colors.surface,
+            containerColor = MENU_SURFACE,
+            border = BorderStroke(1.dp, MENU_EDGE),
+            modifier = Modifier.width(244.dp).padding(horizontal = 4.dp),
         ) {
-            SPEEDS.forEach { option ->
-                MenuEntry(option.speedLabel(), value = if (option == speed) "\u2713" else null) {
-                    onSelect(option)
-                    open = false
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SPEEDS.chunked(4).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        row.forEach { option ->
+                            val on = option == speed
+                            Box(
+                                Modifier
+                                    .weight(1f)
+                                    .height(44.dp)
+                                    .clip(RoundedCornerShape(ControlRadius))
+                                    .background(if (on) accent else Color.Transparent)
+                                    .selectable(selected = on, role = Role.RadioButton) {
+                                        onSelect(option)
+                                        open = false
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(option.speedLabel(), style = GalleryTheme.type.meta, color = if (on) onAccent else CHROME)
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
 
+private val MENU_SURFACE = Color(0xFF0C0C0D)
+private val MENU_EDGE = Color(0xFF232326)
+
 @Composable
 private fun Pill(label: String, onClick: () -> Unit) {
-    Text(
-        label,
-        style = GalleryTheme.type.meta,
-        color = CHROME,
-        modifier = Modifier
-            .background(Color(0x59000000), RoundedCornerShape(ControlRadius))
+    Box(
+        Modifier
+            .height(24.dp)
+            .background(Color(0x73000000), RoundedCornerShape(ControlRadius))
             .clickable(onClick = onClick)
-            .padding(horizontal = 7.dp, vertical = 4.dp),
-    )
+            .padding(horizontal = 7.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = GalleryTheme.type.meta, color = CHROME)
+    }
 }
 
 internal fun Float.speedLabel() = "${toString().trimEnd('0').trimEnd('.')}×"

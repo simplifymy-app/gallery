@@ -1,5 +1,12 @@
 package app.simplifymy.gallery.feature.settings
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import app.simplifymy.gallery.ui.component.settingLabel
+import app.simplifymy.gallery.ui.component.settingHint
+import app.simplifymy.gallery.ui.component.ScreenHeader
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,8 +48,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.simplifymy.gallery.ui.component.BackAction
-import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.CheckBox
 import app.simplifymy.gallery.core.model.BarAction
 import app.simplifymy.gallery.core.model.BarLayout
@@ -82,32 +87,61 @@ fun ActionBarsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltView
             .background(colors.background)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        Row(
-            modifier = Modifier.padding(start = 12.dp, bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BackAction(onClick = onBack)
-            Text(stringResource(R.string.section_actions), style = GalleryTheme.type.title, color = colors.text)
-        }
-        Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = Spacing.screen),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
+        ScreenHeader(stringResource(R.string.section_actions), onBack)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Text(
                 stringResource(R.string.actions_hint),
-                style = GalleryTheme.type.meta,
+                style = settingHint,
                 color = colors.textMuted,
-                modifier = Modifier.padding(horizontal = Spacing.screen),
+                modifier = Modifier.padding(start = Spacing.screen, end = Spacing.screen, top = 4.dp),
             )
             Text(
                 stringResource(R.string.actions_overflow_hint),
-                style = GalleryTheme.type.meta,
+                style = settingHint,
                 color = colors.textMuted,
-                modifier = Modifier.padding(horizontal = Spacing.screen),
+                modifier = Modifier.padding(start = Spacing.screen, end = Spacing.screen, top = 8.dp),
             )
             ActionBarEditor(stringResource(R.string.setting_selection_bar), settings.selectionBar, viewModel::setSelectionBar)
             ActionBarEditor(stringResource(R.string.setting_viewer_bar), settings.viewerBar, viewModel::setViewerBar)
+            Column(
+                modifier = Modifier.padding(start = Spacing.screen, end = Spacing.screen, top = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(stringResource(R.string.setting_top_bar), style = settingLabel, color = colors.text)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(colors.surface)
+                        .border(1.dp, colors.hairline, RoundedCornerShape(6.dp)),
+                ) {
+                    TopBarRow(GalleryIcons.Heart, stringResource(R.string.action_favorite), settings.topFavorite, viewModel::setTopFavorite)
+                    TopBarRow(GalleryIcons.Info, stringResource(R.string.action_details), settings.topDetails, viewModel::setTopDetails)
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun TopBarRow(icon: ImageVector, label: String, shown: Boolean, onChange: (Boolean) -> Unit) {
+    val colors = GalleryTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(RowHeight)
+            .toggleable(value = shown, role = Role.Checkbox, onValueChange = onChange)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        CheckBox(checked = shown)
+        Icon(icon, contentDescription = null, tint = if (shown) colors.text else colors.textMuted, modifier = Modifier.iconSize(18.dp))
+        Text(
+            label,
+            style = GalleryTheme.type.body.let { it.copy(fontSize = it.fontSize * 1.07f) },
+            color = if (shown) colors.text else colors.textMuted,
+        )
     }
 }
 
@@ -146,10 +180,10 @@ private fun ActionBarEditor(title: String, layout: BarLayout, onChange: (BarLayo
     }
 
     Column(
-        modifier = Modifier.padding(horizontal = Spacing.screen, vertical = 6.dp),
+        modifier = Modifier.padding(start = Spacing.screen, end = Spacing.screen, top = 20.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(title, style = GalleryTheme.type.body, color = colors.text)
+        Text(title, style = settingLabel, color = colors.text)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -175,7 +209,9 @@ private fun ActionBarEditor(title: String, layout: BarLayout, onChange: (BarLayo
                             .graphicsLayer { translationY = if (lifted) offset else 0f }
                             .fillMaxWidth()
                             .height(RowHeight)
+                            .clip(RoundedCornerShape(6.dp))
                             .background(if (lifted) colors.surfaceAlt else colors.surface)
+                            .border(1.dp, if (lifted) colors.accent else Color.Transparent, RoundedCornerShape(6.dp))
                             .then(gestures)
                             .then(
                                 if (slot == null) Modifier
@@ -190,8 +226,8 @@ private fun ActionBarEditor(title: String, layout: BarLayout, onChange: (BarLayo
                     ) {
                         if (slot == null) {
                             Box(Modifier.weight(1f).height(1.dp).background(colors.hairline))
-                            Icon(GalleryIcons.More, contentDescription = null, tint = colors.textFaint, modifier = Modifier.iconSize(14.dp))
-                            Text(stringResource(R.string.actions_in_menu), style = GalleryTheme.type.meta, color = colors.textFaint)
+                            Icon(GalleryIcons.More, contentDescription = null, tint = colors.textMuted, modifier = Modifier.iconSize(14.dp))
+                            Text(stringResource(R.string.actions_in_menu), style = GalleryTheme.type.meta, color = colors.textMuted)
                             Box(Modifier.weight(1f).height(1.dp).background(colors.hairline))
                         } else {
                             val on = slot !in layout.hidden
@@ -199,18 +235,18 @@ private fun ActionBarEditor(title: String, layout: BarLayout, onChange: (BarLayo
                                 checked = on,
                                 modifier = Modifier.clickable { onChange(slots.toLayout(layout.hidden).shown(slot, !on)) },
                             )
-                            Icon(slot.icon, contentDescription = null, tint = if (on) colors.text else colors.textFaint, modifier = Modifier.iconSize(18.dp))
+                            Icon(slot.icon, contentDescription = null, tint = if (on) colors.text else colors.textMuted, modifier = Modifier.iconSize(18.dp))
                             Text(
                                 stringResource(slot.labelRes),
-                                style = GalleryTheme.type.body,
-                                color = if (on) colors.text else colors.textFaint,
+                                style = GalleryTheme.type.body.let { it.copy(fontSize = it.fontSize * 1.07f) },
+                                color = if (on) colors.text else colors.textMuted,
                                 modifier = Modifier.weight(1f),
                             )
                         }
                         Icon(
                             GalleryIcons.Grip,
                             contentDescription = null,
-                            tint = colors.textFaint,
+                            tint = colors.textMuted,
                             modifier = Modifier
                                 .iconSize(20.dp)
                                 .pointerInput(slot, layout) {

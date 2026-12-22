@@ -1,89 +1,91 @@
 package app.simplifymy.gallery.ui.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.simplifymy.gallery.R
+import app.simplifymy.gallery.feature.editor.ValueSlider
+import app.simplifymy.gallery.feature.editor.hueTrack
 import app.simplifymy.gallery.ui.theme.GalleryTheme
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 private val SAFE_LIGHTNESS = 0.46f..0.78f
-
-private val HUE_TRACK = Brush.horizontalGradient(
-    (0..6).map { Color.hsl(it * 60f, 0.72f, 0.62f) }
-)
 
 @Composable
 fun AccentPicker(argb: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {
     val colors = GalleryTheme.colors
     val (hue, saturation, lightness) = Color(argb).toHsl()
+    val shape = RoundedCornerShape(6.dp)
 
     fun emit(h: Float = hue, s: Float = saturation, l: Float = lightness) =
-        onChange(Color.hsl(h, s, l.coerceIn(SAFE_LIGHTNESS)).toArgb())
+        onChange(Color.hsl(h.coerceIn(0f, 360f), s.coerceIn(0f, 1f), l.coerceIn(SAFE_LIGHTNESS)).toArgb())
 
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.surface)
+            .border(1.dp, colors.hairline, shape)
+            .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 6.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Box(Modifier.size(34.dp).clip(CircleShape).background(Color(argb)))
-            Text(
-                "#%06X".format(argb and 0xFFFFFF),
-                style = GalleryTheme.type.meta,
-                color = colors.textMuted,
-            )
+            Text("#%06X".format(argb and 0xFFFFFF), style = GalleryTheme.type.meta, color = colors.textMuted)
         }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(HUE_TRACK)
+        ValueSlider(
+            label = stringResource(R.string.editor_hue),
+            value = hue.roundToInt(),
+            range = 0..360,
+            onChange = { emit(h = it.toFloat()) },
+            onStart = {},
+            onEnd = {},
+            height = 40.dp,
+            track = { hueTrack(0f, 360f) },
         )
-        Track("Hue", hue / 360f) { emit(h = it * 360f) }
-        Track("Saturation", saturation) { emit(s = it) }
-        Track("Lightness", lightness.normalize()) { emit(l = SAFE_LIGHTNESS.lerp(it)) }
+        ValueSlider(
+            label = stringResource(R.string.editor_saturation),
+            value = (saturation * 100).roundToInt(),
+            range = 0..100,
+            onChange = { emit(s = it / 100f) },
+            onStart = {},
+            onEnd = {},
+            height = 40.dp,
+        )
+        ValueSlider(
+            label = stringResource(R.string.color_lightness),
+            value = (lightness * 100).roundToInt(),
+            range = (SAFE_LIGHTNESS.start * 100).roundToInt()..(SAFE_LIGHTNESS.endInclusive * 100).roundToInt(),
+            onChange = { emit(l = it / 100f) },
+            onStart = {},
+            onEnd = {},
+            height = 40.dp,
+        )
     }
 }
-
-@Composable
-private fun Track(label: String, value: Float, onChange: (Float) -> Unit) {
-    val colors = GalleryTheme.colors
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(label, style = GalleryTheme.type.meta, color = colors.textFaint, modifier = Modifier.size(width = 66.dp, height = 16.dp))
-        Slider(
-            value = value.coerceIn(0f, 1f),
-            onValueChange = onChange,
-            modifier = Modifier.weight(1f),
-            colors = SliderDefaults.colors(
-                thumbColor = colors.accent,
-                activeTrackColor = colors.accent,
-                inactiveTrackColor = colors.surfaceAlt,
-            ),
-        )
-    }
-}
-
-private fun ClosedFloatingPointRange<Float>.lerp(t: Float) = start + (endInclusive - start) * t
-
-private fun Float.normalize() =
-    ((this - SAFE_LIGHTNESS.start) / (SAFE_LIGHTNESS.endInclusive - SAFE_LIGHTNESS.start)).coerceIn(0f, 1f)
 
 private fun Color.toHsl(): Triple<Float, Float, Float> {
     val max = max(red, max(green, blue))

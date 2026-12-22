@@ -1,66 +1,125 @@
 package app.simplifymy.gallery.feature.editor
 
 import androidx.compose.foundation.Canvas
+
 import androidx.compose.foundation.background
+
+import androidx.compose.foundation.border
+
+import androidx.compose.ui.draw.alpha
+
+import androidx.compose.foundation.layout.width
+
 import androidx.compose.foundation.clickable
+
 import androidx.compose.foundation.gestures.detectTapGestures
+
 import androidx.compose.foundation.gestures.detectTransformGestures
+
 import androidx.compose.foundation.horizontalScroll
+
 import androidx.compose.foundation.layout.Arrangement
+
 import androidx.compose.foundation.layout.Box
+
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
+
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+
 import androidx.compose.foundation.layout.offset
+
 import androidx.compose.foundation.layout.padding
+
 import androidx.compose.foundation.layout.size
+
 import androidx.compose.foundation.rememberScrollState
+
 import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.foundation.text.BasicTextField
+
 import androidx.compose.material3.Icon
+
 import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
+
 import androidx.compose.runtime.LaunchedEffect
+
 import androidx.compose.runtime.getValue
+
 import androidx.compose.runtime.remember
+
 import androidx.compose.runtime.rememberUpdatedState
+
 import androidx.compose.ui.Alignment
+
 import androidx.compose.ui.Modifier
+
 import androidx.compose.ui.draw.clip
+
 import androidx.compose.ui.focus.FocusRequester
+
 import androidx.compose.ui.focus.focusRequester
+
 import androidx.compose.ui.geometry.Offset
+
 import androidx.compose.ui.geometry.Size
+
 import androidx.compose.ui.graphics.Color
+
 import androidx.compose.ui.graphics.PathEffect
+
 import androidx.compose.ui.graphics.SolidColor
+
 import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
+
 import androidx.compose.ui.graphics.drawscope.rotate
+
 import androidx.compose.ui.input.pointer.pointerInput
+
 import androidx.compose.ui.platform.LocalDensity
+
 import androidx.compose.ui.res.stringResource
+
 import androidx.compose.ui.text.font.Font
+
 import androidx.compose.ui.text.font.FontFamily
+
 import androidx.compose.ui.text.font.FontVariation
+
 import androidx.compose.ui.text.font.FontWeight
+
 import androidx.compose.ui.unit.IntOffset
+
 import androidx.compose.ui.unit.dp
+
 import app.simplifymy.gallery.R
+
 import app.simplifymy.gallery.ui.component.GalleryIcons
+
 import app.simplifymy.gallery.ui.component.IconAction
+
 import app.simplifymy.gallery.ui.component.iconSize
+
 import app.simplifymy.gallery.ui.theme.ControlRadius
+
 import app.simplifymy.gallery.ui.theme.GalleryTheme
+
 import app.simplifymy.gallery.ui.theme.Spacing
+
 import kotlin.math.abs
+
 import kotlin.math.cos
+
 import kotlin.math.roundToInt
+
 import kotlin.math.sin
+
 
 private val EDGE = Color(0xD9EDEDEF)
 
@@ -178,28 +237,30 @@ fun TextPanel(state: EditorUiState, viewModel: EditorViewModel) {
     val layer = state.edits.texts.firstOrNull { it.id == state.selectedText }
     val focus = remember { FocusRequester() }
 
-    Column(
-        modifier = Modifier.fillMaxWidth().heightIn(min = PANEL_HEIGHT).padding(horizontal = 16.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.base)) {
+    PanelColumn {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.base),
+        ) {
             if (layer != null) {
                 BasicTextField(
                     value = layer.text,
                     onValueChange = { text -> viewModel.updateText(layer.id) { it.copy(text = text) } },
                     textStyle = GalleryTheme.type.body.copy(color = colors.text),
                     cursorBrush = SolidColor(colors.accent),
-                    maxLines = 3,
+                    singleLine = true,
                     modifier = Modifier
                         .weight(1f)
+                        .height(Spacing.hitTarget)
                         .clip(RoundedCornerShape(ControlRadius))
-                        .background(colors.surface)
-                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                        .background(colors.surfaceAlt)
+                        .border(1.dp, colors.hairline, RoundedCornerShape(ControlRadius))
                         .focusRequester(focus),
                     decorationBox = { field ->
-                        Box {
+                        Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
                             if (layer.text.isEmpty()) {
-                                Text(stringResource(R.string.text_placeholder), style = GalleryTheme.type.body, color = colors.textFaint)
+                                Text(stringResource(R.string.text_placeholder), style = GalleryTheme.type.body, color = colors.textMuted)
                             }
                             field()
                         }
@@ -214,15 +275,47 @@ fun TextPanel(state: EditorUiState, viewModel: EditorViewModel) {
                     modifier = Modifier.weight(1f),
                 )
             }
-            IconAction(GalleryIcons.Add, onClick = viewModel::addText, label = stringResource(R.string.text_add), tint = colors.accent)
+            Box(Modifier.clip(RoundedCornerShape(ControlRadius)).background(colors.surfaceAlt)) {
+                IconAction(GalleryIcons.Add, onClick = viewModel::addText, label = stringResource(R.string.text_add))
+            }
         }
-        if (layer != null) {
+        Row(
+            modifier = Modifier.padding(start = 8.dp).alpha(if (layer != null) 1f else DISABLED),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconAction(
+                when (layer?.align ?: TextAlign.Center) {
+                    TextAlign.Start -> GalleryIcons.AlignLeft
+                    TextAlign.Center -> GalleryIcons.AlignCenter
+                    TextAlign.End -> GalleryIcons.AlignRight
+                },
+                onClick = {
+                    layer?.let { current ->
+                        viewModel.updateText(current.id) { it.copy(align = TextAlign.entries[(it.align.ordinal + 1) % TextAlign.entries.size]) }
+                    }
+                },
+                label = stringResource(R.string.text_align),
+                enabled = layer != null,
+            )
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(ControlRadius))
+                    .background(if (layer?.plate == true) colors.accent.copy(alpha = SELECTED) else Color.Transparent)
+            ) {
+                IconAction(
+                    GalleryIcons.Plate,
+                    onClick = { layer?.let { current -> viewModel.updateText(current.id) { it.copy(plate = !it.plate) } } },
+                    label = stringResource(R.string.text_plate),
+                    tint = if (layer?.plate == true) colors.accent else colors.text,
+                    enabled = layer != null,
+                )
+            }
+            Box(Modifier.padding(start = 8.dp, end = 10.dp).width(1.dp).height(24.dp).background(colors.hairline))
             Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.base),
+                modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(end = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 TextFont.entries.forEach { font ->
-                    val on = font == layer.font
                     val family = remember(font) {
                         FontFamily(
                             Font(
@@ -232,45 +325,19 @@ fun TextPanel(state: EditorUiState, viewModel: EditorViewModel) {
                             )
                         )
                     }
-                    Text(
-                        font.label,
-                        style = GalleryTheme.type.label.copy(fontFamily = family),
-                        color = if (on) colors.onAccent else colors.text,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(ControlRadius))
-                            .background(if (on) colors.accent else colors.surface)
-                            .clickable { viewModel.updateText(layer.id) { it.copy(font = font) } }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    EditorChip(
+                        label = font.label,
+                        selected = layer?.font == font,
+                        onClick = { layer?.let { current -> viewModel.updateText(current.id) { it.copy(font = font) } } },
+                        style = GalleryTheme.type.body.copy(fontFamily = family),
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                INKS.forEach { ink ->
-                    SwatchDot(ink, selected = layer.color == ink, onClick = { viewModel.updateText(layer.id) { it.copy(color = ink) } }, size = 22.dp)
-                }
-                Spacer(Modifier.weight(1f))
-                IconAction(
-                    GalleryIcons.Plate,
-                    onClick = { viewModel.updateText(layer.id) { it.copy(plate = !it.plate) } },
-                    label = stringResource(R.string.text_plate),
-                    tint = if (layer.plate) colors.accent else colors.textMuted,
-                )
-                IconAction(
-                    when (layer.align) {
-                        TextAlign.Start -> GalleryIcons.AlignLeft
-                        TextAlign.Center -> GalleryIcons.AlignCenter
-                        TextAlign.End -> GalleryIcons.AlignRight
-                    },
-                    onClick = {
-                        viewModel.updateText(layer.id) {
-                            it.copy(align = TextAlign.entries[(it.align.ordinal + 1) % TextAlign.entries.size])
-                        }
-                    },
-                    label = stringResource(R.string.text_align),
-                    tint = colors.textMuted,
-                )
-            }
         }
+        InkRow(
+            selected = layer?.color ?: INKS.first(),
+            onPick = { ink -> layer?.let { current -> viewModel.updateText(current.id) { it.copy(color = ink) } } },
+            enabled = layer != null,
+        )
     }
 }

@@ -1,5 +1,8 @@
 package app.simplifymy.gallery.core.settings
 
+import app.simplifymy.gallery.core.model.PhotoPaging
+import app.simplifymy.gallery.ui.theme.Accent
+import androidx.compose.ui.graphics.toArgb
 import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
@@ -21,15 +24,13 @@ import app.simplifymy.gallery.core.model.Grouping
 import app.simplifymy.gallery.core.model.HoldSpeed
 import app.simplifymy.gallery.core.model.MediaFilter
 import app.simplifymy.gallery.core.model.ScrollDirection
-import app.simplifymy.gallery.core.model.SortKey
 import app.simplifymy.gallery.core.model.Sorting
 import app.simplifymy.gallery.core.model.asFolderSorting
-import androidx.compose.ui.graphics.toArgb
-import app.simplifymy.gallery.ui.theme.Accent
 import app.simplifymy.gallery.ui.theme.AppIcon
 import app.simplifymy.gallery.ui.theme.Contrast
 import app.simplifymy.gallery.ui.theme.CornerStyle
 import app.simplifymy.gallery.ui.theme.DetailsPlacement
+import app.simplifymy.gallery.ui.theme.RowDensity
 import app.simplifymy.gallery.ui.theme.ThumbnailSpacing
 import app.simplifymy.gallery.ui.theme.GalleryFont
 import app.simplifymy.gallery.ui.theme.TextScale
@@ -44,12 +45,13 @@ import javax.inject.Singleton
 
 data class GallerySettings(
     val themeMode: ThemeMode = ThemeMode.System,
-    val accentArgb: Int = Accent.Indigo.color.toArgb(),
     val contrast: Contrast = Contrast.Normal,
     val font: GalleryFont = GalleryFont.System,
     val textScale: TextScale = TextScale.Default,
     val corners: CornerStyle = CornerStyle.Default,
+    val accentArgb: Int = Accent.Indigo.color.toArgb(),
     val touchFeedback: Boolean = true,
+    val density: RowDensity = RowDensity.Comfortable,
     val appIcon: AppIcon = AppIcon.Carbon,
     val folderColumns: Int = 3,
     val mediaColumns: Int = 3,
@@ -74,6 +76,11 @@ data class GallerySettings(
     val panoramaForAll: Boolean = false,
     val viewerScrim: Float = 0f,
     val sharpPixels: Boolean = false,
+    val photoPaging: PhotoPaging = PhotoPaging.Swipe,
+    val barsOnPhotos: Boolean = true,
+    val barsOnVideos: Boolean = true,
+    val topFavorite: Boolean = true,
+    val topDetails: Boolean = true,
     val selectionBar: BarLayout = BarLayout.Selection,
     val viewerBar: BarLayout = BarLayout.Viewer,
     val language: Language = Language.System,
@@ -97,12 +104,13 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore("s
 
 private object Keys {
     val themeMode = stringPreferencesKey("theme_mode")
-    val accentArgb = intPreferencesKey("accent_argb")
     val contrast = stringPreferencesKey("contrast")
     val font = stringPreferencesKey("font")
     val textScale = stringPreferencesKey("text_scale")
     val corners = stringPreferencesKey("corners")
+    val accentArgb = intPreferencesKey("accent_argb")
     val touchFeedback = booleanPreferencesKey("touch_feedback")
+    val density = stringPreferencesKey("row_density")
     val appIcon = stringPreferencesKey("app_icon")
     val folderColumns = intPreferencesKey("folder_columns")
     val mediaColumns = intPreferencesKey("media_columns")
@@ -130,6 +138,11 @@ private object Keys {
     val panoramaForAll = booleanPreferencesKey("panorama_for_all")
     val viewerScrim = floatPreferencesKey("viewer_scrim")
     val sharpPixels = booleanPreferencesKey("sharp_pixels")
+    val photoPaging = stringPreferencesKey("photo_paging")
+    val barsOnPhotos = booleanPreferencesKey("bars_on_photos")
+    val barsOnVideos = booleanPreferencesKey("bars_on_videos")
+    val topFavorite = booleanPreferencesKey("top_favorite")
+    val topDetails = booleanPreferencesKey("top_details")
     val selectionBar = stringPreferencesKey("selection_bar")
     val viewerBar = stringPreferencesKey("viewer_bar")
     val language = stringPreferencesKey("language")
@@ -155,12 +168,13 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val inheritedFolderSorting = sorting.asFolderSorting()
         GallerySettings(
             themeMode = p.enum(Keys.themeMode, defaults.themeMode),
-            accentArgb = p[Keys.accentArgb] ?: defaults.accentArgb,
             contrast = p.enum(Keys.contrast, defaults.contrast),
             font = p.enum(Keys.font, defaults.font),
             textScale = p.enum(Keys.textScale, defaults.textScale),
             corners = p.enum(Keys.corners, defaults.corners),
+            accentArgb = p[Keys.accentArgb] ?: defaults.accentArgb,
             touchFeedback = p[Keys.touchFeedback] ?: defaults.touchFeedback,
+            density = p.enum(Keys.density, defaults.density),
             appIcon = p.enum(Keys.appIcon, defaults.appIcon),
             folderColumns = p[Keys.folderColumns] ?: defaults.folderColumns,
             mediaColumns = p[Keys.mediaColumns] ?: defaults.mediaColumns,
@@ -188,6 +202,11 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             panoramaForAll = p[Keys.panoramaForAll] ?: defaults.panoramaForAll,
             viewerScrim = (p[Keys.viewerScrim] ?: defaults.viewerScrim).coerceIn(0f, 1f),
             sharpPixels = p[Keys.sharpPixels] ?: defaults.sharpPixels,
+            photoPaging = p.enum(Keys.photoPaging, defaults.photoPaging),
+            barsOnPhotos = p[Keys.barsOnPhotos] ?: defaults.barsOnPhotos,
+            barsOnVideos = p[Keys.barsOnVideos] ?: defaults.barsOnVideos,
+            topFavorite = p[Keys.topFavorite] ?: defaults.topFavorite,
+            topDetails = p[Keys.topDetails] ?: defaults.topDetails,
             selectionBar = BarLayout.decode(
                 p[Keys.selectionBar],
                 defaults.selectionBar.shown(BarAction.CopyPath, p[Keys.copyPathAction] == true),
@@ -200,12 +219,13 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     }
 
     suspend fun setThemeMode(value: ThemeMode) = put(Keys.themeMode, value.name)
-    suspend fun setAccent(argb: Int) = put(Keys.accentArgb, argb)
     suspend fun setContrast(value: Contrast) = put(Keys.contrast, value.name)
     suspend fun setFont(value: GalleryFont) = put(Keys.font, value.name)
     suspend fun setTextScale(value: TextScale) = put(Keys.textScale, value.name)
     suspend fun setCorners(value: CornerStyle) = put(Keys.corners, value.name)
+    suspend fun setAccent(argb: Int) = put(Keys.accentArgb, argb)
     suspend fun setTouchFeedback(value: Boolean) = put(Keys.touchFeedback, value)
+    suspend fun setDensity(value: RowDensity) = put(Keys.density, value.name)
     suspend fun setAppIcon(value: AppIcon) = put(Keys.appIcon, value.name)
     suspend fun setFolderColumns(value: Int) = put(Keys.folderColumns, value)
     suspend fun setMediaColumns(value: Int) = put(Keys.mediaColumns, value)
@@ -228,6 +248,11 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setPanoramaForAll(value: Boolean) = put(Keys.panoramaForAll, value)
     suspend fun setViewerScrim(value: Float) = put(Keys.viewerScrim, value.coerceIn(0f, 1f))
     suspend fun setSharpPixels(value: Boolean) = put(Keys.sharpPixels, value)
+    suspend fun setPhotoPaging(value: PhotoPaging) = put(Keys.photoPaging, value.name)
+    suspend fun setBarsOnPhotos(value: Boolean) = put(Keys.barsOnPhotos, value)
+    suspend fun setBarsOnVideos(value: Boolean) = put(Keys.barsOnVideos, value)
+    suspend fun setTopFavorite(value: Boolean) = put(Keys.topFavorite, value)
+    suspend fun setTopDetails(value: Boolean) = put(Keys.topDetails, value)
     suspend fun setSelectionBar(value: BarLayout) = put(Keys.selectionBar, value.encode())
     suspend fun setViewerBar(value: BarLayout) = put(Keys.viewerBar, value.encode())
     suspend fun setDateFormat(value: DateFormat) = put(Keys.dateFormat, value.name)

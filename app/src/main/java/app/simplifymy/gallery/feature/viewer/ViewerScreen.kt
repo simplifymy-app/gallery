@@ -1,5 +1,7 @@
 package app.simplifymy.gallery.feature.viewer
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.wrapContentSize
 import app.simplifymy.gallery.core.model.HoldSpeed
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.core.model.BarAction
@@ -37,7 +39,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -90,7 +91,6 @@ import app.simplifymy.gallery.feature.files.FileActions
 import app.simplifymy.gallery.feature.vault.MoveToPrivate
 import app.simplifymy.gallery.ui.formatSize
 import app.simplifymy.gallery.ui.theme.GalleryTheme
-import app.simplifymy.gallery.ui.theme.Spacing
 import me.saket.telephoto.zoomable.coil3.coil
 import me.saket.telephoto.zoomable.ZoomableImage
 import me.saket.telephoto.zoomable.ZoomableImageSource
@@ -115,7 +115,6 @@ import me.saket.telephoto.zoomable.rememberZoomableState
 import kotlin.math.max
 import kotlin.math.min
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 internal val CHROME_TEXT = Color(0xFFEDEDEF)
 private val TOP_TINT = Color(0xAE000000)
@@ -139,6 +138,7 @@ internal fun bottomScrim(strength: Float) = Brush.verticalGradient(
 fun ViewerScreen(
     onBack: () -> Unit,
     onEdit: (Medium) -> Unit,
+    onViewed: (Long) -> Unit = {},
     viewModel: ViewerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -176,8 +176,15 @@ fun ViewerScreen(
     val panorama = rememberPanoramaMode(current.uri, current.type == MediaType.Video, state.panoramaForAll)
     val sphere = panorama.sphere
     val locked by rememberUpdatedState(zoomed || sphere != null)
+    val video = current.type == MediaType.Video
+    var openedVideo by remember { mutableStateOf<Boolean?>(null) }
+    if (openedVideo != video) {
+        openedVideo = video
+        chrome = if (video) state.barsOnVideos else state.barsOnPhotos
+    }
 
     LaunchedEffect(current.id) {
+        onViewed(current.id)
         zoomed = false
         viewModel.loadDetails(current)
     }
@@ -204,7 +211,7 @@ fun ViewerScreen(
         HorizontalPager(
             state = pagerState,
             key = { page -> state.media[page].id },
-            userScrollEnabled = sphere == null,
+            userScrollEnabled = sphere == null && (video || state.paging.swipes),
             modifier = Modifier.fillMaxSize().graphicsLayer {
                 translationY = pull.value
                 val shrink = 1f - (pull.value / size.height).coerceIn(0f, 1f) * 0.3f
@@ -248,7 +255,16 @@ fun ViewerScreen(
                         snapshotFlow { (zoom.zoomableState.zoomFraction ?: 0f) > 0.01f }.collect { zoomed = it }
                     }
                 }
-                ZoomablePhoto(medium.uri, zoom, state.sharpPixels, onClick = { chrome = !chrome })
+                ZoomablePhoto(medium.uri, zoom, state.sharpPixels, onClick = { x ->
+                    val target = when {
+                        !state.paging.taps || zoomed -> page
+                        x < TAP_EDGE -> page - 1
+                        x > 1f - TAP_EDGE -> page + 1
+                        else -> page
+                    }
+                    if (target != page && target in state.media.indices) scope.launch { pagerState.animateScrollToPage(target) }
+                    else chrome = !chrome
+                })
             }
         }
 
@@ -264,6 +280,8 @@ fun ViewerScreen(
                 panorama = panorama.available,
                 panoramaOn = sphere != null,
                 scrim = state.scrim,
+                favorite = state.topFavorite,
+                details = state.topDetails,
                 onTogglePanorama = panorama.toggle,
                 onBack = onBack,
                 onToggleFavorite = { viewModel.toggleFavorite(current) },
@@ -417,12 +435,13 @@ private fun PanoramaToggle(on: Boolean, onToggle: () -> Unit) {
     )
 }
 
+private const val TAP_EDGE = 0.25f
 private const val MAX_ZOOM_OF_PIXELS = 2f
 private const val MAX_ZOOM_OF_SCREEN = 6f
 private const val DOUBLE_TAP_ZOOM_OF_SCREEN = 2f
 
 @Composable
-internal fun ZoomablePhoto(model: Any, state: ZoomableImageState, sharpPixels: Boolean, onClick: () -> Unit) {
+internal fun ZoomablePhoto(model: Any, state: ZoomableImageState, sharpPixels: Boolean, onClick: (Float) -> Unit) {
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val doubleTap = remember { FillScreenOnDoubleTap { viewport } }
     val pixelArt = if (sharpPixels) rememberPixelArt(model) else null
@@ -432,7 +451,7 @@ internal fun ZoomablePhoto(model: Any, state: ZoomableImageState, sharpPixels: B
         contentDescription = null,
         state = state,
         modifier = Modifier.fillMaxSize().onSizeChanged { viewport = it },
-        onClick = { onClick() },
+        onClick = { onClick(if (viewport.width > 0) it.x / viewport.width else 0.5f) },
         onDoubleClick = doubleTap,
     )
 }
@@ -545,6 +564,8 @@ private fun TopChrome(
     panorama: Boolean,
     panoramaOn: Boolean,
     scrim: Float,
+    favorite: Boolean,
+    details: Boolean,
     onTogglePanorama: () -> Unit,
     onBack: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -572,22 +593,26 @@ private fun TopChrome(
             Text(
                 "${dateLabel(taken)} · ${timeLabel(taken)}",
                 style = GalleryTheme.type.meta,
-                color = CHROME_TEXT.copy(alpha = 0.62f),
+                color = CHROME_TEXT.copy(alpha = 0.72f),
             )
         }
         if (panorama) PanoramaToggle(panoramaOn, onTogglePanorama)
-        IconAction(
-            GalleryIcons.Heart,
-            onClick = onToggleFavorite,
-            tint = if (medium.isFavorite) accent else CHROME_TEXT,
-            label = stringResource(R.string.action_favorite),
-        )
-        IconAction(
-            GalleryIcons.Info,
-            onClick = onToggleInfo,
-            tint = if (infoOpen) accent else CHROME_TEXT,
-            label = stringResource(R.string.details_title),
-        )
+        if (favorite) {
+            IconAction(
+                GalleryIcons.Heart,
+                onClick = onToggleFavorite,
+                tint = if (medium.isFavorite) accent else CHROME_TEXT,
+                label = stringResource(R.string.action_favorite),
+            )
+        }
+        if (details) {
+            IconAction(
+                GalleryIcons.Info,
+                onClick = onToggleInfo,
+                tint = if (infoOpen) accent else CHROME_TEXT,
+                label = stringResource(R.string.details_title),
+            )
+        }
     }
 }
 
@@ -619,15 +644,20 @@ private fun DetailsPanel(medium: Medium, details: MediaDetails, onClose: () -> U
             Text(
                 stringResource(R.string.details_title),
                 style = GalleryTheme.type.section,
-                color = CHROME_TEXT.copy(alpha = 0.5f),
+                color = CHROME_TEXT.copy(alpha = 0.7f),
                 modifier = Modifier.weight(1f),
             )
-            Icon(
-                GalleryIcons.Close,
-                contentDescription = null,
-                tint = CHROME_TEXT.copy(alpha = 0.5f),
-                modifier = Modifier.iconSize(16.dp).clickable(onClick = onClose),
-            )
+            Box(
+                Modifier
+                    .size(16.dp)
+                    .wrapContentSize(unbounded = true)
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .clickable(onClickLabel = stringResource(R.string.action_close), onClick = onClose),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(GalleryIcons.Close, contentDescription = null, tint = CHROME_TEXT, modifier = Modifier.iconSize(16.dp))
+            }
         }
         DetailRow(stringResource(R.string.details_size), formatSize(medium.size))
         details.dimensions?.let { DetailRow(stringResource(R.string.details_dimensions), it) }
@@ -639,9 +669,9 @@ private fun DetailsPanel(medium: Medium, details: MediaDetails, onClose: () -> U
 
 @Composable
 private fun DetailRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = GalleryTheme.type.body, color = CHROME_TEXT.copy(alpha = 0.55f))
-        Text(value, style = GalleryTheme.type.meta, color = CHROME_TEXT)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(label, style = GalleryTheme.type.body, color = CHROME_TEXT.copy(alpha = 0.7f), modifier = Modifier.weight(1f))
+        Text(value, style = GalleryTheme.type.meta, color = CHROME_TEXT, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

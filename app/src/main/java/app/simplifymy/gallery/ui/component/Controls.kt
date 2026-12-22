@@ -1,5 +1,12 @@
 package app.simplifymy.gallery.ui.component
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.rotate
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -163,31 +170,36 @@ fun <T> SegmentedPicker(
     selected: T,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
+    fill: Boolean = false,
     label: @Composable (T) -> String = { it.toString() },
 ) {
     val colors = GalleryTheme.colors
+    val shape = RoundedCornerShape(ControlRadius)
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(5.dp))
-            .background(colors.surface)
-            .padding(2.dp),
+            .clip(shape)
+            .background(colors.surfaceAlt)
+            .border(1.dp, colors.hairline, shape)
+            .padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         options.forEach { option ->
             val on = option == selected
             Box(
                 modifier = Modifier
-                    .sizeIn(minWidth = 28.dp, minHeight = 28.dp)
-                    .clip(RoundedCornerShape(ControlRadius))
+                    .then(if (fill) Modifier.weight(1f) else Modifier)
+                    .sizeIn(minWidth = 34.dp, minHeight = 30.dp)
+                    .clip(shape)
                     .background(if (on) colors.accent else Color.Transparent)
-                    .clickable { onSelect(option) }
-                    .padding(horizontal = 9.dp),
+                    .selectable(selected = on, role = Role.RadioButton) { onSelect(option) }
+                    .padding(horizontal = if (fill) 2.dp else 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     centeredArrows(label(option)),
-                    style = GalleryTheme.type.label,
+                    style = GalleryTheme.type.body.copy(fontWeight = FontWeight.Medium),
                     color = if (on) colors.onAccent else colors.textMuted,
+                    maxLines = 1,
                 )
             }
         }
@@ -203,31 +215,97 @@ private fun centeredArrows(text: String): AnnotatedString = buildAnnotatedString
     }
 }
 
+val settingLabel: TextStyle
+    @Composable get() = GalleryTheme.type.body.let { it.copy(fontSize = it.fontSize * 1.11f) }
+
+val settingHint: TextStyle
+    @Composable get() = GalleryTheme.type.body.let { it.copy(fontSize = it.fontSize * 0.96f) }
+
 @Composable
-fun ToggleRow(label: String, hint: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+fun SettingRow(
+    label: String,
+    modifier: Modifier = Modifier,
+    hint: String? = null,
+    trailing: @Composable () -> Unit = {},
+) {
     val colors = GalleryTheme.colors
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clickable { onChange(!checked) }
-            .padding(horizontal = Spacing.screen, vertical = 9.dp),
+            .heightIn(min = GalleryTheme.density.rowHeight)
+            .padding(horizontal = Spacing.screen, vertical = GalleryTheme.density.rowPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(label, style = GalleryTheme.type.body, color = colors.text)
-            if (hint != null) Text(hint, style = GalleryTheme.type.meta, color = colors.textFaint)
+            Text(label, style = settingLabel, color = colors.text)
+            if (hint != null) Text(hint, style = settingHint, color = colors.textMuted, modifier = Modifier.padding(top = 2.dp))
         }
+        trailing()
+    }
+}
+
+@Composable
+fun ToggleRow(label: String, hint: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val colors = GalleryTheme.colors
+    SettingRow(
+        label = label,
+        hint = hint,
+        modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+    ) {
         Box(
             modifier = Modifier
-                .size(width = 40.dp, height = 23.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .size(width = 44.dp, height = 26.dp)
+                .clip(CircleShape)
                 .background(if (checked) colors.accent else colors.surfaceAlt)
-                .padding(2.5.dp),
+                .border(1.dp, if (checked) colors.accent else colors.hairline, CircleShape)
+                .padding(3.dp),
             contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
         ) {
-            Box(Modifier.size(18.dp).clip(CircleShape).background(if (checked) colors.onAccent else colors.textFaint))
+            Box(Modifier.size(20.dp).clip(CircleShape).background(if (checked) colors.onAccent else colors.textMuted))
         }
+    }
+}
+
+@Composable
+fun LinkRow(label: String, onClick: () -> Unit, hint: String? = null, value: String? = null, leading: ImageVector? = null) {
+    val colors = GalleryTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = GalleryTheme.density.rowHeight + if (leading != null) 12.dp else 0.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = Spacing.screen, vertical = GalleryTheme.density.rowPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        if (leading != null) {
+            Box(
+                Modifier.size(40.dp).clip(RoundedCornerShape(ControlRadius)).background(colors.accent.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(leading, contentDescription = null, tint = colors.accent, modifier = Modifier.iconSize(20.dp))
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Text(label, style = settingLabel, color = colors.text)
+            if (hint != null) Text(hint, style = settingHint, color = colors.textMuted, modifier = Modifier.padding(top = 2.dp))
+        }
+        if (value != null) Text(value, style = GalleryTheme.type.meta, color = colors.textMuted)
+        Icon(GalleryIcons.Chevron, contentDescription = null, tint = colors.textMuted, modifier = Modifier.iconSize(16.dp).rotate(-90f))
+    }
+}
+
+@Composable
+fun ScreenHeader(title: String, onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(56.dp).padding(start = 4.dp, end = Spacing.screen),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        BackAction(onClick = onBack)
+        Text(title, style = GalleryTheme.type.title, color = GalleryTheme.colors.text, maxLines = 1, modifier = Modifier.weight(1f))
+        trailing()
     }
 }
 
@@ -237,21 +315,14 @@ fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
         Text(
             title.uppercase(),
             style = GalleryTheme.type.section,
-            color = GalleryTheme.colors.textFaint,
-            modifier = Modifier.padding(horizontal = Spacing.screen, vertical = 8.dp),
+            color = GalleryTheme.colors.textMuted,
+            modifier = Modifier.padding(start = Spacing.screen, end = Spacing.screen, top = GalleryTheme.density.sectionGap, bottom = 4.dp),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+        content()
     }
 }
 
 @Composable
-fun PickerRow(label: String, control: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screen, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(label, style = GalleryTheme.type.body, color = GalleryTheme.colors.text, modifier = Modifier.weight(1f))
-        control()
-    }
+fun PickerRow(label: String, hint: String? = null, control: @Composable () -> Unit) {
+    SettingRow(label = label, hint = hint, trailing = control)
 }

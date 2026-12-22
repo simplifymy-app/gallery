@@ -39,11 +39,10 @@ enum class EffectTab(@StringRes val labelRes: Int, val kind: EffectKind?) {
 }
 
 enum class CameraTab(@StringRes val labelRes: Int) {
-    Film(R.string.camera_film),
+    Strength(R.string.editor_intensity),
     Glare(R.string.camera_glare),
     Grain(R.string.editor_grain),
     Fade(R.string.editor_fade),
-    Date(R.string.effect_date),
 }
 
 data class EditorUiState(
@@ -53,21 +52,24 @@ data class EditorUiState(
     val thumb: Bitmap? = null,
     val presetThumbs: Map<Preset, Bitmap> = emptyMap(),
     val cameraThumbs: Map<Camera, Bitmap> = emptyMap(),
+    val stockThumbs: Map<FilmStock, Bitmap> = emptyMap(),
     val tab: EditorTab = EditorTab.Presets,
-    val tool: EditorTool? = null,
     val pack: PresetPack? = null,
+    val group: AdjustGroup = AdjustGroup.Light,
     val adjustment: Adjustment = Adjustment.Exposure,
-    val cropMode: CropMode = CropMode.Crop,
-    val curvesMode: CurvesMode = CurvesMode.Curves,
+    val perspective: Boolean = false,
     val channel: CurveChannel = CurveChannel.Rgb,
     val band: HueBand = HueBand.Orange,
+    val shadowTone: Boolean = false,
     val effectTab: EffectTab = EffectTab.Leak,
-    val cameraTab: CameraTab = CameraTab.Film,
+    val cameraOpen: Boolean = false,
+    val cameraTab: CameraTab = CameraTab.Strength,
     val markup: MarkupTool = MarkupTool.Pen,
+    val shape: MarkupTool = MarkupTool.Arrow,
     val selectedText: Long? = null,
     val edits: PhotoEdits = PhotoEdits(),
-    val ink: Int = INKS.first(),
-    val nib: Float = NIBS[1],
+    val ink: Int = INKS[2],
+    val nib: Float = NIB_DEFAULT,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
     val comparing: Boolean = false,
@@ -76,7 +78,7 @@ data class EditorUiState(
     val finished: Boolean = false,
     @StringRes val notice: Int? = null,
 ) {
-    val changed: Boolean get() = edits != PhotoEdits()
+    val changed: Boolean get() = edits.copy(texts = edits.texts.filter { it.text.isNotBlank() }) != PhotoEdits()
     val date: Long get() = medium?.dateTaken?.takeIf { it > 0 } ?: System.currentTimeMillis()
 }
 
@@ -91,7 +93,7 @@ class EditorViewModel @Inject constructor(
     private val route = savedStateHandle.toRoute<Editor>()
     private val history = EditHistory<PhotoEdits>()
     private var gestureStart: PhotoEdits? = null
-    private var toolStart: PhotoEdits? = null
+    private var typing: Long? = null
     private val _state = MutableStateFlow(EditorUiState())
     val state: StateFlow<EditorUiState> = _state.asStateFlow()
     val fonts = EditorFonts(context)
@@ -137,73 +139,87 @@ class EditorViewModel @Inject constructor(
     }
 
     fun pickTab(tab: EditorTab) {
-        when (tab) {
-            EditorTab.Crop -> openTool(EditorTool.Crop)
-            EditorTab.Markup -> openTool(EditorTool.Markup)
-            EditorTab.Text -> {
-                openTool(EditorTool.Text)
-                if (_state.value.edits.texts.isEmpty()) addText()
-            }
-            else -> _state.update { it.copy(tab = tab, comparing = false) }
+        val leaving = _state.value.tab
+        if (leaving == tab) return
+        if (leaving == EditorTab.Text) dropBlankTexts()
+        _state.update { it.copy(tab = tab, comparing = false, cameraOpen = false, selectedText = null) }
+        if (tab == EditorTab.Text) {
+            _state.value.edits.texts.lastOrNull()?.let { selectText(it.id) } ?: addText(recorded = false)
         }
     }
 
+    private fun dropBlankTexts() = _state.update { state ->
+        state.copy(edits = state.edits.copy(texts = state.edits.texts.filter { it.text.isNotBlank() }))
+    }
+
     fun pickPack(pack: PresetPack?) = _state.update { it.copy(pack = pack) }
+    fun pickGroup(group: AdjustGroup) = _state.update { state ->
+        val adjustment = state.adjustment.takeIf { it.group == group } ?: group.adjustments.firstOrNull() ?: state.adjustment
+        state.copy(group = group, adjustment = adjustment)
+    }
     fun pickAdjustmentTool(adjustment: Adjustment) = _state.update { it.copy(adjustment = adjustment) }
-    fun pickCropMode(mode: CropMode) = _state.update { it.copy(cropMode = mode) }
-    fun pickCurvesMode(mode: CurvesMode) = _state.update { it.copy(curvesMode = mode) }
+    fun togglePerspective() = _state.update { it.copy(perspective = !it.perspective) }
     fun pickChannel(channel: CurveChannel) = _state.update { it.copy(channel = channel) }
     fun pickBand(band: HueBand) = _state.update { it.copy(band = band) }
+    fun pickTone(shadows: Boolean) = _state.update { it.copy(shadowTone = shadows) }
     fun pickEffectTab(tab: EffectTab) = _state.update { it.copy(effectTab = tab) }
     fun pickCameraTab(tab: CameraTab) = _state.update { it.copy(cameraTab = tab) }
-    fun pickMarkup(tool: MarkupTool) = _state.update { it.copy(markup = tool) }
+    fun closeCamera() = _state.update { it.copy(cameraOpen = false) }
+    fun pickMarkup(tool: MarkupTool) = _state.update { it.copy(markup = tool, shape = if (tool.shape) tool else it.shape) }
     fun pickInk(color: Int) = _state.update { it.copy(ink = color) }
     fun pickNib(width: Float) = _state.update { it.copy(nib = width) }
     fun compare(on: Boolean) = _state.update { it.copy(comparing = on) }
 
-    fun openCurves(mode: CurvesMode) {
-        _state.update { it.copy(curvesMode = mode) }
-        openTool(EditorTool.Curves)
-    }
-
-    fun openTool(tool: EditorTool) {
-        if (_state.value.tool != null) return
-        toolStart = _state.value.edits
-        gestureStart = null
-        _state.update { it.copy(tool = tool, comparing = false, closeMenu = false) }
-    }
-
-    fun cancelTool() {
-        val start = toolStart ?: return
-        toolStart = null
-        _state.update { it.copy(tool = null, edits = start, selectedText = null).withHistory() }
-    }
-
-    fun finishTool() {
-        val start = toolStart ?: return
-        toolStart = null
-        _state.update { state ->
-            val kept = state.edits.copy(texts = state.edits.texts.filter { it.text.isNotBlank() })
-            if (start != kept) history.record(start)
-            state.copy(tool = null, selectedText = null, edits = kept).withHistory()
+    fun resetTab() {
+        val state = _state.value
+        when (state.tab) {
+            EditorTab.Presets -> edit { edits ->
+                val camera = edits.camera
+                when {
+                    state.cameraOpen && camera != null -> edits.copy(cameraSettings = camera.defaults(), dateStamp = null)
+                    state.pack == PresetPack.Cameras -> edits.copy(camera = null, cameraSettings = CameraSettings())
+                    else -> edits.copy(preset = null, presetAmount = PhotoEdits().presetAmount)
+                }
+            }
+            EditorTab.Adjust -> edit { edits ->
+                when (state.group) {
+                    AdjustGroup.Curve -> edits.copy(curves = emptyMap())
+                    AdjustGroup.Mix -> edits.copy(hsl = emptyMap())
+                    AdjustGroup.Split -> edits.copy(split = SplitTone())
+                    else -> edits.copy(adjustments = edits.adjustments.filterKeys { it.group != state.group })
+                }
+            }
+            EditorTab.Effects -> edit { it.copy(effects = emptyMap(), dateStamp = null) }
+            EditorTab.Text -> state.selectedText?.let { id ->
+                edit { edits -> edits.copy(texts = edits.texts.map { if (it.id == id) TextLayer(id = it.id, text = it.text) else it }) }
+            }
+            EditorTab.Crop -> resetGeometry()
+            EditorTab.Markup -> clearStrokes()
         }
     }
 
-    fun resetTool() = edit { edits ->
-        when (_state.value.tool) {
-            EditorTool.Crop -> edits.withGeometry(PhotoEdits()).copy(strokes = edits.strokes)
-            EditorTool.Curves -> edits.copy(curves = emptyMap(), hsl = emptyMap(), split = SplitTone())
-            EditorTool.Camera -> edits.camera?.let { edits.copy(cameraSettings = it.defaults()) } ?: edits
-            EditorTool.Markup, EditorTool.Text, null -> edits
-        }
-    }
+    fun resetGeometry() = edit { it.withGeometry(PhotoEdits()).copy(strokes = it.strokes) }
 
     fun pickPreset(preset: Preset?) = edit { it.copy(preset = preset) }
     fun setPresetAmount(amount: Int) = edit { it.copy(presetAmount = amount.coerceIn(0, 100)) }
 
     fun pickCamera(camera: Camera?) {
-        if (camera != null && camera == _state.value.edits.camera) return openTool(EditorTool.Camera)
+        if (camera != null && camera == _state.value.edits.camera) return openCamera(camera)
         edit { it.copy(camera = camera, cameraSettings = camera?.defaults() ?: CameraSettings()) }
+    }
+
+    private fun openCamera(camera: Camera) {
+        _state.update { it.copy(cameraOpen = true, stockThumbs = emptyMap()) }
+        val thumb = _state.value.thumb ?: return
+        viewModelScope.launch {
+            val stocks = withContext(Dispatchers.Default) {
+                FilmStock.entries.associateWith { stock ->
+                    val settings = camera.defaults().copy(stock = stock.ordinal)
+                    renderPreview(thumb, PhotoEdits(camera = camera, cameraSettings = settings).grading)
+                }
+            }
+            _state.update { it.copy(stockThumbs = stocks) }
+        }
     }
 
     fun updateCamera(block: (CameraSettings) -> CameraSettings) =
@@ -230,11 +246,7 @@ class EditorViewModel @Inject constructor(
     fun setCrop(crop: Rect) = edit { it.copy(crop = crop) }
     fun setAdjustment(adjustment: Adjustment, value: Int) = edit { it.with(adjustment, value) }
 
-    fun resetAdjustments() =
-        edit { it.copy(adjustments = emptyMap(), curves = emptyMap(), hsl = emptyMap(), split = SplitTone()) }
-
     fun addStroke(stroke: Stroke) = edit { it.copy(strokes = it.strokes + stroke) }
-    fun undoStroke() = edit { it.copy(strokes = it.strokes.dropLast(1)) }
     fun clearStrokes() = edit { it.copy(strokes = emptyList()) }
 
     fun erase(at: Offset, radius: Float) = edit { edits ->
@@ -265,16 +277,25 @@ class EditorViewModel @Inject constructor(
     fun moveCorner(corner: Int, to: Offset) = edit { it.copy(quad = movedCorner(it.quad, corner, to)) }
     fun resetPerspective() = edit { it.copy(quad = FULL_QUAD) }
 
-    fun addText() {
-        val layer = TextLayer(id = System.nanoTime(), color = _state.value.ink)
-        edit { it.copy(texts = it.texts + layer) }
+    fun addText(recorded: Boolean = true) {
+        val layer = TextLayer(id = System.nanoTime(), color = INKS.first())
+        if (recorded) edit { it.copy(texts = it.texts + layer) }
+        else _state.update { it.copy(edits = it.edits.copy(texts = it.edits.texts + layer)) }
         _state.update { it.copy(selectedText = layer.id) }
     }
 
-    fun selectText(id: Long?) = _state.update { it.copy(selectedText = id) }
+    fun selectText(id: Long?) {
+        typing = null
+        _state.update { it.copy(selectedText = id) }
+    }
 
-    fun updateText(id: Long, block: (TextLayer) -> TextLayer) = edit { edits ->
-        edits.copy(texts = edits.texts.map { if (it.id == id) block(it) else it })
+    fun updateText(id: Long, block: (TextLayer) -> TextLayer) {
+        val before = _state.value.edits
+        val after = before.copy(texts = before.texts.map { if (it.id == id) block(it) else it })
+        if (after == before) return
+        if (gestureStart == null && typing != id) history.record(before)
+        typing = id
+        _state.update { it.copy(edits = after).withHistory() }
     }
 
     fun deleteText(id: Long) {
@@ -292,28 +313,31 @@ class EditorViewModel @Inject constructor(
     fun reset() = edit { PhotoEdits() }
 
     fun beginGesture() {
-        if (toolStart == null && gestureStart == null) gestureStart = _state.value.edits
+        if (gestureStart == null) gestureStart = _state.value.edits
     }
 
     fun endGesture() {
         val start = gestureStart ?: return
         gestureStart = null
+        typing = null
         if (start != _state.value.edits) history.record(start)
         _state.update { it.withHistory() }
     }
 
     fun undo() = _state.update { state ->
+        typing = null
         val previous = history.undo(state.edits) ?: return@update state
         state.copy(edits = previous).withHistory()
     }
 
     fun redo() = _state.update { state ->
+        typing = null
         val next = history.redo(state.edits) ?: return@update state
         state.copy(edits = next).withHistory()
     }
 
     fun requestClose() {
-        if (_state.value.tool != null) return cancelTool()
+        if (_state.value.cameraOpen) return closeCamera()
         _state.update {
             if (it.changed && !it.saving) it.copy(closeMenu = true) else it.copy(finished = true)
         }
@@ -326,13 +350,14 @@ class EditorViewModel @Inject constructor(
         val current = _state.value
         val medium = current.medium ?: return
         if (current.saving || current.original == null) return
+        val edits = current.edits.copy(texts = current.edits.texts.filter { it.text.isNotBlank() })
         _state.update { it.copy(saving = true, closeMenu = false, notice = null) }
         viewModelScope.launch {
             val place = runCatching {
                 val full = withContext(Dispatchers.IO) {
                     decodePhoto(context.contentResolver, medium.uri, EXPORT_PIXELS)
                 }
-                val bitmap = withContext(Dispatchers.Default) { render(full, current.edits, current.date, fonts) }
+                val bitmap = withContext(Dispatchers.Default) { render(full, edits, current.date, fonts) }
                 full.recycle()
                 writer.saveCopy(medium, bitmap).also { bitmap.recycle() }
             }.getOrNull()
@@ -352,7 +377,8 @@ class EditorViewModel @Inject constructor(
         val before = _state.value.edits
         val after = block(before)
         if (after == before) return
-        if (gestureStart == null && toolStart == null) history.record(before)
+        typing = null
+        if (gestureStart == null) history.record(before)
         _state.update { it.copy(edits = after).withHistory() }
     }
 

@@ -122,6 +122,7 @@ class GalleryE2eTest {
         awaitGone(MediaSeed.FOLDER)
 
         openSettings()
+        openLibrarySettings()
         tapInSettings(str(R.string.setting_ignored))
         awaitText(str(R.string.ignored_hint, 1))
         compose.onNodeWithText(MediaSeed.FOLDER).performClick()
@@ -265,7 +266,9 @@ class GalleryE2eTest {
     @Test
     fun settingsOfferGlobalSortingIncludingContentType() {
         openSettings()
-        awaitText(str(R.string.setting_sort_folders))
+        openLibrarySettings()
+        compose.onNodeWithText(str(R.string.tab_photos)).performClick()
+        awaitText(str(R.string.setting_group_by))
         compose.onAllNodesWithText(str(R.string.sort_date_taken)).onFirst().performScrollTo().performClick()
         awaitText(str(R.string.sort_type))
         compose.onNodeWithText(str(R.string.sort_type)).assertIsDisplayed()
@@ -274,8 +277,8 @@ class GalleryE2eTest {
     @Test
     fun settingsShowALiveFolderPreview() {
         openSettings()
-        awaitText(str(R.string.preview_label))
-        compose.onNodeWithText(str(R.string.preview_label)).performScrollTo().assertIsDisplayed()
+        openLibrarySettings()
+        compose.onNodeWithText(str(R.string.preview_label)).assertIsDisplayed()
     }
 
     @Test
@@ -318,12 +321,10 @@ class GalleryE2eTest {
     fun aPresetAndAPortraitCropAreSavedAtFourByFive() {
         openEditorOnFirstPhoto()
         compose.onNodeWithText(str(R.string.preset_golden)).performScrollTo().performClick()
-        awaitText(str(R.string.editor_intensity))
+        awaitDescription(str(R.string.editor_intensity))
         compose.onNodeWithText(str(R.string.editor_crop)).performClick()
-        awaitText(str(R.string.editor_straighten))
+        awaitText(str(R.string.crop_skew))
         compose.onNodeWithText("4:5").performClick()
-        compose.onNodeWithText(str(R.string.action_done)).performClick()
-        awaitText(str(R.string.editor_presets))
         compose.onNodeWithText(str(R.string.action_save)).performClick()
         compose.waitUntil(TIMEOUT) { MediaSeed.count(context, "%_edited_%") == 1 }
         val (width, height) = MediaSeed.editedSize(context)
@@ -331,14 +332,14 @@ class GalleryE2eTest {
     }
 
     @Test
-    fun cancellingTheCropToolKeepsTheOriginalFrame() {
+    fun undoingTheCropStepsBackToTheOriginalFrame() {
         openEditorOnFirstPhoto()
         compose.onNodeWithText(str(R.string.editor_crop)).performClick()
-        awaitText(str(R.string.editor_straighten))
+        awaitText(str(R.string.crop_skew))
         compose.onNodeWithText("1:1").performClick()
-        compose.onNodeWithContentDescription(str(R.string.action_rotate_right)).performClick()
-        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        awaitText(str(R.string.editor_presets))
+        compose.onNodeWithText(str(R.string.crop_right)).performClick()
+        compose.onNodeWithContentDescription(str(R.string.action_undo)).performClick()
+        compose.onNodeWithContentDescription(str(R.string.action_undo)).performClick()
         compose.onNodeWithContentDescription(str(R.string.action_undo)).assertIsNotEnabled()
     }
 
@@ -414,7 +415,12 @@ class GalleryE2eTest {
         compose.onNodeWithContentDescription(str(R.string.action_more)).performClick()
         awaitText(str(R.string.menu_settings))
         compose.onNodeWithText(str(R.string.menu_settings)).performClick()
-        awaitText(str(R.string.section_theme).uppercase())
+        awaitText(str(R.string.settings_appearance))
+    }
+
+    private fun openLibrarySettings() {
+        compose.onNodeWithText(str(R.string.settings_library)).performClick()
+        awaitText(str(R.string.preview_label))
     }
 
     private fun tapInSettings(text: String) {

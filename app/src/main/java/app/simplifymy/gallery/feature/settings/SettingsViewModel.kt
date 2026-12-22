@@ -1,5 +1,6 @@
 package app.simplifymy.gallery.feature.settings
 
+import app.simplifymy.gallery.core.model.PhotoPaging
 import app.simplifymy.gallery.core.model.HoldSpeed
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -23,11 +24,13 @@ import app.simplifymy.gallery.ui.theme.AppIcon
 import app.simplifymy.gallery.ui.theme.Contrast
 import app.simplifymy.gallery.ui.theme.CornerStyle
 import app.simplifymy.gallery.ui.theme.DetailsPlacement
+import app.simplifymy.gallery.ui.theme.RowDensity
 import app.simplifymy.gallery.ui.theme.ThumbnailSpacing
 import app.simplifymy.gallery.ui.theme.GalleryFont
 import app.simplifymy.gallery.ui.theme.TextScale
 import app.simplifymy.gallery.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -44,15 +47,19 @@ class SettingsViewModel @Inject constructor(
     val folders: StateFlow<List<Folder>> = media.folders(MediaFilter.All)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    val ignoredCount: StateFlow<Int> = media.ignoredFolders.map { it.size }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
     val settings: StateFlow<GallerySettings> =
         repository.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GallerySettings())
 
     fun setThemeMode(value: ThemeMode) = update { repository.setThemeMode(value) }
-    fun setAccent(argb: Int) = update { repository.setAccent(argb) }
     fun setContrast(value: Contrast) = update { repository.setContrast(value) }
     fun setFont(value: GalleryFont) = update { repository.setFont(value) }
     fun setTextScale(value: TextScale) = update { repository.setTextScale(value) }
     fun setCorners(value: CornerStyle) = update { repository.setCorners(value) }
+    fun setAccent(argb: Int) = update { repository.setAccent(argb) }
+    fun setDensity(value: RowDensity) = update { repository.setDensity(value) }
     fun setTouchFeedback(value: Boolean) = update { repository.setTouchFeedback(value) }
 
     fun setAppIcon(value: AppIcon) = update {
@@ -82,6 +89,11 @@ class SettingsViewModel @Inject constructor(
     fun setHoldSpeed(value: HoldSpeed) = update { repository.setHoldSpeed(value) }
     fun setPanoramaForAll(value: Boolean) = update { repository.setPanoramaForAll(value) }
     fun setViewerScrim(value: Float) = update { repository.setViewerScrim(value) }
+    fun setPhotoPaging(value: PhotoPaging) = update { repository.setPhotoPaging(value) }
+    fun setBarsOnPhotos(value: Boolean) = update { repository.setBarsOnPhotos(value) }
+    fun setBarsOnVideos(value: Boolean) = update { repository.setBarsOnVideos(value) }
+    fun setTopFavorite(value: Boolean) = update { repository.setTopFavorite(value) }
+    fun setTopDetails(value: Boolean) = update { repository.setTopDetails(value) }
     fun setSharpPixels(value: Boolean) = update { repository.setSharpPixels(value) }
     fun setSelectionBar(value: BarLayout) = update { repository.setSelectionBar(value) }
     fun setViewerBar(value: BarLayout) = update { repository.setViewerBar(value) }

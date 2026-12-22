@@ -1,0 +1,20 @@
+Redesign the photo editor and Settings, switch photos by tap, and hide viewer bars and buttons
+
+Photo editor
+- Every tool is a tab with one shared Undo and Redo; Crop, Markup and Text no longer open as separate modes with Cancel and Done
+- Adjust is grouped into Light, Color and Detail, with Curves, HSL and Split in the same panel
+- Markup gets a stroke size slider, a Shapes tool and a custom colour
+- A status row under the photo with Hold to compare and Reset for the current tab
+
+Settings
+- New main screen with search and three pages: Appearance, Folders and photos, Viewer and video
+- Previews are drawn in code and no longer show the user's media
+- Row spacing option: Compact or Comfortable
+- Shorter labels and hints in all six languages; sort order reads Newest / Oldest, A to Z
+
+Viewer
+- Switch photos by Swipe, Tap or Both; tap uses the left and right edges
+- Show bars when opening photos / videos, so either can open full screen
+- Favorite and Details in the top bar can be hidden from Action bars
+- Closing the viewer scrolls the grid to the photo you stopped on
+- Speed menu as a grid, small colour fixes in the details panel

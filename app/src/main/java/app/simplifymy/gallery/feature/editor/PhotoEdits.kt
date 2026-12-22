@@ -27,18 +27,16 @@ enum class EditorTab(@StringRes val labelRes: Int) {
     Text(R.string.editor_text),
 }
 
-enum class EditorTool { Crop, Curves, Camera, Markup, Text }
+enum class AdjustGroup(@StringRes val labelRes: Int) {
+    Light(R.string.adjust_light),
+    Color(R.string.adjust_color),
+    Detail(R.string.adjust_detail),
+    Curve(R.string.editor_curves),
+    Mix(R.string.editor_hsl),
+    Split(R.string.editor_split),
+    ;
 
-enum class CropMode(@StringRes val labelRes: Int) {
-    Crop(R.string.editor_crop),
-    Straighten(R.string.editor_straighten),
-    Perspective(R.string.editor_perspective),
-}
-
-enum class CurvesMode(@StringRes val labelRes: Int, @StringRes val titleRes: Int) {
-    Curves(R.string.editor_curves, R.string.editor_title_curves),
-    Hsl(R.string.editor_hsl, R.string.editor_title_hsl),
-    Split(R.string.editor_split, R.string.editor_title_split),
+    val adjustments: List<Adjustment> get() = Adjustment.entries.filter { it.group == this }
 }
 
 @Serializable
@@ -70,35 +68,35 @@ enum class CropRatio(val ratio: Float?, @StringRes val labelRes: Int? = null, va
 }
 
 @Serializable
-enum class Adjustment(@StringRes val labelRes: Int, val bipolar: Boolean = true) {
-    Exposure(R.string.editor_exposure),
-    Brightness(R.string.editor_brightness),
-    Contrast(R.string.editor_contrast),
-    Highlights(R.string.editor_highlights),
-    Shadows(R.string.editor_shadows),
-    Whites(R.string.editor_whites),
-    Blacks(R.string.editor_blacks),
-    Saturation(R.string.editor_saturation),
-    Vibrance(R.string.editor_vibrance),
-    Temperature(R.string.editor_temperature),
-    Tint(R.string.editor_tint),
-    Fade(R.string.editor_fade, bipolar = false),
-    Clarity(R.string.editor_clarity),
-    Sharpen(R.string.editor_sharpen, bipolar = false),
-    Glow(R.string.editor_glow, bipolar = false),
-    Grain(R.string.editor_grain, bipolar = false),
-    Vignette(R.string.editor_vignette),
+enum class Adjustment(@StringRes val labelRes: Int, val group: AdjustGroup, val bipolar: Boolean = true) {
+    Exposure(R.string.editor_exposure, AdjustGroup.Light),
+    Brightness(R.string.editor_brightness, AdjustGroup.Light),
+    Contrast(R.string.editor_contrast, AdjustGroup.Light),
+    Highlights(R.string.editor_highlights, AdjustGroup.Light),
+    Shadows(R.string.editor_shadows, AdjustGroup.Light),
+    Whites(R.string.editor_whites, AdjustGroup.Light),
+    Blacks(R.string.editor_blacks, AdjustGroup.Light),
+    Saturation(R.string.editor_saturation, AdjustGroup.Color),
+    Vibrance(R.string.editor_vibrance, AdjustGroup.Color),
+    Temperature(R.string.editor_temperature, AdjustGroup.Color),
+    Tint(R.string.editor_tint, AdjustGroup.Color),
+    Fade(R.string.editor_fade, AdjustGroup.Detail, bipolar = false),
+    Clarity(R.string.editor_clarity, AdjustGroup.Detail),
+    Sharpen(R.string.editor_sharpen, AdjustGroup.Detail, bipolar = false),
+    Glow(R.string.editor_glow, AdjustGroup.Detail, bipolar = false),
+    Grain(R.string.editor_grain, AdjustGroup.Detail, bipolar = false),
+    Vignette(R.string.editor_vignette, AdjustGroup.Detail),
     ;
 
     val range: IntRange get() = if (bipolar) -100..100 else 0..100
 }
 
 @Serializable
-enum class CurveChannel(val swatch: Int) {
-    Rgb(0xFFEDEDEF.toInt()),
-    Red(0xFFE0574A.toInt()),
-    Green(0xFF5FBF8F.toInt()),
-    Blue(0xFF6E8BFF.toInt()),
+enum class CurveChannel(val swatch: Int, @StringRes val labelRes: Int) {
+    Rgb(0xFFEDEDEF.toInt(), R.string.curve_all),
+    Red(0xFFE0574A.toInt(), R.string.hue_red),
+    Green(0xFF5FBF8F.toInt(), R.string.hue_green),
+    Blue(0xFF6E8BFF.toInt(), R.string.hue_blue),
 }
 
 @Serializable
@@ -361,7 +359,8 @@ const val MAX_CURVE_POINTS = 8
 const val SLIDER_STEP = 6
 
 val INKS = listOf(0xFFEDEDEF, 0xFF0B0B0C, 0xFFE0574A, 0xFFE0A458, 0xFF5FBF8F, 0xFF6E8BFF).map(Long::toInt)
-val NIBS = listOf(3f, 5f, 8f, 12f)
+const val NIB_DEFAULT = 5f
+val NIB_RANGE = 1..24
 
 @OptIn(ExperimentalSerializationApi::class)
 object RectSerializer : KSerializer<Rect> {

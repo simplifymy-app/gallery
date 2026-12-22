@@ -71,7 +71,7 @@ fun VaultViewerScreen(onBack: () -> Unit, viewModel: VaultFolderViewModel = hilt
         HorizontalPager(state = pager, key = { state.items[it].id }, modifier = Modifier.fillMaxSize()) { page ->
             val medium = state.items[page]
             when {
-                medium.type != MediaType.Video -> ZoomablePhoto(medium.uri, rememberDeepZoomState(), state.settings.sharpPixels, onClick = toggleChrome)
+                medium.type != MediaType.Video -> ZoomablePhoto(medium.uri, rememberDeepZoomState(), state.settings.sharpPixels, onClick = { toggleChrome() })
                 page == pager.currentPage -> VideoPlayer(
                     uri = medium.uri,
                     title = medium.name,
