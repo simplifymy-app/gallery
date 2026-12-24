@@ -191,6 +191,16 @@ fun ViewerScreen(
 
     SystemBars(visible = chrome)
 
+    val pageAtEdge by rememberUpdatedState<(Float) -> Int?> { x ->
+        val step = when {
+            x < TAP_EDGE -> -1
+            x > 1f - TAP_EDGE -> 1
+            else -> 0
+        }
+        val turnable = state.paging.taps && !video && !locked && !pagerState.isScrollInProgress
+        (pagerState.currentPage + step).takeIf { turnable && step != 0 && it in state.media.indices }
+    }
+
     Box(
         Modifier
             .fillMaxSize()
@@ -212,7 +222,10 @@ fun ViewerScreen(
             state = pagerState,
             key = { page -> state.media[page].id },
             userScrollEnabled = sphere == null && (video || state.paging.swipes),
-            modifier = Modifier.fillMaxSize().graphicsLayer {
+            beyondViewportPageCount = if (state.paging.taps) 1 else 0,
+            modifier = Modifier.fillMaxSize().instantTap { start, size ->
+                pageAtEdge(start.x / size.width)?.let { page -> { scope.launch { pagerState.scrollToPage(page) } } }
+            }.graphicsLayer {
                 translationY = pull.value
                 val shrink = 1f - (pull.value / size.height).coerceIn(0f, 1f) * 0.3f
                 scaleX = shrink
@@ -255,16 +268,7 @@ fun ViewerScreen(
                         snapshotFlow { (zoom.zoomableState.zoomFraction ?: 0f) > 0.01f }.collect { zoomed = it }
                     }
                 }
-                ZoomablePhoto(medium.uri, zoom, state.sharpPixels, onClick = { x ->
-                    val target = when {
-                        !state.paging.taps || zoomed -> page
-                        x < TAP_EDGE -> page - 1
-                        x > 1f - TAP_EDGE -> page + 1
-                        else -> page
-                    }
-                    if (target != page && target in state.media.indices) scope.launch { pagerState.animateScrollToPage(target) }
-                    else chrome = !chrome
-                })
+                ZoomablePhoto(medium.uri, zoom, state.sharpPixels, onClick = { chrome = !chrome })
             }
         }
 
@@ -441,7 +445,7 @@ private const val MAX_ZOOM_OF_SCREEN = 6f
 private const val DOUBLE_TAP_ZOOM_OF_SCREEN = 2f
 
 @Composable
-internal fun ZoomablePhoto(model: Any, state: ZoomableImageState, sharpPixels: Boolean, onClick: (Float) -> Unit) {
+internal fun ZoomablePhoto(model: Any, state: ZoomableImageState, sharpPixels: Boolean, onClick: () -> Unit) {
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val doubleTap = remember { FillScreenOnDoubleTap { viewport } }
     val pixelArt = if (sharpPixels) rememberPixelArt(model) else null
@@ -451,7 +455,7 @@ internal fun ZoomablePhoto(model: Any, state: ZoomableImageState, sharpPixels: B
         contentDescription = null,
         state = state,
         modifier = Modifier.fillMaxSize().onSizeChanged { viewport = it },
-        onClick = { onClick(if (viewport.width > 0) it.x / viewport.width else 0.5f) },
+        onClick = { onClick() },
         onDoubleClick = doubleTap,
     )
 }
@@ -540,6 +544,7 @@ internal fun SystemBars(visible: Boolean) {
                 controller.isAppearanceLightStatusBars = wasLight
                 controller.isAppearanceLightNavigationBars = wasLight
             }
+            controller?.show(WindowInsetsCompat.Type.systemBars())
         }
     }
 }

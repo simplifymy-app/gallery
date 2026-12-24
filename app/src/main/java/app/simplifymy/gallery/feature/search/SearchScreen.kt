@@ -53,7 +53,7 @@ fun SearchScreen(
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
-    val columns by viewModel.columns.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     val colors = GalleryTheme.colors
     val focus = remember { FocusRequester() }
 
@@ -100,7 +100,7 @@ fun SearchScreen(
         }
 
         LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
+            columns = GridCells.Fixed(settings.mediaColumns),
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = Spacing.gridGutter),
             horizontalArrangement = Arrangement.spacedBy(Spacing.gridGutter),
@@ -108,7 +108,7 @@ fun SearchScreen(
         ) {
             items(results, key = { it.id }) { medium ->
                 Box(Modifier.clickable { onOpenMedium(medium) }) {
-                    MediaThumbnail(model = medium.uri, modifier = Modifier.fillMaxWidth())
+                    MediaThumbnail(model = medium.uri, crop = settings.cropThumbnails, modifier = Modifier.fillMaxWidth())
                     if (medium.type == MediaType.Video) {
                         Text(
                             formatDuration(medium.durationMs),

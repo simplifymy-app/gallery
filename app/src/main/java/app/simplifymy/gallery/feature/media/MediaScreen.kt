@@ -332,6 +332,7 @@ fun MediaScreen(
                             selected = item.medium.id in state.selected,
                             selecting = state.selecting,
                             showDuration = state.settings.showVideoDuration,
+                            crop = state.settings.cropThumbnails,
                             onTap = { openOrToggle(item.medium) },
                             onHold = { if (canSelect) viewModel.toggle(item.medium.id) },
                         )
@@ -547,6 +548,7 @@ internal fun MediaTile(
     selected: Boolean,
     selecting: Boolean,
     showDuration: Boolean,
+    crop: Boolean,
     onTap: () -> Unit,
     onHold: () -> Unit,
 ) {
@@ -563,6 +565,7 @@ internal fun MediaTile(
     ) {
         MediaThumbnail(
             model = medium.uri,
+            crop = crop,
             description = medium.name,
             modifier = Modifier.fillMaxSize().then(if (selected) Modifier.padding(SELECTION_BORDER) else Modifier),
         )

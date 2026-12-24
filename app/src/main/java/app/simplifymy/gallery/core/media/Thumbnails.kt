@@ -115,7 +115,7 @@ class ThumbnailFetcher(
 }
 
 class ThumbnailKeyer : Keyer<Thumbnail> {
-    override fun key(data: Thumbnail, options: Options): String = data.uri.toString()
+    override fun key(data: Thumbnail, options: Options): String = "${data.uri}#${options.scale}"
 }
 
 private const val FALLBACK_PX = 512

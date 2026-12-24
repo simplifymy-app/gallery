@@ -40,6 +40,17 @@ internal fun Modifier.verticalSwipe(
     }
 }
 
+internal fun Modifier.instantTap(action: (start: Offset, size: IntSize) -> (() -> Unit)?) = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val onTap = action(down.position, size) ?: return@awaitEachGesture
+        val lift = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { awaitMoveOrLift(down) } ?: return@awaitEachGesture
+        if (lift.isConsumed || lift.pressed) return@awaitEachGesture
+        lift.consume()
+        onTap()
+    }
+}
+
 internal fun Modifier.holdToSpeedUp(
     enabled: (start: Offset, size: IntSize) -> Boolean,
     onHold: (held: Boolean) -> Unit,
@@ -61,11 +72,11 @@ internal fun Modifier.holdToSpeedUp(
     }
 }
 
-private suspend fun AwaitPointerEventScope.awaitMoveOrLift(down: PointerInputChange) {
+private suspend fun AwaitPointerEventScope.awaitMoveOrLift(down: PointerInputChange): PointerInputChange {
     while (true) {
         val event = awaitPointerEvent(PointerEventPass.Initial)
-        val change = event.changes.firstOrNull { it.id == down.id } ?: return
-        if (!change.pressed || change.isConsumed || event.changes.count { it.pressed } > 1) return
-        if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) return
+        val change = event.changes.firstOrNull { it.id == down.id } ?: return down
+        if (!change.pressed || change.isConsumed || event.changes.count { it.pressed } > 1) return change
+        if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) return change
     }
 }

@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -35,9 +34,8 @@ class SearchViewModel @Inject constructor(
         .flatMapLatest { if (it.isBlank()) flowOf(emptyList()) else repository.search(it.trim()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val columns: StateFlow<Int> = settings.settings
-        .map { it.mediaColumns }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GallerySettings().mediaColumns)
+    val settings: StateFlow<GallerySettings> = settings.settings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GallerySettings())
 
     fun setQuery(value: String) { _query.value = value }
 }

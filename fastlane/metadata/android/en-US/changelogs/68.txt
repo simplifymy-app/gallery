@@ -1,0 +1,7 @@
+Bring back hidden system bars, keep photo shapes in folders, and speed up tap paging
+
+- Leaving a photo or video while the bars were hidden left the system bars hidden, so the selection buttons ended up under the navigation bar; the bars now always come back 
+- Turning off "Crop into squares" now also applies to photos inside folders, the trash, private folders and search; before, only folder covers followed it
+- Tapping the left or right edge switches photos right away, without a delay or a slide animation, and quick taps no longer zoom in; double tap still zooms in the middle
+- With tap switching on, the photos on both sides are loaded in advance
+- End-to-end tests cover the system bars, edge taps and uncropped photos

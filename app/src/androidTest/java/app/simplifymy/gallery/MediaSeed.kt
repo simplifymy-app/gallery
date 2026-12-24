@@ -27,8 +27,10 @@ object MediaSeed {
         tint: Int = Color.rgb(110, 139, 255),
         folder: String = "Pictures/$FOLDER",
         collection: Uri = COLLECTION,
+        width: Int = 64,
+        height: Int = 64,
     ) {
-        val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply { eraseColor(tint) }
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply { eraseColor(tint) }
         names.forEach { name ->
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, name)

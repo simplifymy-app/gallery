@@ -76,6 +76,7 @@ fun VaultFolderScreen(onBack: () -> Unit, onOpenMedium: (Medium) -> Unit, viewMo
                         selected = medium.id in state.selected,
                         selecting = state.selecting,
                         showDuration = state.settings.showVideoDuration,
+                        crop = state.settings.cropThumbnails,
                         onTap = tap,
                         onHold = { viewModel.toggle(medium.id) },
                     )

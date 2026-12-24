@@ -118,6 +118,7 @@ fun TrashScreen(onBack: () -> Unit, viewModel: TrashViewModel = hiltViewModel())
                             selected = medium.id in state.selected,
                             selecting = true,
                             showDuration = state.settings.showVideoDuration,
+                            crop = state.settings.cropThumbnails,
                             onTap = { viewModel.toggle(medium.id) },
                             onHold = { viewModel.toggle(medium.id) },
                         )
