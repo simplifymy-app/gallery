@@ -1,16 +1,13 @@
 package app.simplifymy.gallery.feature.viewer
 
 import app.simplifymy.gallery.core.model.PhotoPaging
-import kotlinx.coroutines.NonCancellable
 import app.simplifymy.gallery.core.model.HoldSpeed
-import android.content.IntentSender
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import app.simplifymy.gallery.core.data.MediaRepository
-import app.simplifymy.gallery.core.data.MediaWriter
 import app.simplifymy.gallery.core.data.PlaybackPositions
 import app.simplifymy.gallery.core.data.WallpaperSetter
 import app.simplifymy.gallery.core.data.WallpaperTarget
@@ -59,7 +56,6 @@ data class ViewerUiState(
 @HiltViewModel
 class ViewerViewModel @Inject constructor(
     private val repository: MediaRepository,
-    private val writer: MediaWriter,
     private val detailsLoader: MediaDetailsLoader,
     private val settings: SettingsRepository,
     private val wallpapers: WallpaperSetter,
@@ -112,17 +108,4 @@ class ViewerViewModel @Inject constructor(
     fun resumeAt(medium: Medium): Long = positions.get(medium.id)
 
     fun savePosition(medium: Medium, position: Long, duration: Long) = positions.save(medium.id, position, duration)
-
-    private var trashing: Medium? = null
-
-    fun trash(medium: Medium): IntentSender {
-        trashing = medium
-        return writer.trashRequest(listOf(medium), trashed = true)
-    }
-
-    fun onTrashed() {
-        val gone = listOfNotNull(trashing)
-        trashing = null
-        viewModelScope.launch(NonCancellable) { repository.forget(gone) }
-    }
 }

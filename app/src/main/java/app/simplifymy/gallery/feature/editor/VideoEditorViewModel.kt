@@ -3,6 +3,7 @@ package app.simplifymy.gallery.feature.editor
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
+import android.util.Size
 import androidx.annotation.StringRes
 import androidx.compose.ui.geometry.Rect
 import androidx.lifecycle.SavedStateHandle
@@ -10,6 +11,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import app.simplifymy.gallery.R
+import app.simplifymy.gallery.core.codec.FfmpegFrames
+import app.simplifymy.gallery.core.codec.VideoOutline
 import app.simplifymy.gallery.core.data.CopyPlace
 import app.simplifymy.gallery.core.data.MediaRepository
 import app.simplifymy.gallery.core.data.MediaWriter
@@ -84,19 +87,24 @@ class VideoEditorViewModel @Inject constructor(
     private suspend fun load(medium: Medium): Boolean {
         val retriever = MediaMetadataRetriever()
         try {
-            retriever.setDataSource(context, medium.uri)
-            val durationMs = retriever.number(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() ?: return false
-            val width = retriever.number(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH) ?: return false
-            val height = retriever.number(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT) ?: return false
-            if (durationMs <= 0L || width <= 0 || height <= 0) return false
-            val sideways = (retriever.number(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION) ?: 0) % 180 != 0
-            val frame = if (sideways) FrameSize(height, width) else FrameSize(width, height)
+            val platform = runCatching {
+                retriever.setDataSource(context, medium.uri)
+                retriever.outline()
+            }.getOrNull()
+            val known = platform?.takeIf { it.width > 0 && it.height > 0 } ?: FfmpegFrames.describe(context, medium.uri)
+            val durationMs = listOf(platform?.durationMs, known?.durationMs, medium.durationMs).firstOrNull { it != null && it > 0L } ?: 0L
+            val frame = known?.takeIf { it.width > 0 && it.height > 0 }?.let { FrameSize(it.width, it.height) }
+            if (durationMs <= 0L || frame == null) return false
             _state.update { it.copy(medium = medium, durationMs = durationMs, frame = frame, edits = VideoEdits(endMs = durationMs)) }
 
-            val thumb = retriever.frameAt(durationMs / 2, THUMB_EDGE) ?: return true
+            fun frameAt(ms: Long, edge: Int): Bitmap? =
+                (if (platform != null) retriever.frameAt(ms, edge) else null)
+                    ?: FfmpegFrames.frame(context, medium.uri, Size(edge, edge), ms)
+
+            val thumb = frameAt(durationMs / 2, THUMB_EDGE) ?: return true
             _state.update { it.copy(thumb = thumb) }
             repeat(STRIP_FRAMES) { index ->
-                val shot = retriever.frameAt(durationMs * (2 * index + 1) / (2 * STRIP_FRAMES), STRIP_EDGE) ?: return@repeat
+                val shot = frameAt(durationMs * (2 * index + 1) / (2 * STRIP_FRAMES), STRIP_EDGE) ?: return@repeat
                 _state.update { it.copy(frames = it.frames + shot) }
             }
             val presets = withContext(Dispatchers.Default) {
@@ -231,6 +239,14 @@ class VideoEditorViewModel @Inject constructor(
         const val STRIP_EDGE = 160
         const val STRIP_FRAMES = 8
     }
+}
+
+private fun MediaMetadataRetriever.outline(): VideoOutline {
+    val width = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH) ?: 0
+    val height = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT) ?: 0
+    val durationMs = number(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() ?: 0L
+    val sideways = (number(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION) ?: 0) % 180 != 0
+    return if (sideways) VideoOutline(durationMs, height, width) else VideoOutline(durationMs, width, height)
 }
 
 private fun MediaMetadataRetriever.number(key: Int): Int? = extractMetadata(key)?.toIntOrNull()

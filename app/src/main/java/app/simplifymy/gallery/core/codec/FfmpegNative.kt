@@ -23,6 +23,8 @@ internal object FfmpegNative {
 
     val MODERN = setOf(MimeTypes.VIDEO_H264, MimeTypes.VIDEO_H265)
 
+    val AUDIO = setOf(MimeTypes.AUDIO_MPEG_L2)
+
     fun decoderFor(mimeType: String?): String? = when (mimeType) {
         MimeTypes.VIDEO_H264 -> "h264"
         MimeTypes.VIDEO_H265 -> "hevc"
@@ -32,6 +34,7 @@ internal object FfmpegNative {
         MimeTypes.VIDEO_MPEG2 -> "mpeg2video"
         MimeTypes.VIDEO_VC1 -> "vc1"
         MimeTypes.VIDEO_MJPEG -> "mjpeg"
+        MimeTypes.AUDIO_MPEG_L2 -> "mp2"
         else -> null
     }
 
@@ -50,6 +53,16 @@ internal object FfmpegNative {
 
     @JvmStatic external fun decode(handle: Long, data: ByteBuffer, size: Int, timeUs: Long): Int
 
+    @JvmStatic external fun drain(handle: Long): Boolean
+
+    @JvmStatic external fun sampleCount(handle: Long): Int
+
+    @JvmStatic external fun sampleRate(handle: Long): Int
+
+    @JvmStatic external fun channelCount(handle: Long): Int
+
+    @JvmStatic external fun copySamples(handle: Long, dst: ByteBuffer): Boolean
+
     @JvmStatic external fun frameWidth(handle: Long): Int
 
     @JvmStatic external fun frameHeight(handle: Long): Int
@@ -60,5 +73,9 @@ internal object FfmpegNative {
 
     @JvmStatic external fun render(surface: Surface, src: ByteBuffer, width: Int, height: Int, yStride: Int, uvStride: Int): Boolean
 
+    @JvmStatic external fun setSurfaceSize(surface: Surface, width: Int, height: Int): Boolean
+
     @JvmStatic external fun toBitmap(handle: Long, bitmap: Bitmap): Boolean
+
+    @JvmStatic external fun toRgba(handle: Long, dst: ByteBuffer, width: Int, height: Int, stride: Int): Boolean
 }

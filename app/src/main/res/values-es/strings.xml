@@ -389,11 +389,14 @@
     <string name="files_search_folders">Buscar carpetas</string>
     <string name="files_copy_failed">No se pudieron copiar algunos archivos</string>
     <string name="files_move_failed">No se pudieron mover algunos archivos</string>
+    <string name="files_delete_failed">No se pudieron eliminar algunos archivos</string>
     <string name="files_rename_failed">No se pudo cambiar el nombre del archivo</string>
     <string name="files_needs_access">%1$s · requiere acceso</string>
     <string name="files_access_title">¿Permitir acceso a «%1$s»?</string>
     <string name="files_access_message">Android solo deja que las apps guarden fotos y vídeos por su cuenta en unas pocas carpetas estándar, como DCIM y Pictures. «%1$s» no es una de ellas, así que hace falta tu permiso una sola vez.\n\nA continuación, Android abrirá esta carpeta: confírmala y permite el acceso. La galería solo tendrá acceso a esta carpeta y no volverá a preguntar.\n\nSi no lo permites, no se moverá ni copiará nada y tus archivos se quedarán donde están.</string>
     <string name="files_access_continue">Continuar</string>
+    <string name="location_loss_title">¿Continuar sin ubicación?</string>
+    <string name="location_loss_message">Sin acceso a la ubicación de las fotos, Android la oculta a la app. Los archivos copiados o movidos perderán el lugar donde se tomaron.</string>
     <string name="files_access_denied">Sin acceso a «%1$s». No se ha movido ni copiado nada.</string>
     <string name="files_access_wrong_folder">Es otra carpeta. Para continuar, elige «%1$s».</string>
     <string name="menu_rename_folder">Cambiar el nombre de la carpeta</string>
@@ -463,6 +466,7 @@
     <string name="trash_title">Papelera</string>
     <string name="trash_hint">Los elementos eliminados se borran para siempre tras 30 días</string>
     <string name="trash_empty">La papelera está vacía</string>
+    <string name="trash_refused_message">Android no pudo mover estos elementos a la papelera. ¿Eliminarlos del teléfono? No se puede deshacer.</string>
     <plurals name="trash_days_left">
         <item quantity="one">queda %d día</item>
         <item quantity="many">quedan %d días</item>
@@ -538,6 +542,7 @@
     <string name="action_private">Mover a privado</string>
     <string name="vault_title">Carpetas privadas</string>
     <string name="vault_hint">Ocultas para otras apps de este teléfono</string>
+    <string name="vault_warning">Si desinstalas la app o borras sus datos, los archivos privados se eliminan para siempre.</string>
     <string name="vault_empty">Aún no hay nada. Selecciona fotos o carpetas y elige Mover a privado.</string>
     <string name="vault_new_folder">Nueva carpeta privada</string>
     <string name="vault_moving">Moviendo a privado…</string>

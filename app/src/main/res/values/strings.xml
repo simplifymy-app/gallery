@@ -384,11 +384,14 @@
     <string name="files_search_folders">Search folders</string>
     <string name="files_copy_failed">Some items could not be copied</string>
     <string name="files_move_failed">Some items could not be moved</string>
+    <string name="files_delete_failed">Some items could not be deleted</string>
     <string name="files_rename_failed">Couldn\'t rename the file</string>
     <string name="files_needs_access">%1$s · needs access</string>
     <string name="files_access_title">Allow access to “%1$s”?</string>
     <string name="files_access_message">Android lets apps save photos and videos on their own only to a few standard folders, such as DCIM and Pictures. “%1$s” is outside them, so it needs your permission once.\n\nAndroid will open this folder next: confirm it and allow access. The gallery gets access to this folder only and won\'t ask again.\n\nIf you don\'t allow it, nothing is moved or copied and your files stay where they are.</string>
     <string name="files_access_continue">Continue</string>
+    <string name="location_loss_title">Continue without location?</string>
+    <string name="location_loss_message">Without access to photo locations, Android hides them from the app. The copied or moved files will lose the place where they were taken.</string>
     <string name="files_access_denied">No access to “%1$s”. Nothing was moved or copied.</string>
     <string name="files_access_wrong_folder">That\'s a different folder. To continue, choose “%1$s”.</string>
     <string name="menu_rename_folder">Rename folder</string>
@@ -458,6 +461,7 @@
     <string name="trash_title">Trash</string>
     <string name="trash_hint">Deleted items are removed for good after 30 days</string>
     <string name="trash_empty">Trash is empty</string>
+    <string name="trash_refused_message">Android couldn\'t move these items to the trash. Delete them from the phone? This can\'t be undone.</string>
     <plurals name="trash_days_left">
         <item quantity="one">%d day left</item>
         <item quantity="other">%d days left</item>
@@ -532,6 +536,7 @@
     <string name="action_private">Move to private</string>
     <string name="vault_title">Private folders</string>
     <string name="vault_hint">Hidden from other apps on this phone</string>
+    <string name="vault_warning">Uninstalling the app or clearing its data deletes private items for good.</string>
     <string name="vault_empty">Nothing here yet. Select photos or folders and choose Move to private.</string>
     <string name="vault_new_folder">New private folder</string>
     <string name="vault_moving">Moving to private…</string>

@@ -72,7 +72,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.compose.PlayerSurface
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import app.simplifymy.gallery.R
-import app.simplifymy.gallery.core.codec.AviFirstExtractorsFactory
+import app.simplifymy.gallery.core.codec.GalleryExtractorsFactory
 import app.simplifymy.gallery.core.codec.GalleryRenderersFactory
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.IconAction
@@ -94,7 +94,7 @@ fun VideoEditorScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val player = remember {
-        ExoPlayer.Builder(context, GalleryRenderersFactory(context), DefaultMediaSourceFactory(context, AviFirstExtractorsFactory())).build()
+        ExoPlayer.Builder(context, GalleryRenderersFactory(context), DefaultMediaSourceFactory(context, GalleryExtractorsFactory())).build()
     }
     val edits by rememberUpdatedState(state.edits)
     var playing by remember { mutableStateOf(false) }

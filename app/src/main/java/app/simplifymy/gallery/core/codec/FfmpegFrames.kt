@@ -6,6 +6,7 @@ import android.media.MediaFormat
 import android.net.Uri
 import android.util.Size
 import androidx.annotation.OptIn
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.exoplayer.MediaExtractorCompat
@@ -15,41 +16,58 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
+class VideoOutline(val durationMs: Long, val width: Int, val height: Int)
+
 internal object FfmpegFrames {
 
+    fun describe(context: Context, uri: Uri): VideoOutline? = withTrack(context, uri) { _, format ->
+        VideoOutline(
+            durationMs = format.durationUs() / 1_000,
+            width = format.getInteger(MediaFormat.KEY_WIDTH, 0),
+            height = format.getInteger(MediaFormat.KEY_HEIGHT, 0),
+        )
+    }
+
     @OptIn(UnstableApi::class)
-    fun frame(context: Context, uri: Uri, target: Size): Bitmap? {
+    fun frame(context: Context, uri: Uri, target: Size, atMs: Long? = null): Bitmap? = withTrack(context, uri) { extractor, format ->
+        val time = atMs?.times(1_000) ?: (format.durationUs() / 3)
+        if (time > 0) extractor.seekTo(time, MediaExtractorCompat.SEEK_TO_PREVIOUS_SYNC)
+        val handle = FfmpegNative.open(
+            checkNotNull(FfmpegNative.decoderFor(format.getString(MediaFormat.KEY_MIME))),
+            extradata(format),
+            format.getInteger(MediaFormat.KEY_WIDTH, 0),
+            format.getInteger(MediaFormat.KEY_HEIGHT, 0),
+            1,
+        )
+        if (handle == 0L) return@withTrack null
+        try {
+            decodeFirst(extractor, handle, target)
+        } finally {
+            FfmpegNative.close(handle)
+        }
+    }
+
+    @OptIn(UnstableApi::class)
+    private fun <T> withTrack(context: Context, uri: Uri, read: (MediaExtractorCompat, MediaFormat) -> T?): T? {
         if (!FfmpegNative.isAvailable) return null
-        val extractor = MediaExtractorCompat(AviFirstExtractorsFactory(), DefaultDataSource.Factory(context))
+        val extractor = MediaExtractorCompat(NumericTrackIds(GalleryExtractorsFactory()), DefaultDataSource.Factory(context))
         try {
             extractor.setDataSource(uri, 0)
             val track = (0 until extractor.trackCount).firstOrNull {
-                FfmpegNative.canDecode(extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME))
+                val mime = extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)
+                MimeTypes.isVideo(mime) && FfmpegNative.canDecode(mime)
             } ?: return null
             val format = extractor.getTrackFormat(track)
             extractor.selectTrack(track)
-            if (format.containsKey(MediaFormat.KEY_DURATION)) {
-                extractor.seekTo(format.getLong(MediaFormat.KEY_DURATION) / 3, MediaExtractorCompat.SEEK_TO_PREVIOUS_SYNC)
-            }
-            val handle = FfmpegNative.open(
-                checkNotNull(FfmpegNative.decoderFor(format.getString(MediaFormat.KEY_MIME))),
-                extradata(format),
-                format.getInteger(MediaFormat.KEY_WIDTH, 0),
-                format.getInteger(MediaFormat.KEY_HEIGHT, 0),
-                1,
-            )
-            if (handle == 0L) return null
-            try {
-                return decodeFirst(extractor, handle, target)
-            } finally {
-                FfmpegNative.close(handle)
-            }
+            return read(extractor, format)
         } catch (_: IOException) {
             return null
         } finally {
             extractor.release()
         }
     }
+
+    private fun MediaFormat.durationUs(): Long = getLong(MediaFormat.KEY_DURATION, 0L)
 
     @OptIn(UnstableApi::class)
     private fun decodeFirst(extractor: MediaExtractorCompat, handle: Long, target: Size): Bitmap? {

@@ -70,7 +70,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.compose.PlayerSurface
-import app.simplifymy.gallery.core.codec.AviFirstExtractorsFactory
+import app.simplifymy.gallery.core.codec.GalleryExtractorsFactory
 import app.simplifymy.gallery.core.codec.GalleryRenderersFactory
 import app.simplifymy.gallery.core.codec.softwareDecoderCanRecover
 import app.simplifymy.gallery.core.media.Panorama
@@ -124,7 +124,7 @@ fun VideoPlayer(
     val context = LocalContext.current
     var softwareDecoding by remember(uri) { mutableStateOf(false) }
     val player = remember(uri, softwareDecoding) {
-        ExoPlayer.Builder(context, GalleryRenderersFactory(context, softwareDecoding), DefaultMediaSourceFactory(context, AviFirstExtractorsFactory())).build()
+        ExoPlayer.Builder(context, GalleryRenderersFactory(context, softwareDecoding), DefaultMediaSourceFactory(context, GalleryExtractorsFactory())).build()
     }
     val currentAutoplayNext by rememberUpdatedState(autoplayNext)
     val currentOnEnded by rememberUpdatedState(onEnded)

@@ -42,6 +42,28 @@ private val GPS_TAGS = listOf(
     ExifInterface.TAG_GPS_TRACK_REF,
 )
 
+private val SHOT_TAGS = DATE_TAGS.flatMap { (date, offset) -> listOf(date, offset) } + GPS_TAGS + listOf(
+    ExifInterface.TAG_SUBSEC_TIME,
+    ExifInterface.TAG_SUBSEC_TIME_ORIGINAL,
+    ExifInterface.TAG_SUBSEC_TIME_DIGITIZED,
+    ExifInterface.TAG_MAKE,
+    ExifInterface.TAG_MODEL,
+    ExifInterface.TAG_LENS_MAKE,
+    ExifInterface.TAG_LENS_MODEL,
+    ExifInterface.TAG_F_NUMBER,
+    ExifInterface.TAG_EXPOSURE_TIME,
+    ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY,
+    ExifInterface.TAG_FOCAL_LENGTH,
+    ExifInterface.TAG_FOCAL_LENGTH_IN_35MM_FILM,
+    ExifInterface.TAG_FLASH,
+    ExifInterface.TAG_IMAGE_DESCRIPTION,
+    ExifInterface.TAG_ARTIST,
+    ExifInterface.TAG_COPYRIGHT,
+)
+
+fun ExifInterface.copyShotDetailsTo(target: ExifInterface) =
+    SHOT_TAGS.forEach { tag -> getAttribute(tag)?.let { target.setAttribute(tag, it) } }
+
 fun exifStamp(millis: Long, zone: ZoneId): Pair<String, String> {
     val time = Instant.ofEpochMilli(millis).atZone(zone)
     return STAMP.format(time) to OFFSET.format(time)

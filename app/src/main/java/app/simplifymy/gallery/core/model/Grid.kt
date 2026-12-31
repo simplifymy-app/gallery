@@ -18,7 +18,7 @@ fun List<Medium>.grouped(grouping: Grouping, sorting: Sorting): List<GridItem> {
     val zone = ZoneId.systemDefault()
     val stamp = { m: Medium -> if (sorting.key == SortKey.DateModified) m.dateModified else m.dateTaken }
 
-    return groupBy { LocalDate.ofInstant(Instant.ofEpochMilli(stamp(it)), zone).truncate(grouping) }
+    return groupBy { Instant.ofEpochMilli(stamp(it)).atZone(zone).toLocalDate().truncate(grouping) }
         .flatMap { (date, items) ->
             buildList {
                 add(GridItem.Header(date, date.kind(today, grouping), items.size))

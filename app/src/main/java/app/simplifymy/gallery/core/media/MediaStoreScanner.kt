@@ -13,6 +13,7 @@ import android.provider.MediaStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import app.simplifymy.gallery.core.database.MediumEntity
 import app.simplifymy.gallery.core.model.MediaType
+import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.PRIMARY_VOLUME
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -43,6 +44,8 @@ private val BASE_COLUMNS = arrayOf(
 
 private val VIDEO_COLUMNS = BASE_COLUMNS + MediaStore.Video.VideoColumns.DURATION
 
+private const val IDS_PER_QUERY = 500
+
 data class ScannedEntity(val medium: MediumEntity, val expiresAt: Long)
 
 @Singleton
@@ -57,6 +60,20 @@ class MediaStoreScanner @Inject constructor(
 
     suspend fun scanTrash(): List<ScannedEntity> = withContext(Dispatchers.IO) {
         read(IMAGES, BASE_COLUMNS, video = false, trashed = true) + read(VIDEOS, VIDEO_COLUMNS, video = true, trashed = true)
+    }
+
+    suspend fun present(items: List<Medium>): List<Medium> = withContext(Dispatchers.IO) {
+        items.groupBy { it.type == MediaType.Video }.flatMap { (video, media) ->
+            val found = media.chunked(IDS_PER_QUERY).flatMapTo(HashSet()) { presentIds(if (video) VIDEOS else IMAGES, it) }
+            media.filter { it.id in found }
+        }
+    }
+
+    private fun presentIds(collection: Uri, media: List<Medium>): List<Long> {
+        val selection = media.joinToString(",", "${MediaStore.MediaColumns._ID} IN (", ")") { it.id.toString() }
+        return context.contentResolver.query(collection, arrayOf(MediaStore.MediaColumns._ID), selection, null, null)
+            ?.use { cursor -> List(cursor.count) { cursor.moveToPosition(it); cursor.getLong(0) } }
+            .orEmpty()
     }
 
     private fun read(collection: Uri, columns: Array<String>, video: Boolean, trashed: Boolean): List<ScannedEntity> {

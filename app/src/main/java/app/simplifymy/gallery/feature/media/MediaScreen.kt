@@ -6,16 +6,12 @@ import app.simplifymy.gallery.R
 import app.simplifymy.gallery.core.model.BarAction
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
-import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -89,6 +85,7 @@ import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.ScrollDirection
 import app.simplifymy.gallery.feature.files.FileAction
 import app.simplifymy.gallery.feature.files.FileActions
+import app.simplifymy.gallery.feature.files.rememberMoveToTrash
 import app.simplifymy.gallery.feature.files.FolderRename
 import app.simplifymy.gallery.feature.files.FolderToRename
 import app.simplifymy.gallery.feature.vault.MoveToPrivate
@@ -134,9 +131,7 @@ fun MediaScreen(
     val colors = GalleryTheme.colors
     val context = LocalContext.current
 
-    val trashLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartIntentSenderForResult()
-    ) { if (it.resultCode == Activity.RESULT_OK) viewModel.onTrashed() }
+    val moveToTrash = rememberMoveToTrash { viewModel.clearSelection() }
     BackHandler(enabled = state.selecting && state.target == null, onBack = viewModel::clearSelection)
 
     val overlay = state.settings.overlayUi
@@ -389,9 +384,7 @@ fun MediaScreen(
                         BarAction.Metadata -> metadataFor = single
                         BarAction.CopyPath -> viewModel.copySelectedPaths { context.copyToClipboard(it) }
                         BarAction.Private -> privateMove = true
-                        BarAction.Delete -> trashLauncher.launch(
-                            IntentSenderRequest.Builder(viewModel.trashSelected()).build()
-                        )
+                        BarAction.Delete -> moveToTrash(viewModel.selectedMedia())
                         else -> Unit
                     }
                 },

@@ -42,6 +42,7 @@ import app.simplifymy.gallery.R
 import app.simplifymy.gallery.core.model.Folder
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.Place
+import app.simplifymy.gallery.feature.permission.rememberLocationGuard
 import app.simplifymy.gallery.ui.component.ConfirmDialog
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.GallerySheet
@@ -100,6 +101,8 @@ fun FileActions(
         }
     }
 
+    val keepingLocation = rememberLocationGuard(onCancel = onDismiss)
+
     if (action == null || media.isEmpty() || busy) return
 
     val finish: (Boolean) -> Unit = { ok ->
@@ -119,7 +122,7 @@ fun FileActions(
     fun commit(place: Place) {
         if (action == FileAction.Copy) {
             busy = true
-            viewModel.copy(media, place, finish)
+            keepingLocation { viewModel.copy(media, place, finish) }
         } else {
             withConsent { viewModel.move(media, place, finish) }
         }

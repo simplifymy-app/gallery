@@ -1,0 +1,21 @@
+Keep photo locations, rename folders with subfolders, and play older videos
+
+Photos
+- Editing the description or author, copying, and restoring from private folders no longer remove the location from photos; if Android hides it, the app warns before copying or moving to private
+- Edited photos keep the date taken, camera, author and location, so they stay in their place in the timeline
+
+Folders and trash
+- Renaming a folder moves its subfolders along and keeps pins, favorites and folder settings; old empty folders are removed 
+- A photo or video that Android fails to move to the trash stays in the list, and the app offers to delete it permanently 
+- Private folders now warn that uninstalling the app or clearing its data deletes them
+
+Videos
+- DivX 3 videos in AVI files show their picture instead of a black screen
+- MPG files in the older MPEG-1 format, including Video CD, now open
+- MP2 sound, common in MPG files, now plays
+- These videos can be edited and saved in the video editor
+- MPEG-2 videos in TS files get thumbnails
+
+Fixes
+- Opening a folder grouped by date no longer crashes on Android 11
+- Unit and end-to-end tests cover all of the above

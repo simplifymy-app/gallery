@@ -102,6 +102,37 @@ FUNC(jint, decode, jlong handle, jobject jdata, jint size, jlong time_us) {
     return ret < 0 ? ret : 1;
 }
 
+FUNC(jboolean, drain, jlong handle) {
+    Decoder *d = (Decoder *) (intptr_t) handle;
+    avcodec_send_packet(d->codec, NULL);
+    return avcodec_receive_frame(d->codec, d->frame) == 0;
+}
+
+FUNC(jint, sampleCount, jlong handle) {
+    return ((Decoder *) (intptr_t) handle)->frame->nb_samples;
+}
+
+FUNC(jint, sampleRate, jlong handle) {
+    return ((Decoder *) (intptr_t) handle)->frame->sample_rate;
+}
+
+FUNC(jint, channelCount, jlong handle) {
+    return ((Decoder *) (intptr_t) handle)->frame->ch_layout.nb_channels;
+}
+
+FUNC(jboolean, copySamples, jlong handle, jobject jdst) {
+    const AVFrame *f = ((Decoder *) (intptr_t) handle)->frame;
+    int16_t *dst = (*env)->GetDirectBufferAddress(env, jdst);
+    int channels = f->ch_layout.nb_channels;
+    jlong needed = (jlong) f->nb_samples * channels * sizeof(int16_t);
+    if (!dst || f->format != AV_SAMPLE_FMT_S16P || (*env)->GetDirectBufferCapacity(env, jdst) < needed) return JNI_FALSE;
+    for (int channel = 0; channel < channels; channel++) {
+        const int16_t *src = (const int16_t *) f->extended_data[channel];
+        for (int i = 0; i < f->nb_samples; i++) dst[i * channels + channel] = src[i];
+    }
+    return JNI_TRUE;
+}
+
 FUNC(jint, frameWidth, jlong handle) {
     return ((Decoder *) (intptr_t) handle)->frame->width;
 }
@@ -206,8 +237,35 @@ FUNC(jboolean, render, jobject jsurface, jobject jsrc, jint width, jint height, 
     return JNI_TRUE;
 }
 
+FUNC(jboolean, setSurfaceSize, jobject jsurface, jint width, jint height) {
+    ANativeWindow *window = ANativeWindow_fromSurface(env, jsurface);
+    if (!window) return JNI_FALSE;
+    int result = ANativeWindow_setBuffersGeometry(window, width, height, WINDOW_FORMAT_RGBA_8888);
+    ANativeWindow_release(window);
+    return result == 0;
+}
+
 static inline uint8_t clamp(int value) {
     return value < 0 ? 0 : value > 255 ? 255 : value;
+}
+
+static void to_rgba(const AVFrame *f, const AVPixFmtDescriptor *desc, uint8_t *pixels, uint32_t width, uint32_t height, uint32_t stride) {
+    int full = f->color_range == AVCOL_RANGE_JPEG;
+    for (uint32_t y = 0; y < height; y++) {
+        uint32_t *row = (uint32_t *) (pixels + y * stride);
+        int sy = (int) ((uint64_t) y * f->height / height);
+        for (uint32_t x = 0; x < width; x++) {
+            int sx = (int) ((uint64_t) x * f->width / width);
+            int c = component(f, &desc->comp[0], sx, sy) - (full ? 0 : 16);
+            int d = chroma(f, desc, 1, sx, sy) - 128;
+            int e = chroma(f, desc, 2, sx, sy) - 128;
+            int scale = full ? 256 : 298;
+            int r = (scale * c + (full ? 359 : 409) * e + 128) >> 8;
+            int g = (scale * c - (full ? 88 : 100) * d - (full ? 183 : 208) * e + 128) >> 8;
+            int b = (scale * c + (full ? 454 : 516) * d + 128) >> 8;
+            row[x] = 0xFF000000u | clamp(b) << 16 | clamp(g) << 8 | clamp(r);
+        }
+    }
 }
 
 FUNC(jboolean, toBitmap, jlong handle, jobject jbitmap) {
@@ -219,23 +277,18 @@ FUNC(jboolean, toBitmap, jlong handle, jobject jbitmap) {
         return JNI_FALSE;
     }
     if (AndroidBitmap_lockPixels(env, jbitmap, &pixels) != 0) return JNI_FALSE;
-
-    int full = f->color_range == AVCOL_RANGE_JPEG;
-    for (uint32_t y = 0; y < info.height; y++) {
-        uint32_t *row = (uint32_t *) ((uint8_t *) pixels + y * info.stride);
-        int sy = (int) ((uint64_t) y * f->height / info.height);
-        for (uint32_t x = 0; x < info.width; x++) {
-            int sx = (int) ((uint64_t) x * f->width / info.width);
-            int c = component(f, &desc->comp[0], sx, sy) - (full ? 0 : 16);
-            int d = chroma(f, desc, 1, sx, sy) - 128;
-            int e = chroma(f, desc, 2, sx, sy) - 128;
-            int scale = full ? 256 : 298;
-            int r = (scale * c + (full ? 359 : 409) * e + 128) >> 8;
-            int g = (scale * c - (full ? 88 : 100) * d - (full ? 183 : 208) * e + 128) >> 8;
-            int b = (scale * c + (full ? 454 : 516) * d + 128) >> 8;
-            row[x] = 0xFF000000u | clamp(b) << 16 | clamp(g) << 8 | clamp(r);
-        }
-    }
+    to_rgba(f, desc, pixels, info.width, info.height, info.stride);
     AndroidBitmap_unlockPixels(env, jbitmap);
+    return JNI_TRUE;
+}
+
+FUNC(jboolean, toRgba, jlong handle, jobject jdst, jint width, jint height, jint stride) {
+    const AVFrame *f = ((Decoder *) (intptr_t) handle)->frame;
+    const AVPixFmtDescriptor *desc = readable(f);
+    uint8_t *dst = (*env)->GetDirectBufferAddress(env, jdst);
+    if (!desc || !dst || (*env)->GetDirectBufferCapacity(env, jdst) < (jlong) stride * (height - 1) + (jlong) width * 4) {
+        return JNI_FALSE;
+    }
+    to_rgba(f, desc, dst, width, height, stride);
     return JNI_TRUE;
 }

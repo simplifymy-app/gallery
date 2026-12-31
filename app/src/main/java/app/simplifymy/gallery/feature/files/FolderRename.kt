@@ -64,7 +64,7 @@ class FolderRenameViewModel @Inject constructor(
     fun request(bucketId: Long, name: String, onReady: (IntentSender) -> Unit, onFailed: () -> Unit) =
         viewModelScope.launch {
             val target = repository.renamedFolderPath(bucketId, name)
-            val media = repository.mediaForFolders(listOf(bucketId))
+            val media = repository.mediaInside(bucketId)
             if (target == null || media.isEmpty()) return@launch onFailed()
             pending = { repository.renameFolder(bucketId, media, target)?.let { FolderToRename(it, name) } }
             onReady(writer.writeRequest(media))

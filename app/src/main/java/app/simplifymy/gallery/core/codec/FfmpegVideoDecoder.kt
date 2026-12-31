@@ -10,11 +10,11 @@ import androidx.media3.decoder.DecoderInputBuffer
 import androidx.media3.decoder.SimpleDecoder
 import androidx.media3.decoder.VideoDecoderOutputBuffer
 
-class FfmpegVideoException(message: String, cause: Throwable? = null) : DecoderException(message, cause)
+class FfmpegException(message: String, cause: Throwable? = null) : DecoderException(message, cause)
 
 @OptIn(UnstableApi::class)
 internal class FfmpegVideoDecoder(format: Format, threads: Int) :
-    SimpleDecoder<DecoderInputBuffer, VideoDecoderOutputBuffer, FfmpegVideoException>(
+    SimpleDecoder<DecoderInputBuffer, VideoDecoderOutputBuffer, FfmpegException>(
         arrayOfNulls(BUFFERS),
         arrayOfNulls(BUFFERS),
     ) {
@@ -30,7 +30,7 @@ internal class FfmpegVideoDecoder(format: Format, threads: Int) :
     @Volatile var outputMode: Int = C.VIDEO_OUTPUT_MODE_NONE
 
     init {
-        if (handle == 0L) throw FfmpegVideoException("Couldn't open the FFmpeg decoder for ${format.sampleMimeType}")
+        if (handle == 0L) throw FfmpegException("Couldn't open the FFmpeg decoder for ${format.sampleMimeType}")
         setInitialInputBufferSize(format.maxInputSize.takeIf { it != Format.NO_VALUE } ?: INPUT_BUFFER_SIZE)
     }
 
@@ -40,17 +40,17 @@ internal class FfmpegVideoDecoder(format: Format, threads: Int) :
 
     override fun createOutputBuffer() = VideoDecoderOutputBuffer { releaseOutputBuffer(it) }
 
-    override fun createUnexpectedDecodeException(error: Throwable) = FfmpegVideoException("Unexpected decode error", error)
+    override fun createUnexpectedDecodeException(error: Throwable) = FfmpegException("Unexpected decode error", error)
 
     override fun decode(
         inputBuffer: DecoderInputBuffer,
         outputBuffer: VideoDecoderOutputBuffer,
         reset: Boolean,
-    ): FfmpegVideoException? {
+    ): FfmpegException? {
         if (reset) FfmpegNative.flush(handle)
         val data = checkNotNull(inputBuffer.data)
         val result = FfmpegNative.decode(handle, data, data.limit(), inputBuffer.timeUs)
-        if (result < 0) return FfmpegVideoException("FFmpeg decode error $result")
+        if (result < 0) return FfmpegException("FFmpeg decode error $result")
         val timeUs = if (result == 1) FfmpegNative.frameTimeUs(handle) else inputBuffer.timeUs
         outputBuffer.init(if (timeUs == FfmpegNative.NO_TIMESTAMP) inputBuffer.timeUs else timeUs, outputMode, null)
         if (result == 0 || !isAtLeastOutputStartTimeUs(outputBuffer.timeUs)) {
@@ -62,7 +62,7 @@ internal class FfmpegVideoDecoder(format: Format, threads: Int) :
         val uvStride = (width + 1) / 2
         val copied = outputBuffer.initForYuvFrame(width, height, width, uvStride, VideoDecoderOutputBuffer.COLORSPACE_UNKNOWN) &&
             FfmpegNative.copyFrame(handle, checkNotNull(outputBuffer.data), width, uvStride)
-        if (!copied) return FfmpegVideoException("Unsupported FFmpeg frame layout")
+        if (!copied) return FfmpegException("Unsupported FFmpeg frame layout")
         outputBuffer.format = inputBuffer.format
         return null
     }
@@ -77,7 +77,7 @@ internal class FfmpegVideoDecoder(format: Format, threads: Int) :
             strides[0],
             strides[1],
         )
-        if (!rendered) throw FfmpegVideoException("Couldn't render the frame to the surface")
+        if (!rendered) throw FfmpegException("Couldn't render the frame to the surface")
     }
 
     override fun release() {

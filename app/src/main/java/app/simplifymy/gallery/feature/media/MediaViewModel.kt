@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import app.simplifymy.gallery.core.data.MediaRepository
-import app.simplifymy.gallery.core.data.MediaWriter
 import app.simplifymy.gallery.core.media.MediaPaths
 import app.simplifymy.gallery.core.model.FolderView
 import app.simplifymy.gallery.core.model.GridItem
@@ -55,7 +54,6 @@ data class MediaUiState(
 class MediaViewModel @Inject constructor(
     private val repository: MediaRepository,
     private val settings: SettingsRepository,
-    private val writer: MediaWriter,
     private val paths: MediaPaths,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -67,7 +65,6 @@ class MediaViewModel @Inject constructor(
     private var loaded = emptyList<Medium>()
     private var positions = emptyMap<Long, Int>()
     private var rangeBase = emptySet<Long>()
-    private var trashing = emptyList<Medium>()
 
     private val view = repository.folderView(route.bucketId)
 
@@ -120,18 +117,6 @@ class MediaViewModel @Inject constructor(
     fun selectAll() { selected.value = loaded.map(Medium::id).toSet() }
 
     fun clearSelection() { selected.value = emptySet() }
-
-    fun trashSelected(): android.content.IntentSender {
-        trashing = selectedMedia()
-        return writer.trashRequest(trashing, trashed = true)
-    }
-
-    fun onTrashed() {
-        val gone = trashing
-        trashing = emptyList()
-        clearSelection()
-        viewModelScope.launch { repository.forget(gone) }
-    }
 
     fun setGrouping(grouping: Grouping) = viewModelScope.launch { repository.setFolderGrouping(route.bucketId, grouping) }
 

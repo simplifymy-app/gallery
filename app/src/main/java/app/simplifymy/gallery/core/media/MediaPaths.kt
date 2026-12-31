@@ -8,6 +8,7 @@ import app.simplifymy.gallery.core.model.Medium
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -23,10 +24,24 @@ class MediaPaths @Inject constructor(
         media.mapNotNull { (if (it.type == MediaType.Video) videoPaths else imagePaths)[it.id] }
     }
 
-    suspend fun folders(bucketIds: Set<Long>?): List<String> = withContext(Dispatchers.IO) {
+    suspend fun folders(bucketIds: Set<Long>?, outermostOnly: Boolean = true): List<String> = withContext(Dispatchers.IO) {
         val found = (foldersIn(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, bucketIds) +
             foldersIn(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, bucketIds)).toSortedSet()
-        found.filter { folder -> found.none { it != folder && folder.startsWith("$it/") } }
+        if (outermostOnly) found.filter { folder -> found.none { it != folder && folder.startsWith("$it/") } } else found.toList()
+    }
+
+    suspend fun foldersInside(bucketId: Long, bucketIds: List<Long>): List<String> {
+        val root = folders(setOf(bucketId)).singleOrNull() ?: return emptyList()
+        return folders(bucketIds.toSet(), outermostOnly = false)
+            .flatMap { folder ->
+                generateSequence(folder) { it.substringBeforeLast('/') }.takeWhile { it == root || it.startsWith("$root/") }
+            }
+            .distinct()
+            .sortedByDescending(String::length)
+    }
+
+    suspend fun removeEmpty(folders: List<String>) = withContext(Dispatchers.IO) {
+        folders.forEach { File(it).delete() }
     }
 
     @Suppress("DEPRECATION")

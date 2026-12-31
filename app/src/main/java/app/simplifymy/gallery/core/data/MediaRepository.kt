@@ -142,6 +142,8 @@ class MediaRepository @Inject constructor(
         media.replaceAll(items)
     }
 
+    suspend fun stillPresent(items: List<Medium>): List<Medium> = scanner.present(items)
+
     suspend fun forget(items: List<Medium>) = items.map(Medium::id).chunked(500).forEach { media.removeIds(it) }
 
     suspend fun rescan(bucketIds: Set<Long>) {
@@ -166,25 +168,48 @@ class MediaRepository @Inject constructor(
     suspend fun renamedFolderPath(bucketId: Long, name: String): String? =
         media.relativePathOf(bucketId)?.let { renamedFolderPath(it, name) }
 
+    suspend fun mediaInside(bucketId: Long): List<Medium> {
+        val path = media.relativePathOf(bucketId) ?: return emptyList()
+        val volume = media.volumeOf(bucketId) ?: return emptyList()
+        val favoritePaths = favorites.paths().first().toHashSet()
+        return media.mediaInside(path, volume).map { it.toMedium(it.path in favoritePaths) }
+    }
+
     suspend fun renameFolder(bucketId: Long, items: List<Medium>, target: String): Long? {
-        val wasPinned = bucketId in pinned.ids().first()
-        val view = views.get(bucketId)
-        val position = order.positionOf(bucketId)
+        val source = media.relativePathOf(bucketId) ?: return null
         val volume = media.volumeOf(bucketId) ?: return null
-        val moved = move(items, Place(target, volume)) == items.size
-        sync()
-        val renamed = media.bucketIdOf(target, volume)
-        if (renamed != null) {
-            if (wasPinned) pinned.addAll(listOf(PinnedFolderEntity(renamed)))
-            if (view != null) views.upsert(view.copy(bucketId = renamed))
-            if (position != null) order.upsert(FolderOrderEntity(renamed, position))
-            if (moved) {
-                pinned.removeAll(listOf(bucketId))
-                views.delete(bucketId)
-                order.remove(bucketId)
-            }
+        val folders = items.groupBy(Medium::bucketId).mapNotNull { (id, content) ->
+            media.relativePathOf(id)?.let { MovedFolder(id, content, target + it.removePrefix(source)) }
         }
-        return renamed.takeIf { moved }
+        val emptied = paths.foldersInside(bucketId, folders.map(MovedFolder::bucketId))
+        val moved = folders.filter { move(it.items, Place(it.target, volume)) == it.items.size }
+        val complete = moved.size == folders.size
+        if (complete) {
+            ignored.moveRoots(source, target)
+            paths.removeEmpty(emptied)
+        }
+        sync()
+        folders.forEach { folder ->
+            media.bucketIdOf(folder.target, volume)?.let { carryChoices(folder.bucketId, it, keepOld = folder !in moved) }
+        }
+        return media.bucketIdOf(target, volume).takeIf { complete }
+    }
+
+    private suspend fun carryChoices(from: Long, to: Long, keepOld: Boolean) {
+        if (from == to) return
+        val wasPinned = from in pinned.ids().first()
+        val wasIgnored = ignored.get(from)
+        val view = views.get(from)
+        val position = order.positionOf(from)
+        if (wasPinned) pinned.addAll(listOf(PinnedFolderEntity(to)))
+        if (wasIgnored != null) ignored.add(wasIgnored.copy(bucketId = to))
+        if (view != null) views.upsert(view.copy(bucketId = to))
+        if (position != null) order.upsert(FolderOrderEntity(to, position))
+        if (keepOld) return
+        pinned.removeAll(listOf(from))
+        ignored.remove(from)
+        views.delete(from)
+        order.remove(from)
     }
 
     suspend fun rename(medium: Medium, name: String): Boolean =
@@ -212,6 +237,8 @@ class MediaRepository @Inject constructor(
         if (favorite) favorites.add(path) else favorites.remove(path)
     }
 }
+
+private class MovedFolder(val bucketId: Long, val items: List<Medium>, val target: String)
 
 private val RESCAN_TIMEOUT = 10.seconds
 

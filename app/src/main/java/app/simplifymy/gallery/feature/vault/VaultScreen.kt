@@ -81,6 +81,12 @@ fun VaultScreen(onBack: () -> Unit, onOpenFolder: (VaultFolder) -> Unit, viewMod
             }
         },
     ) {
+        Text(
+            stringResource(R.string.vault_warning),
+            style = GalleryTheme.type.meta,
+            color = GalleryTheme.colors.textMuted,
+            modifier = Modifier.padding(horizontal = Spacing.screen).padding(bottom = 14.dp),
+        )
         if (folders.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(Spacing.screen), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.vault_empty), style = GalleryTheme.type.body, color = GalleryTheme.colors.textMuted, textAlign = TextAlign.Center)

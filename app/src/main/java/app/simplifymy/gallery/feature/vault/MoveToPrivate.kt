@@ -32,6 +32,7 @@ import app.simplifymy.gallery.core.vault.Hidden
 import app.simplifymy.gallery.core.vault.VaultFolder
 import app.simplifymy.gallery.core.vault.VaultStore
 import app.simplifymy.gallery.feature.files.isValidName
+import app.simplifymy.gallery.feature.permission.rememberLocationGuard
 import app.simplifymy.gallery.ui.component.DialogCard
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.GallerySheet
@@ -81,6 +82,7 @@ fun MoveToPrivate(
     val context = LocalContext.current
     val folders by viewModel.folders.collectAsStateWithLifecycle()
     var naming by remember { mutableStateOf(false) }
+    var checking by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var hidden by remember { mutableStateOf(emptyList<Hidden>()) }
     val failed = { Toast.makeText(context, R.string.vault_move_failed, Toast.LENGTH_SHORT).show() }
@@ -98,7 +100,9 @@ fun MoveToPrivate(
         }
     }
 
-    fun move(folderOf: (Medium) -> String) {
+    val keepingLocation = rememberLocationGuard(onCancel = onDismiss)
+
+    fun hide(folderOf: (Medium) -> String) {
         busy = true
         viewModel.hide(media, folderOf) { result ->
             hidden = result
@@ -111,11 +115,18 @@ fun MoveToPrivate(
         }
     }
 
+    fun move(folderOf: (Medium) -> String) {
+        checking = true
+        keepingLocation { hide(folderOf) }
+    }
+
     when {
         media.isEmpty() -> LaunchedEffect(Unit) { onDismiss() }
         busy -> DialogCard(stringResource(R.string.vault_moving), onDismiss = {}) {
             Text(stringResource(R.string.vault_moving_hint), style = GalleryTheme.type.meta, color = GalleryTheme.colors.textMuted, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.vault_warning), style = GalleryTheme.type.meta, color = GalleryTheme.colors.textMuted, modifier = Modifier.padding(top = 8.dp))
         }
+        checking -> Unit
         folderNames != null -> LaunchedEffect(Unit) { move { folderNames[it.bucketId].orEmpty() } }
         naming -> TextDialog(
             title = stringResource(R.string.vault_new_folder),
@@ -125,6 +136,12 @@ fun MoveToPrivate(
             onDismiss = { naming = false },
         )
         else -> GallerySheet(stringResource(R.string.action_private), onDismiss) {
+            Text(
+                stringResource(R.string.vault_warning),
+                style = GalleryTheme.type.meta,
+                color = GalleryTheme.colors.textMuted,
+                modifier = Modifier.padding(horizontal = Spacing.screen).padding(bottom = Spacing.base),
+            )
             LazyColumn(Modifier.padding(bottom = Spacing.base)) {
                 item {
                     SheetRow(icon = GalleryIcons.Add, title = stringResource(R.string.vault_new_folder), onClick = { naming = true })

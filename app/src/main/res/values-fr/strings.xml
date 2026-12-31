@@ -389,11 +389,14 @@
     <string name="files_search_folders">Rechercher un dossier</string>
     <string name="files_copy_failed">Certains fichiers n\'ont pas pu être copiés</string>
     <string name="files_move_failed">Certains fichiers n\'ont pas pu être déplacés</string>
+    <string name="files_delete_failed">Certains fichiers n\'ont pas pu être supprimés</string>
     <string name="files_rename_failed">Impossible de renommer le fichier</string>
     <string name="files_needs_access">%1$s · accès requis</string>
     <string name="files_access_title">Autoriser l’accès à « %1$s » ?</string>
     <string name="files_access_message">Android ne permet aux applis d’enregistrer elles-mêmes des photos et des vidéos que dans quelques dossiers standard, comme DCIM et Pictures. « %1$s » n’en fait pas partie, votre autorisation est donc nécessaire, une seule fois.\n\nAndroid va ensuite ouvrir ce dossier : confirmez-le et autorisez l’accès. La galerie n’aura accès qu’à ce dossier et ne vous le redemandera pas.\n\nSi vous refusez, rien n’est déplacé ni copié et vos fichiers restent où ils sont.</string>
     <string name="files_access_continue">Continuer</string>
+    <string name="location_loss_title">Continuer sans le lieu ?</string>
+    <string name="location_loss_message">Sans accès au lieu de prise de vue, Android le masque à l’app. Les fichiers copiés ou déplacés perdront cette information.</string>
     <string name="files_access_denied">Pas d’accès à « %1$s ». Rien n’a été déplacé ni copié.</string>
     <string name="files_access_wrong_folder">C’est un autre dossier. Pour continuer, choisissez « %1$s ».</string>
     <string name="menu_rename_folder">Renommer le dossier</string>
@@ -463,6 +466,7 @@
     <string name="trash_title">Corbeille</string>
     <string name="trash_hint">Les éléments supprimés sont effacés définitivement après 30 jours</string>
     <string name="trash_empty">La corbeille est vide</string>
+    <string name="trash_refused_message">Android n\'a pas pu placer ces éléments dans la corbeille. Les supprimer du téléphone ? Action irréversible.</string>
     <plurals name="trash_days_left">
         <item quantity="one">%d jour restant</item>
         <item quantity="many">%d jours restants</item>
@@ -538,6 +542,7 @@
     <string name="action_private">Déplacer vers privé</string>
     <string name="vault_title">Dossiers privés</string>
     <string name="vault_hint">Masqués aux autres applis de ce téléphone</string>
+    <string name="vault_warning">Désinstaller l’app ou effacer ses données supprime définitivement les fichiers privés.</string>
     <string name="vault_empty">Rien pour l’instant. Sélectionnez des photos ou des dossiers et choisissez Déplacer vers privé.</string>
     <string name="vault_new_folder">Nouveau dossier privé</string>
     <string name="vault_moving">Déplacement vers privé…</string>

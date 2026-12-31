@@ -384,11 +384,14 @@
     <string name="files_search_folders">Ordner suchen</string>
     <string name="files_copy_failed">Einige Dateien konnten nicht kopiert werden</string>
     <string name="files_move_failed">Einige Dateien konnten nicht verschoben werden</string>
+    <string name="files_delete_failed">Einige Dateien konnten nicht gelöscht werden</string>
     <string name="files_rename_failed">Datei konnte nicht umbenannt werden</string>
     <string name="files_needs_access">%1$s · Zugriff nötig</string>
     <string name="files_access_title">Zugriff auf „%1$s“ erlauben?</string>
     <string name="files_access_message">Android erlaubt Apps, Fotos und Videos selbst nur in wenigen Standardordnern wie DCIM und Pictures zu speichern. „%1$s“ gehört nicht dazu, deshalb ist einmalig deine Erlaubnis nötig.\n\nAls Nächstes öffnet Android diesen Ordner: Bestätige ihn und erlaube den Zugriff. Die Galerie erhält nur Zugriff auf diesen Ordner und fragt nicht erneut.\n\nWenn du es nicht erlaubst, wird nichts verschoben oder kopiert und deine Dateien bleiben, wo sie sind.</string>
     <string name="files_access_continue">Weiter</string>
+    <string name="location_loss_title">Ohne Ort fortfahren?</string>
+    <string name="location_loss_message">Ohne Zugriff auf den Aufnahmeort verbirgt Android ihn vor der App. Kopierte oder verschobene Dateien verlieren ihren Aufnahmeort.</string>
     <string name="files_access_denied">Kein Zugriff auf „%1$s“. Es wurde nichts verschoben oder kopiert.</string>
     <string name="files_access_wrong_folder">Das ist ein anderer Ordner. Wähle „%1$s“, um fortzufahren.</string>
     <string name="menu_rename_folder">Ordner umbenennen</string>
@@ -458,6 +461,7 @@
     <string name="trash_title">Papierkorb</string>
     <string name="trash_hint">Gelöschte Elemente werden nach 30 Tagen endgültig entfernt</string>
     <string name="trash_empty">Papierkorb ist leer</string>
+    <string name="trash_refused_message">Android konnte diese Elemente nicht in den Papierkorb verschieben. Vom Handy löschen? Das lässt sich nicht rückgängig machen.</string>
     <plurals name="trash_days_left">
         <item quantity="one">noch %d Tag</item>
         <item quantity="other">noch %d Tage</item>
@@ -532,6 +536,7 @@
     <string name="action_private">In Privat verschieben</string>
     <string name="vault_title">Private Ordner</string>
     <string name="vault_hint">Vor anderen Apps auf diesem Handy verborgen</string>
+    <string name="vault_warning">Wenn du die App deinstallierst oder ihre Daten löschst, sind private Dateien endgültig weg.</string>
     <string name="vault_empty">Noch nichts hier. Wähle Fotos oder Ordner und tippe auf „In Privat verschieben“.</string>
     <string name="vault_new_folder">Neuer privater Ordner</string>
     <string name="vault_moving">Wird nach Privat verschoben…</string>

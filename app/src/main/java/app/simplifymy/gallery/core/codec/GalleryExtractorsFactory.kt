@@ -10,14 +10,15 @@ import androidx.media3.extractor.avi.AviExtractor
 import androidx.media3.extractor.text.SubtitleParser
 
 @OptIn(UnstableApi::class)
-class AviFirstExtractorsFactory : ExtractorsFactory {
+class GalleryExtractorsFactory : ExtractorsFactory {
 
     private val defaults = DefaultExtractorsFactory()
 
-    override fun createExtractors(): Array<Extractor> = arrayOf(avi(), *defaults.createExtractors())
+    override fun createExtractors(): Array<Extractor> = arrayOf(avi(), Mpeg1Extractor(), *defaults.createExtractors())
 
     override fun createExtractors(uri: Uri, responseHeaders: Map<String, List<String>>): Array<Extractor> =
-        arrayOf(avi(), *defaults.createExtractors(uri, responseHeaders))
+        arrayOf(avi(), Mpeg1Extractor(), *defaults.createExtractors(uri, responseHeaders))
 
-    private fun avi(): Extractor = AviExtractor(AviExtractor.FLAG_EMIT_RAW_SUBTITLE_DATA, SubtitleParser.Factory.UNSUPPORTED)
+    private fun avi(): Extractor =
+        DivxTagExtractor(AviExtractor(AviExtractor.FLAG_EMIT_RAW_SUBTITLE_DATA, SubtitleParser.Factory.UNSUPPORTED))
 }

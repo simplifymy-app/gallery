@@ -3,6 +3,7 @@ package app.simplifymy.gallery
 import android.Manifest
 import android.content.Context
 import android.net.Uri
+import android.os.Environment
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -21,8 +22,10 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import app.simplifymy.gallery.core.backup.BackupRepository
+import app.simplifymy.gallery.core.data.MediaRepository
 import app.simplifymy.gallery.core.database.FavoriteDao
 import app.simplifymy.gallery.core.database.FolderOrderDao
+import app.simplifymy.gallery.core.database.IgnoredFolderDao
 import app.simplifymy.gallery.core.database.PinnedFolderDao
 import app.simplifymy.gallery.core.database.PinnedFolderEntity
 import app.simplifymy.gallery.core.model.FolderSortKey
@@ -36,6 +39,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -60,6 +64,8 @@ class LibraryE2eTest {
     @Inject lateinit var settings: SettingsRepository
     @Inject lateinit var favorites: FavoriteDao
     @Inject lateinit var pinned: PinnedFolderDao
+    @Inject lateinit var ignored: IgnoredFolderDao
+    @Inject lateinit var library: MediaRepository
     @Inject lateinit var order: FolderOrderDao
     @Inject lateinit var backup: BackupRepository
 
@@ -72,6 +78,7 @@ class LibraryE2eTest {
     @Before
     fun seed() {
         AppState.reset(context)
+        MediaManagement.set(context, allowed = false)
         hilt.inject()
         runBlocking {
             settings.setStartFolder(null)
@@ -285,6 +292,49 @@ class LibraryE2eTest {
     }
 
     @Test
+    fun aRenamedFolderTakesItsSubfoldersAlong() {
+        val renamed = "${MediaSeed.FOLDER}Renamed"
+        val neighbour = "${MediaSeed.FOLDER}2"
+        MediaSeed.insert(context, listOf("e2e_sub_a.png", "e2e_sub_b.png"), folder = "${FOLDER_PATH}IMG/")
+        MediaSeed.insertVideo(context, "e2e_sub_clip.mp4", folder = "${FOLDER_PATH}VID/Deep/")
+        MediaSeed.insert(context, listOf("e2e_neighbour.png"), folder = "Pictures/$neighbour/IMG/")
+        runBlocking {
+            library.sync()
+            library.setPinned(listOf(bucketOf("${FOLDER_PATH}IMG/")), pin = true)
+            library.ignoreFolder(bucketOf("${FOLDER_PATH}VID/Deep/"), "Deep")
+            favorites.add("${FOLDER_PATH}IMG/e2e_sub_a.png")
+            favorites.add(FOLDER_PATH + PHOTOS.first())
+        }
+
+        launch {
+            awaitText(MediaSeed.FOLDER)
+            compose.onNodeWithText(MediaSeed.FOLDER).performTouchInput { longClick() }
+            compose.onNodeWithContentDescription(str(R.string.action_rename)).performClick()
+            awaitTextField()
+            compose.onNode(hasSetTextAction()).performTextReplacement(renamed)
+            compose.onNodeWithText(str(R.string.action_done)).performClick()
+            SystemDialog.confirm()
+
+            awaitText(renamed)
+            compose.waitUntil(TIMEOUT) { MediaSeed.folderOf(context, "e2e_sub_clip.mp4") == "Pictures/$renamed/VID/Deep/" }
+            compose.waitUntil(TIMEOUT) { compose.onAllNodesWithText(MediaSeed.FOLDER).fetchSemanticsNodes().isEmpty() }
+            compose.waitUntil(TIMEOUT) { runBlocking { ignored.ids() == listOf(bucketOf("Pictures/$renamed/VID/Deep/")) } }
+        }
+
+        PHOTOS.forEach { assertEquals("Pictures/$renamed/", MediaSeed.folderOf(context, it)) }
+        listOf("e2e_sub_a.png", "e2e_sub_b.png").forEach { assertEquals("Pictures/$renamed/IMG/", MediaSeed.folderOf(context, it)) }
+        assertEquals("Pictures/$neighbour/IMG/", MediaSeed.folderOf(context, "e2e_neighbour.png"))
+        assertEquals(listOf(bucketOf("Pictures/$renamed/IMG/")), runBlocking { pinned.ids().first() })
+        assertEquals(
+            setOf("Pictures/$renamed/IMG/e2e_sub_a.png", "Pictures/$renamed/${PHOTOS.first()}"),
+            favoritePaths().toSet(),
+        )
+        listOf("IMG", "VID/Deep", "VID").forEach {
+            assertFalse(File(Environment.getExternalStorageDirectory(), FOLDER_PATH + it).exists())
+        }
+    }
+
+    @Test
     fun anArrangedFolderOrderSurvivesARestart() {
         val second = "${MediaSeed.FOLDER}Zed"
         MediaSeed.insert(context, listOf("e2e_lib_zed.png"), folder = "Pictures/$second")
@@ -373,6 +423,9 @@ class LibraryE2eTest {
     }
 
     private fun shownTitle(): String? = PHOTOS.firstOrNull { compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun bucketOf(path: String): Long =
+        runBlocking { library.folderEntries.first().first { it.path == path }.bucketId }
 
     private fun favoritePaths() = runBlocking { favorites.paths().first() }
 

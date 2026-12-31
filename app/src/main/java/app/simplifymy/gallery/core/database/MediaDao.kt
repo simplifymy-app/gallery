@@ -48,6 +48,9 @@ interface MediaDao {
     @Query("SELECT * FROM media WHERE bucket_id IN (:bucketIds)")
     suspend fun mediaForFolders(bucketIds: List<Long>): List<MediumEntity>
 
+    @Query("SELECT * FROM media WHERE volume = :volume AND substr(relative_path, 1, length(:path)) = :path")
+    suspend fun mediaInside(path: String, volume: String): List<MediumEntity>
+
     @Query("SELECT m.* FROM media m JOIN favorites f ON f.path = m.relative_path || m.name")
     suspend fun favorites(): List<MediumEntity>
 
@@ -93,6 +96,12 @@ interface IgnoredFolderDao {
     @Query("DELETE FROM ignored_folders")
     suspend fun clear()
 
+    @Query("SELECT * FROM ignored_folders WHERE bucket_id = :bucketId")
+    suspend fun get(bucketId: Long): IgnoredFolderEntity?
+
+    @Query("DELETE FROM ignored_folders WHERE bucket_id = :bucketId")
+    suspend fun remove(bucketId: Long)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun addAll(folders: List<IgnoredFolderEntity>)
 
@@ -115,6 +124,13 @@ interface IgnoredFolderDao {
         addAll(folders)
         clearRoots()
         addRoots(roots.map(::IgnoredRootEntity))
+    }
+
+    @Transaction
+    suspend fun moveRoots(source: String, target: String) {
+        val moved = roots().map { if (it.startsWith(source)) target + it.removePrefix(source) else it }
+        clearRoots()
+        addRoots(moved.distinct().map(::IgnoredRootEntity))
     }
 
     @Transaction

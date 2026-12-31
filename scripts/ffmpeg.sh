@@ -2,7 +2,7 @@
 set -eu
 
 VERSION=n7.1.1
-DECODERS="h264 hevc mpeg4 msmpeg4v2 msmpeg4v3 mpeg2video vc1 mjpeg"
+DECODERS="h264 hevc mpeg4 msmpeg4v2 msmpeg4v3 mpeg2video vc1 mjpeg mp2"
 ABIS="arm64-v8a armeabi-v7a x86_64"
 
 root=$(cd "$(dirname "$0")/.." && pwd)

@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 import dagger.hilt.android.qualifiers.ApplicationContext
 import app.simplifymy.gallery.core.media.EDITABLE_MIME_TYPES
 import app.simplifymy.gallery.core.media.MetadataEdit
+import app.simplifymy.gallery.core.media.copyShotDetailsTo
 import app.simplifymy.gallery.core.media.write
 import app.simplifymy.gallery.core.model.MediaType
 import androidx.exifinterface.media.ExifInterface
@@ -47,7 +48,11 @@ class MediaWriter @Inject constructor(
 
     suspend fun saveCopy(source: Medium, bitmap: Bitmap): CopyPlace? = withContext(Dispatchers.IO) {
         saveBeside(source, MediaType.Image, editedName(source.name, "jpg"), "image/jpeg", PICTURES, CopyPlace.Pictures) { output ->
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 95, output)
+            writeWithExif(output, { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }) {
+                runCatching { resolver.openInputStream(source.uri)?.use { ExifInterface(it).copyShotDetailsTo(this) } }
+                fillMissingDate(source)
+                saveAttributes()
+            }
         }
     }
 
@@ -87,8 +92,7 @@ class MediaWriter @Inject constructor(
     suspend fun writeMetadata(medium: Medium, edit: MetadataEdit): Boolean = withContext(Dispatchers.IO) {
         val draft = File.createTempFile("metadata", null, context.cacheDir)
         runCatching {
-            resolver.openInputStream(medium.uri)?.use { input -> draft.outputStream().use { input.copyTo(it) } }
-                ?: error("Unable to read ${medium.uri}.")
+            draft.outputStream().use { copyOriginal(medium, it) }
             ExifInterface(draft).run {
                 write(edit)
                 saveAttributes()
@@ -151,17 +155,20 @@ class MediaWriter @Inject constructor(
 
     private fun writeKeepingDate(source: Medium, mime: String, output: OutputStream, content: (OutputStream) -> Unit) {
         if (mime !in EDITABLE_MIME_TYPES) return content(output)
+        writeWithExif(output, content) { if (fillMissingDate(source)) saveAttributes() }
+    }
+
+    private fun ExifInterface.fillMissingDate(source: Medium): Boolean {
+        if (source.dateTaken <= 0 || getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL) != null) return false
+        write(MetadataEdit(taken = source.dateTaken))
+        return true
+    }
+
+    private fun writeWithExif(output: OutputStream, content: (OutputStream) -> Unit, edit: ExifInterface.() -> Unit) {
         val draft = File.createTempFile("copy", null, context.cacheDir)
         try {
             draft.outputStream().use(content)
-            runCatching {
-                ExifInterface(draft).run {
-                    if (getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL) == null) {
-                        write(MetadataEdit(taken = source.dateTaken))
-                        saveAttributes()
-                    }
-                }
-            }
+            runCatching { ExifInterface(draft).edit() }
             draft.inputStream().use { it.copyTo(output) }
         } finally {
             draft.delete()

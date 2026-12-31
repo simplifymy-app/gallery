@@ -394,11 +394,14 @@
     <string name="files_search_folders">Пошук папки</string>
     <string name="files_copy_failed">Деякі файли не вдалося скопіювати</string>
     <string name="files_move_failed">Деякі файли не вдалося перемістити</string>
+    <string name="files_delete_failed">Деякі файли не вдалося видалити</string>
     <string name="files_rename_failed">Не вдалося перейменувати файл</string>
     <string name="files_needs_access">%1$s · потрібен доступ</string>
     <string name="files_access_title">Дозволити доступ до «%1$s»?</string>
     <string name="files_access_message">Android дозволяє застосункам самостійно зберігати фото й відео лише в кількох стандартних папках, як-от DCIM і Pictures. «%1$s» до них не належить, тому потрібен ваш дозвіл — лише один раз.\n\nДалі Android відкриє цю папку: підтвердьте її та дозвольте доступ. Галерея отримає доступ тільки до цієї папки й більше не питатиме.\n\nЯкщо не дозволити, нічого не буде переміщено чи скопійовано, а файли залишаться на своїх місцях.</string>
     <string name="files_access_continue">Продовжити</string>
+    <string name="location_loss_title">Продовжити без місця зйомки?</string>
+    <string name="location_loss_message">Без доступу до місця зйомки Android приховує його від застосунку. Скопійовані або перенесені файли втратять дані про місце.</string>
     <string name="files_access_denied">Немає доступу до «%1$s». Нічого не переміщено й не скопійовано.</string>
     <string name="files_access_wrong_folder">Це інша папка. Щоб продовжити, виберіть «%1$s».</string>
     <string name="menu_rename_folder">Перейменувати папку</string>
@@ -468,6 +471,7 @@
     <string name="trash_title">Кошик</string>
     <string name="trash_hint">Видалені файли зникають назавжди через 30 днів</string>
     <string name="trash_empty">Кошик порожній</string>
+    <string name="trash_refused_message">Android не зміг перемістити ці файли в кошик. Видалити їх із телефону? Це не можна скасувати.</string>
     <plurals name="trash_days_left">
         <item quantity="one">ще %d день</item>
         <item quantity="few">ще %d дні</item>
@@ -544,6 +548,7 @@
     <string name="action_private">Перенести в приватне</string>
     <string name="vault_title">Приватні папки</string>
     <string name="vault_hint">Сховані від інших застосунків на цьому телефоні</string>
+    <string name="vault_warning">Видалення застосунку або очищення його даних назавжди знищить приватні файли.</string>
     <string name="vault_empty">Тут поки порожньо. Виберіть фото або папки й натисніть «Перенести в приватне».</string>
     <string name="vault_new_folder">Нова приватна папка</string>
     <string name="vault_moving">Переносимо в приватне…</string>

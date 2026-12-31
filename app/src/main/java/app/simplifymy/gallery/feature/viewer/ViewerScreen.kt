@@ -11,9 +11,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
@@ -88,6 +85,7 @@ import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.feature.files.FileAction
 import app.simplifymy.gallery.feature.files.FileActions
+import app.simplifymy.gallery.feature.files.rememberMoveToTrash
 import app.simplifymy.gallery.feature.vault.MoveToPrivate
 import app.simplifymy.gallery.ui.formatSize
 import app.simplifymy.gallery.ui.theme.GalleryTheme
@@ -157,13 +155,8 @@ fun ViewerScreen(
     val swipeThreshold = with(density) { SWIPE_THRESHOLD.toPx() }
     val scope = rememberCoroutineScope()
 
-    val trashLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartIntentSenderForResult()
-    ) {
-        if (it.resultCode == Activity.RESULT_OK) {
-            viewModel.onTrashed()
-            if (state.media.size <= 1) onBack()
-        }
+    val moveToTrash = rememberMoveToTrash { allGone ->
+        if (allGone && state.media.size <= 1) onBack()
     }
 
     if (state.media.isEmpty()) {
@@ -324,7 +317,7 @@ fun ViewerScreen(
                         BarAction.Share -> context.startActivity(Intent.createChooser(shareIntent(current), null))
                         BarAction.Edit -> onEdit(current)
                         BarAction.SetAs -> runCatching { context.startActivity(setAsIntent(current)) }
-                        BarAction.Delete -> trashLauncher.launch(IntentSenderRequest.Builder(viewModel.trash(current)).build())
+                        BarAction.Delete -> moveToTrash(listOf(current))
                         BarAction.Copy -> fileAction = FileAction.Copy
                         BarAction.Move -> fileAction = FileAction.Move
                         BarAction.Rename -> fileAction = FileAction.Rename

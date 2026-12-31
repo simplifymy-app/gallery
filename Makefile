@@ -23,7 +23,7 @@ install: #installs the debug apk on the attached device
 	./gradlew :app:installDebug
 
 .PHONY: ffmpeg
-ffmpeg: #builds the ffmpeg video decoders the app links, needed once before the first build
+ffmpeg: #builds the ffmpeg decoders the app links, needed once before the first build
 	ANDROID_HOME=$(SDK) sh scripts/ffmpeg.sh
 
 .PHONY: debug
