@@ -63,7 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.R
-import app.simplifymy.gallery.core.model.FOLDER_COLUMN_RANGE
+import app.simplifymy.gallery.core.model.FolderLayout
 import app.simplifymy.gallery.core.model.FolderSortKey
 import app.simplifymy.gallery.core.model.Grouping
 import app.simplifymy.gallery.core.model.HoldSpeed
@@ -82,6 +82,7 @@ import app.simplifymy.gallery.ui.component.ScreenHeader
 import app.simplifymy.gallery.ui.component.Section
 import app.simplifymy.gallery.ui.component.SegmentedPicker
 import app.simplifymy.gallery.ui.component.ToggleRow
+import app.simplifymy.gallery.ui.component.coverRatio
 import app.simplifymy.gallery.ui.component.iconSize
 import app.simplifymy.gallery.ui.component.settingHint
 import app.simplifymy.gallery.ui.component.settingLabel
@@ -294,12 +295,14 @@ fun LibrarySettingsScreen(onBack: () -> Unit, onOpenIgnored: () -> Unit, viewMod
     val captioned = settings.showFolderNames || settings.showFolderDetails
     val overlaid = settings.detailsPlacement == DetailsPlacement.Overlay
 
-    val spacingAndCrop: @Composable () -> Unit = {
+    val listed = settings.folderLayout == FolderLayout.List
+
+    val spacingAndCrop: @Composable (cropLabel: Int) -> Unit = { cropLabel ->
         PickerRow(stringResource(R.string.setting_spacing)) {
             SegmentedPicker(ThumbnailSpacing.entries, settings.thumbnailSpacing, viewModel::setThumbnailSpacing) { stringResource(it.labelRes) }
         }
         ToggleRow(
-            stringResource(R.string.setting_crop),
+            stringResource(cropLabel),
             stringResource(R.string.setting_crop_hint),
             settings.cropThumbnails,
             viewModel::setCropThumbnails,
@@ -317,23 +320,28 @@ fun LibrarySettingsScreen(onBack: () -> Unit, onOpenIgnored: () -> Unit, viewMod
         },
     ) {
         if (!photos) {
-            Section(stringResource(R.string.section_grid)) {
-                PickerRow(stringResource(R.string.setting_columns)) {
-                    SegmentedPicker(FOLDER_COLUMN_RANGE.toList(), settings.folderColumns, viewModel::setFolderColumns)
+            Section(stringResource(R.string.widget_layout)) {
+                PickerRow(stringResource(R.string.setting_folder_layout)) {
+                    SegmentedPicker(FolderLayout.entries, settings.folderLayout, viewModel::setFolderLayout) { stringResource(it.labelRes) }
                 }
-                spacingAndCrop()
+                PickerRow(stringResource(R.string.setting_columns)) {
+                    SegmentedPicker(settings.folderLayout.columnRange.toList(), settings.shownFolderColumns, viewModel::setFolderColumns)
+                }
+                if (!listed) spacingAndCrop(R.string.setting_crop_covers)
             }
             Section(stringResource(R.string.section_labels)) {
-                ToggleRow(stringResource(R.string.setting_folder_names), null, settings.showFolderNames, viewModel::setShowFolderNames)
+                if (!listed) {
+                    ToggleRow(stringResource(R.string.setting_folder_names), null, settings.showFolderNames, viewModel::setShowFolderNames)
+                }
                 ToggleRow(stringResource(R.string.setting_size_count), null, settings.showFolderDetails, viewModel::setShowFolderDetails)
-                if (captioned) {
+                if (captioned && !listed) {
                     PickerRow(stringResource(R.string.setting_position)) {
                         SegmentedPicker(DetailsPlacement.entries, settings.detailsPlacement, viewModel::setDetailsPlacement) {
                             stringResource(it.labelRes)
                         }
                     }
                 }
-                if (captioned && overlaid) {
+                if (captioned && overlaid && !listed) {
                     ShadeSlider(stringResource(R.string.setting_shade_labels), null, settings.viewerScrim, viewModel::setViewerScrim)
                 }
             }
@@ -376,7 +384,7 @@ fun LibrarySettingsScreen(onBack: () -> Unit, onOpenIgnored: () -> Unit, viewMod
                     selected = settings.mediaColumns,
                     onSelect = viewModel::setMediaColumns,
                 )
-                spacingAndCrop()
+                spacingAndCrop(R.string.setting_crop)
                 ToggleRow(stringResource(R.string.setting_video_duration), null, settings.showVideoDuration, viewModel::setShowVideoDuration)
             }
             Section(stringResource(R.string.section_sorting)) {
@@ -439,6 +447,7 @@ private fun LibraryPreview(settings: GallerySettings, photos: Boolean) {
     val below = settings.detailsPlacement == DetailsPlacement.Below
     val gap = settings.thumbnailSpacing.gap
     val rows = if (photos && columns > 3) 2 else 1
+    val listed = !photos && settings.folderLayout == FolderLayout.List
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
@@ -447,13 +456,18 @@ private fun LibraryPreview(settings: GallerySettings, photos: Boolean) {
             .border(1.dp, colors.hairline, PreviewShape)
             .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
     ) {
-        val tile: Dp = minOf((maxWidth - gap * (columns - 1)) / columns, 84.dp)
+        val tile: Dp = if (columns == 1) maxWidth / coverRatio(columns) else minOf((maxWidth - gap * (columns - 1)) / columns, 84.dp)
         Column {
             Row(Modifier.padding(bottom = 6.dp)) {
                 Text(stringResource(R.string.preview_label), style = GalleryTheme.type.section, color = colors.textMuted, modifier = Modifier.weight(1f))
-                Text(pluralStringResource(R.plurals.preview_columns, columns, columns), style = GalleryTheme.type.meta, color = colors.textMuted)
+                Text(
+                    if (photos) pluralStringResource(R.plurals.preview_columns, columns, columns) else folderLayoutLabel(settings),
+                    style = GalleryTheme.type.meta,
+                    color = colors.textMuted,
+                )
             }
-            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            if (listed) PreviewRows(settings)
+            else Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                 repeat(rows) { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                         repeat(columns) { column ->
@@ -484,6 +498,37 @@ private fun LibraryPreview(settings: GallerySettings, photos: Boolean) {
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun folderLayoutLabel(settings: GallerySettings): String =
+    settings.shownFolderColumns.let { columns ->
+        val count = pluralStringResource(R.plurals.preview_columns, columns, columns)
+        if (settings.folderLayout == FolderLayout.List) "${stringResource(FolderLayout.List.labelRes)} · $count" else count
+    }
+
+@Composable
+private fun PreviewRows(settings: GallerySettings) {
+    val colors = GalleryTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SAMPLE_FOLDERS.take(2 * settings.folderListColumns).chunked(settings.folderListColumns).forEachIndexed { row, samples ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                samples.forEachIndexed { column, sample ->
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        SamplePicture(
+                            row * settings.folderListColumns + column,
+                            Modifier.size(if (settings.folderListColumns < 3) 40.dp else 30.dp).clip(RoundedCornerShape(4.dp)),
+                        )
+                        Column { PreviewCaption(sample, settings.copy(showFolderNames = true), colors.text, colors.textMuted) }
                     }
                 }
             }
@@ -712,6 +757,12 @@ fun ViewerSettingsScreen(onBack: () -> Unit, onOpenActionBars: () -> Unit, viewM
                 stringResource(R.string.setting_autoplay_hint),
                 settings.autoplayNextVideo,
                 viewModel::setAutoplayNextVideo,
+            )
+            ToggleRow(
+                stringResource(R.string.setting_center_play),
+                stringResource(R.string.setting_center_play_hint),
+                settings.centerPlayButton,
+                viewModel::setCenterPlayButton,
             )
             ToggleRow(stringResource(R.string.setting_start_muted), null, settings.startVideosMuted, viewModel::setStartVideosMuted)
             ToggleRow(

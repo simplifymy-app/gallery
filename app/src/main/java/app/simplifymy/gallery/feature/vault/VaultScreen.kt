@@ -33,11 +33,15 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.R
+import app.simplifymy.gallery.core.model.FolderLayout
 import app.simplifymy.gallery.core.vault.VaultFolder
 import app.simplifymy.gallery.ui.component.GalleryIcons
 import app.simplifymy.gallery.ui.component.BackAction
 import app.simplifymy.gallery.ui.component.IconAction
+import app.simplifymy.gallery.ui.component.FolderRow
 import app.simplifymy.gallery.ui.component.MediaThumbnail
+import app.simplifymy.gallery.ui.component.coverRatio
+import app.simplifymy.gallery.ui.component.folderRowEdge
 import app.simplifymy.gallery.ui.component.MenuEntry
 import app.simplifymy.gallery.ui.component.OverflowMenu
 import app.simplifymy.gallery.ui.formatCount
@@ -93,19 +97,29 @@ fun VaultScreen(onBack: () -> Unit, onOpenFolder: (VaultFolder) -> Unit, viewMod
             }
             return@VaultFrame
         }
-        val gap = settings.thumbnailSpacing.gap
+        val listed = settings.folderLayout == FolderLayout.List
+        val columns = settings.shownFolderColumns
+        val gap = if (listed) 0.dp else settings.thumbnailSpacing.gap
         LazyVerticalGrid(
-            columns = GridCells.Fixed(settings.folderColumns),
-            contentPadding = PaddingValues(horizontal = gap),
+            columns = GridCells.Fixed(columns),
+            contentPadding = PaddingValues(horizontal = if (listed) folderRowEdge(columns) else gap),
             horizontalArrangement = Arrangement.spacedBy(gap),
-            verticalArrangement = Arrangement.spacedBy(gap + 14.dp),
+            verticalArrangement = Arrangement.spacedBy(if (listed) 0.dp else gap + 14.dp),
         ) {
             items(folders, key = VaultFolder::id) { folder ->
-                Column(
+                if (listed) {
+                    FolderRow(
+                        name = folder.name,
+                        cover = folder.cover,
+                        details = formatCount(folder.itemCount),
+                        columns = columns,
+                        onClick = { onOpenFolder(folder) },
+                    )
+                } else Column(
                     modifier = Modifier.clickable { onOpenFolder(folder) },
                     verticalArrangement = Arrangement.spacedBy(Spacing.base),
                 ) {
-                    MediaThumbnail(model = folder.cover, crop = settings.cropThumbnails, modifier = Modifier.fillMaxWidth())
+                    MediaThumbnail(model = folder.cover, crop = settings.cropThumbnails, aspectRatio = coverRatio(columns), modifier = Modifier.fillMaxWidth())
                     Column {
                         Text(folder.name, style = GalleryTheme.type.label, color = GalleryTheme.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(formatCount(folder.itemCount), style = GalleryTheme.type.meta, color = GalleryTheme.colors.textMuted)

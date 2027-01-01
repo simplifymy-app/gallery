@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.percentOffset
 import androidx.compose.ui.test.swipeDown
@@ -31,17 +32,22 @@ import androidx.compose.ui.test.performTouchInput
 import app.simplifymy.gallery.R
 import app.simplifymy.gallery.feature.editor.EDITOR_PREVIEW
 import app.simplifymy.gallery.ui.component.PULL_INDICATOR
+import app.simplifymy.gallery.core.model.FolderLayout
 import app.simplifymy.gallery.core.model.FolderSorting
+import app.simplifymy.gallery.core.settings.GallerySettings
 import app.simplifymy.gallery.core.settings.Language
 import app.simplifymy.gallery.core.settings.SettingsRepository
 import kotlinx.coroutines.runBlocking
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
+import androidx.test.uiautomator.UiDevice
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -65,6 +71,7 @@ class GalleryE2eTest {
             runBlocking {
                 SettingsRepository(context).setLanguage(Language.System)
                 SettingsRepository(context).setFolderSorting(FolderSorting())
+                resetFolderLayout()
             }
             MediaSeed.clear(context)
             MediaSeed.insert(context, SEEDED)
@@ -86,7 +93,17 @@ class GalleryE2eTest {
         .around(compose)
 
     @After
-    fun leaveSettingsAtDefaults() = MediaSeed.clear(context)
+    fun leaveSettingsAtDefaults() {
+        runBlocking { resetFolderLayout() }
+        MediaSeed.clear(context)
+    }
+
+    private suspend fun resetFolderLayout() {
+        val defaults = GallerySettings()
+        SettingsRepository(context).setFolderLayout(defaults.folderLayout)
+        SettingsRepository(context).setFolderColumns(FolderLayout.Grid, defaults.folderColumns)
+        SettingsRepository(context).setFolderColumns(FolderLayout.List, defaults.folderListColumns)
+    }
 
     @Test
     fun seededFolderAppearsOnTheFoldersScreen() {
@@ -195,6 +212,99 @@ class GalleryE2eTest {
         compose.waitUntil(TIMEOUT) {
             compose.onAllNodesWithContentDescription(str(R.string.pinned)).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun aFolderCanBePinnedAndUnpinnedFromItsMenu() {
+        awaitText(MediaSeed.FOLDER)
+        compose.onNodeWithText(MediaSeed.FOLDER).performClick()
+        awaitDescription(SEEDED.first())
+        tapInMenu(R.string.menu_pin_folder)
+        awaitGone(str(R.string.menu_pin_folder))
+        compose.onNodeWithContentDescription(str(R.string.action_more)).performClick()
+        awaitText(str(R.string.menu_unpin_folder))
+        pressBack()
+        pressBack()
+        awaitDescription(str(R.string.pinned))
+
+        compose.onNodeWithText(MediaSeed.FOLDER).performClick()
+        awaitDescription(SEEDED.first())
+        tapInMenu(R.string.menu_unpin_folder)
+        awaitGone(str(R.string.menu_unpin_folder))
+        pressBack()
+        awaitText(str(R.string.app_name))
+        awaitText(MediaSeed.FOLDER)
+        compose.waitUntil(TIMEOUT) {
+            compose.onAllNodesWithContentDescription(str(R.string.pinned)).fetchSemanticsNodes().isEmpty()
+        }
+    }
+
+    @Test
+    fun sortAndLayoutSwitchesFoldersToAListAndBack() {
+        awaitText(MediaSeed.FOLDER)
+        assertTrue(folderWidth() < rootWidth() * 0.5f)
+
+        tapInMenu(R.string.menu_sort_layout)
+        awaitText(str(R.string.folder_layout_list))
+        compose.onNodeWithText(str(R.string.folder_layout_list)).performClick()
+        awaitGone("6")
+        compose.onNodeWithText(str(R.string.action_done)).performClick()
+        compose.waitUntil(TIMEOUT) { folderWidth() == rootWidth() }
+
+        tapInMenu(R.string.menu_sort_layout)
+        awaitText(str(R.string.section_grid))
+        compose.onNodeWithText("2").performScrollTo().performClick()
+        compose.waitUntil(TIMEOUT) { folderWidth() in 1..rootWidth() / 2 }
+        compose.onNodeWithText(str(R.string.section_grid)).performScrollTo().performClick()
+        awaitText("6")
+        compose.onNodeWithText(str(R.string.action_done)).performClick()
+        compose.waitUntil(TIMEOUT) { folderWidth() < rootWidth() * 0.5f }
+    }
+
+    @Test
+    fun aFolderInTheListCanBeSelectedPinnedAndOpened() {
+        runBlocking { SettingsRepository(context).setFolderLayout(FolderLayout.List) }
+        compose.waitUntil(TIMEOUT) { folderWidth() == rootWidth() }
+        compose.onNodeWithText(MediaSeed.FOLDER).performTouchInput { longClick() }
+        awaitText(str(R.string.selection_count, 1))
+        compose.onNodeWithText(MediaSeed.FOLDER).assertIsSelected()
+        compose.onNodeWithContentDescription(str(R.string.action_pin)).performClick()
+        awaitDescription(str(R.string.pinned))
+
+        compose.onNodeWithText(MediaSeed.FOLDER).performClick()
+        SEEDED.forEach { awaitDescription(it) }
+    }
+
+    @Test
+    fun pinchingTheFolderListChangesOnlyItsOwnColumns() {
+        val settings = SettingsRepository(context)
+        runBlocking { settings.setFolderLayout(FolderLayout.List) }
+        compose.waitUntil(TIMEOUT) { folderWidth() == rootWidth() }
+        compose.onRoot().performTouchInput { pinchOneStep(closer = true) }
+        compose.waitUntil(TIMEOUT) { runBlocking { settings.settings.first().folderListColumns } == 2 }
+        assertEquals(GallerySettings().folderColumns, runBlocking { settings.settings.first().folderColumns })
+    }
+
+    @Test
+    fun aSingleGridColumnShowsWideCovers() {
+        runBlocking { SettingsRepository(context).setFolderColumns(FolderLayout.Grid, 1) }
+        compose.waitUntil(TIMEOUT) { folderWidth() > rootWidth() * 0.9f }
+        val card = compose.onNodeWithText(MediaSeed.FOLDER).fetchSemanticsNode().size
+        assertTrue("$card", card.height in card.width / 2..card.width * 7 / 10)
+    }
+
+    @Test
+    fun settingsOfferGridOptionsOnlyForTheGrid() {
+        openSettings()
+        openLibrarySettings()
+        awaitText(str(R.string.setting_crop_covers))
+        compose.onNodeWithText(str(R.string.folder_layout_list)).performClick()
+        awaitGone(str(R.string.setting_crop_covers))
+        compose.onNodeWithText(str(R.string.setting_columns)).assertExists()
+        awaitGone(str(R.string.setting_folder_names))
+        compose.onNodeWithText(str(R.string.setting_size_count)).assertExists()
+        compose.onNodeWithText(str(R.string.section_grid)).performClick()
+        awaitText(str(R.string.setting_crop_covers))
     }
 
     @Test
@@ -368,7 +478,7 @@ class GalleryE2eTest {
     fun pinchingTheFoldersGridChangesFolderColumnsInSettings() {
         val settings = SettingsRepository(context)
         val before = runBlocking { settings.settings.first().folderColumns }
-        runBlocking { settings.setFolderColumns(3) }
+        runBlocking { settings.setFolderColumns(FolderLayout.Grid, 3) }
         try {
             awaitText(MediaSeed.FOLDER)
             compose.onRoot().performTouchInput { pinchOneStep(closer = true) }
@@ -376,7 +486,7 @@ class GalleryE2eTest {
             compose.onRoot().performTouchInput { pinchOneStep(closer = false) }
             compose.waitUntil(TIMEOUT) { runBlocking { settings.settings.first().folderColumns } == 3 }
         } finally {
-            runBlocking { settings.setFolderColumns(before) }
+            runBlocking { settings.setFolderColumns(FolderLayout.Grid, before) }
         }
     }
 
@@ -394,6 +504,22 @@ class GalleryE2eTest {
         awaitText(str(R.string.sort_reset))
         compose.onNodeWithText(str(R.string.sort_reset)).performClick()
         compose.waitUntil(TIMEOUT) { abs(thumbnailWidth() - before) < 2f }
+    }
+
+    private fun pressBack() {
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+        compose.waitForIdle()
+    }
+
+    private fun folderWidth(): Int =
+        compose.onAllNodesWithText(MediaSeed.FOLDER).fetchSemanticsNodes().firstOrNull()?.size?.width ?: 0
+
+    private fun rootWidth(): Int = compose.activity.window.decorView.width
+
+    private fun tapInMenu(entry: Int) {
+        compose.onNodeWithContentDescription(str(R.string.action_more)).performClick()
+        awaitText(str(entry))
+        compose.onNodeWithText(str(entry)).performClick()
     }
 
     private fun thumbnailWidth() =

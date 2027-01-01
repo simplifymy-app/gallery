@@ -113,9 +113,9 @@ class ViewerE2eTest {
     fun uncroppedPhotosKeepTheirShapeInsideAFolder() {
         MediaSeed.insert(context, listOf(WIDE), tint = Color.RED, width = 1600, height = 400)
         openFolder(WIDE)
-        awaitTile { middle, top -> middle == Color.RED && top == Color.RED }
+        awaitTile { middle, top -> middle.isRed() && top.isRed() }
         runBlocking { SettingsRepository(context).setCropThumbnails(false) }
-        awaitTile { middle, top -> middle == Color.RED && top != Color.RED }
+        awaitTile { middle, top -> middle.isRed() && !top.isRed() }
     }
 
     private fun resetSettings() = runBlocking {
@@ -136,6 +136,8 @@ class ViewerE2eTest {
             val tile = compose.onNodeWithContentDescription(WIDE).captureToImage().asAndroidBitmap()
             matches(tile.getPixel(tile.width / 2, tile.height / 2), tile.getPixel(tile.width / 2, tile.height / 10))
         }
+
+    private fun Int.isRed() = Color.red(this) > 240 && Color.green(this) < 15 && Color.blue(this) < 15
 
     private fun tapAt(x: Float) = compose.onRoot().performTouchInput { click(Offset(width * x, height * 0.5f)) }
 

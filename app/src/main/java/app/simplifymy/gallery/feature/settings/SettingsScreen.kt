@@ -93,11 +93,13 @@ private val SEARCH_INDEX: List<Pair<Int, SettingsPage?>> = listOf(
     R.string.setting_font to SettingsPage.Appearance,
     R.string.setting_interface_size to SettingsPage.Appearance,
     R.string.setting_touch_feedback to SettingsPage.Appearance,
+    R.string.setting_folder_layout to SettingsPage.Library,
     R.string.setting_folder_columns to SettingsPage.Library,
     R.string.setting_preview_spacing to SettingsPage.Library,
     R.string.setting_folder_names to SettingsPage.Library,
     R.string.setting_size_count to SettingsPage.Library,
     R.string.setting_details_position to SettingsPage.Library,
+    R.string.setting_crop_covers to SettingsPage.Library,
     R.string.setting_crop to SettingsPage.Library,
     R.string.setting_sort_folders to SettingsPage.Library,
     R.string.setting_show_recent to SettingsPage.Library,
@@ -119,6 +121,7 @@ private val SEARCH_INDEX: List<Pair<Int, SettingsPage?>> = listOf(
     R.string.setting_panorama_all to SettingsPage.Viewer,
     R.string.setting_sharp_pixels to SettingsPage.Viewer,
     R.string.setting_autoplay to SettingsPage.Viewer,
+    R.string.setting_center_play to SettingsPage.Viewer,
     R.string.setting_start_muted to SettingsPage.Viewer,
     R.string.setting_background_playback to SettingsPage.Viewer,
     R.string.setting_hold_speed to SettingsPage.Viewer,
@@ -168,7 +171,7 @@ fun SettingsScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         ScreenHeader(stringResource(R.string.settings_title), onBack)
-        SearchField(query, stringResource(R.string.settings_search, SEARCH_INDEX.size)) { query = it }
+        SearchField(query, stringResource(R.string.settings_search)) { query = it }
 
         val needle = query.trim()
         if (needle.isNotEmpty()) {
@@ -201,7 +204,7 @@ fun SettingsScreen(
             LinkRow(
                 stringResource(R.string.settings_library),
                 onClick = { onOpenPage(SettingsPage.Library) },
-                hint = pluralStringResource(R.plurals.preview_columns, settings.folderColumns, settings.folderColumns) +
+                hint = folderLayoutLabel(settings) +
                     ", " + stringResource(settings.sorting.directionLabelRes).lowercase(Locale.getDefault()),
                 leading = GalleryIcons.Grid,
             )

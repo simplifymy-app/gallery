@@ -2,9 +2,13 @@ package app.simplifymy.gallery
 
 import android.Manifest
 import android.content.Context
+import android.graphics.Color
 import android.net.Uri
 import android.os.Environment
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
@@ -16,10 +20,12 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import app.simplifymy.gallery.core.backup.BackupRepository
 import app.simplifymy.gallery.core.data.MediaRepository
@@ -28,6 +34,7 @@ import app.simplifymy.gallery.core.database.FolderOrderDao
 import app.simplifymy.gallery.core.database.IgnoredFolderDao
 import app.simplifymy.gallery.core.database.PinnedFolderDao
 import app.simplifymy.gallery.core.database.PinnedFolderEntity
+import app.simplifymy.gallery.core.model.FolderLayout
 import app.simplifymy.gallery.core.model.FolderSortKey
 import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.core.model.MediaFilter
@@ -50,6 +57,7 @@ import java.io.File
 import javax.inject.Inject
 
 private const val TIMEOUT = 20_000L
+private const val CAPTURE_PAUSE = 150L
 private const val FOLDER_PATH = "Pictures/${MediaSeed.FOLDER}/"
 private val PHOTOS = listOf("e2e_lib_a.png", "e2e_lib_b.png", "e2e_lib_c.png")
 
@@ -82,6 +90,8 @@ class LibraryE2eTest {
         hilt.inject()
         runBlocking {
             settings.setStartFolder(null)
+            settings.setFolderLayout(FolderLayout.Grid)
+            settings.setCenterPlayButton(false)
             settings.setMediaFilter(MediaFilter.All)
             settings.setFolderSorting(FolderSorting())
         }
@@ -95,6 +105,8 @@ class LibraryE2eTest {
         MediaSeed.clear(context)
         runBlocking {
             settings.setMediaFilter(MediaFilter.All)
+            settings.setFolderLayout(FolderLayout.Grid)
+            settings.setCenterPlayButton(false)
             settings.setFolderSorting(FolderSorting())
         }
     }
@@ -119,6 +131,89 @@ class LibraryE2eTest {
             awaitDescription(clip)
             assertTrue(compose.onAllNodesWithContentDescription(PHOTOS.first()).fetchSemanticsNodes().isEmpty())
         }
+    }
+
+    @Test
+    fun aVideoIsPausedAndResumedFromTheControlsBelowThePicture() {
+        val clip = "e2e_lib_clip.mp4"
+        MediaSeed.insertVideo(context, clip, folder = FOLDER_PATH, asset = MediaSeed.EDITABLE_VIDEO_ASSET)
+        launch {
+            openFolder()
+            awaitDescription(clip)
+            compose.onNodeWithContentDescription(clip).performClick()
+            awaitDescription(str(R.string.action_pause))
+            val button = compose.onNodeWithContentDescription(str(R.string.action_pause)).fetchSemanticsNode().boundsInRoot
+            val screen = compose.onRoot().fetchSemanticsNode().size
+            assertTrue("$button", button.top > screen.height * 0.75f && button.right < screen.width * 0.25f)
+
+            compose.onNodeWithContentDescription(str(R.string.action_pause)).performClick()
+            awaitDescription(str(R.string.action_play))
+            compose.onNodeWithContentDescription(str(R.string.action_play)).performClick()
+            awaitDescription(str(R.string.action_pause))
+        }
+    }
+
+    @Test
+    fun theMiddlePlayButtonShowsOnlyOverAPausedVideoWhenTurnedOn() {
+        val clip = "e2e_lib_clip.mp4"
+        MediaSeed.insertVideo(context, clip, folder = FOLDER_PATH, asset = MediaSeed.EDITABLE_VIDEO_ASSET)
+        launch {
+            openFolder()
+            awaitDescription(clip)
+            compose.onNodeWithContentDescription(clip).performClick()
+            awaitDescription(str(R.string.action_pause))
+            compose.onNodeWithContentDescription(str(R.string.action_pause)).performClick()
+            compose.waitUntil(TIMEOUT) { playButtons() == 1 }
+
+            runBlocking { settings.setCenterPlayButton(true) }
+            compose.waitUntil(TIMEOUT) { playButtons() == 2 }
+            compose.onRoot().performTouchInput { click(Offset(width * 0.5f, height * 0.3f)) }
+            compose.waitUntil(TIMEOUT) { playButtons() == 0 }
+            compose.onRoot().performTouchInput { click(Offset(width * 0.5f, height * 0.3f)) }
+            compose.waitUntil(TIMEOUT) { playButtons() == 2 }
+
+            compose.onRoot().performTouchInput { click(center) }
+            awaitDescription(str(R.string.action_pause))
+            compose.waitUntil(TIMEOUT) { playButtons() == 0 }
+        }
+    }
+
+    @Test
+    fun draggingTheVideoBarShowsTheFrameBeforeTheFingerIsLifted() {
+        val clip = "e2e_lib_clip.mp4"
+        MediaSeed.insertVideo(context, clip, folder = FOLDER_PATH, asset = MediaSeed.BLUE_THEN_RED_VIDEO_ASSET)
+        launch {
+            openFolder()
+            awaitDescription(clip)
+            compose.onNodeWithContentDescription(clip).performClick()
+            awaitDescription(str(R.string.action_pause))
+            compose.onNodeWithContentDescription(str(R.string.action_pause)).performClick()
+            awaitDescription(str(R.string.action_play))
+
+            awaitText("0:06")
+            val bar = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+            bar.performTouchInput {
+                down(Offset(width * 0.1f, centerY))
+                repeat(8) { moveTo(Offset(width * (0.2f + it * 0.1f), centerY)) }
+            }
+            compose.waitUntil(TIMEOUT) { middleOfTheScreen().let { Color.red(it) > 200 && Color.blue(it) < 60 } }
+            bar.performTouchInput { repeat(8) { moveTo(Offset(width * (0.8f - it * 0.1f), centerY)) } }
+            compose.waitUntil(TIMEOUT) { middleOfTheScreen().let { Color.blue(it) > 200 && Color.red(it) < 60 } }
+            bar.performTouchInput { up() }
+            awaitDescription(str(R.string.action_play))
+
+            compose.onNodeWithContentDescription(str(R.string.action_play)).performClick()
+            awaitDescription(str(R.string.action_pause))
+            bar.performTouchInput { swipe(Offset(width * 0.2f, centerY), Offset(width * 0.5f, centerY), durationMillis = 400) }
+            awaitDescription(str(R.string.action_pause))
+            compose.waitUntil(TIMEOUT) { middleOfTheScreen().let { Color.red(it) > 200 && Color.blue(it) < 60 } }
+        }
+    }
+
+    private fun middleOfTheScreen(): Int {
+        Thread.sleep(CAPTURE_PAUSE)
+        val screen = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        return screen.getPixel(screen.width / 2, screen.height / 2)
     }
 
     @Test
@@ -335,7 +430,15 @@ class LibraryE2eTest {
     }
 
     @Test
-    fun anArrangedFolderOrderSurvivesARestart() {
+    fun anArrangedFolderOrderSurvivesARestart() = checkArranging()
+
+    @Test
+    fun foldersCanBeArrangedInTheList() {
+        runBlocking { settings.setFolderLayout(FolderLayout.List) }
+        checkArranging()
+    }
+
+    private fun checkArranging() {
         val second = "${MediaSeed.FOLDER}Zed"
         MediaSeed.insert(context, listOf("e2e_lib_zed.png"), folder = "Pictures/$second")
         runBlocking { settings.setFolderSorting(FolderSorting(FolderSortKey.Custom)) }
@@ -381,6 +484,7 @@ class LibraryE2eTest {
         pinned.addAll(listOf(PinnedFolderEntity(42L)))
         order.replaceAll(listOf(9L, 4L, 42L))
         settings.setFolderSorting(FolderSorting(FolderSortKey.Path, descending = false))
+        settings.setFolderLayout(FolderLayout.List)
 
         assertTrue(backup.export(uri))
 
@@ -388,12 +492,14 @@ class LibraryE2eTest {
         pinned.removeAll(listOf(42L))
         order.replaceAll(emptyList())
         settings.setFolderSorting(FolderSorting())
+        settings.setFolderLayout(FolderLayout.Grid)
 
         assertTrue(backup.import(uri))
         assertEquals(listOf("Pictures/Travel/beach.jpg"), favorites.paths().first())
         assertEquals(listOf(42L), pinned.ids().first())
         assertEquals(listOf(9L, 4L, 42L), order.ids().first())
         assertEquals(FolderSorting(FolderSortKey.Path, descending = false), settings.settings.first().folderSorting)
+        assertEquals(FolderLayout.List, settings.settings.first().folderLayout)
         file.delete()
         Unit
     }
@@ -415,6 +521,9 @@ class LibraryE2eTest {
         awaitText(first)
         return first
     }
+
+    private fun playButtons() =
+        compose.onAllNodesWithContentDescription(str(R.string.action_play)).fetchSemanticsNodes().size
 
     private fun openViewerMenu(action: Int) {
         compose.onNodeWithContentDescription(str(R.string.action_more)).performClick()

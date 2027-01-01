@@ -5,7 +5,7 @@
     <string name="action_search">Suchen</string>
     <string name="action_more">Weitere Optionen</string>
     <string name="action_ignore">Ignorieren</string>
-    <string name="action_pin">Anheften</string>
+    <string name="action_pin">Oben anheften</string>
     <string name="action_unpin">Loslösen</string>
     <string name="pinned">Angeheftet</string>
     <string name="action_delete">Löschen</string>
@@ -46,7 +46,7 @@
 
     <!-- Settings sections -->
     <string name="settings_title">Einstellungen</string>
-    <string name="settings_search">%d Einstellungen durchsuchen</string>
+    <string name="settings_search">Einstellungen durchsuchen</string>
     <string name="settings_no_matches">Keine Treffer</string>
     <string name="settings_appearance">Darstellung</string>
     <string name="settings_library">Ordner und Fotos</string>
@@ -124,6 +124,8 @@
     <string name="order_photos_gifs">Fotos zuerst</string>
     <string name="order_gifs_photos">GIFs zuerst</string>
     <string name="setting_folder_columns">Ordnerspalten</string>
+    <string name="setting_folder_layout">Ansicht</string>
+    <string name="folder_layout_list">Liste</string>
     <string name="setting_media_columns">Medienspalten</string>
     <string name="setting_group_media">Medien gruppieren nach</string>
     <string name="setting_scroll_direction">Scrollrichtung</string>
@@ -136,10 +138,13 @@
     <string name="setting_ignored">Ignorierte Ordner</string>
     <string name="setting_preview_spacing">Abstand der Vorschau</string>
     <string name="setting_crop">Quadratisch zuschneiden</string>
+    <string name="setting_crop_covers">Cover zuschneiden</string>
     <string name="setting_crop_hint">Aus behält die ursprüngliche Form</string>
     <string name="setting_video_duration">Videodauer</string>
     <string name="setting_autoplay">Nächstes Video automatisch abspielen</string>
     <string name="setting_autoplay_hint">Aus wiederholt das aktuelle</string>
+    <string name="setting_center_play">Wiedergabetaste in der Mitte</string>
+    <string name="setting_center_play_hint">Wird bei pausiertem Video angezeigt</string>
     <string name="setting_start_muted">Videos stumm starten</string>
     <string name="setting_background_playback">Im Hintergrund weiterspielen</string>
     <string name="setting_background_playback_hint">Steuerung über die Benachrichtigung</string>
@@ -395,6 +400,8 @@
     <string name="files_access_denied">Kein Zugriff auf „%1$s“. Es wurde nichts verschoben oder kopiert.</string>
     <string name="files_access_wrong_folder">Das ist ein anderer Ordner. Wähle „%1$s“, um fortzufahren.</string>
     <string name="menu_rename_folder">Ordner umbenennen</string>
+    <string name="menu_pin_folder">Ordner oben anheften</string>
+    <string name="menu_unpin_folder">Ordner loslösen</string>
     <string name="folders_rename_failed">Ordner konnte nicht umbenannt werden</string>
     <string name="new_folder_hint">Wähle die Elemente aus, die in den neuen Ordner sollen</string>
     <string name="action_create">Erstellen</string>
@@ -534,6 +541,7 @@
     <string name="level_brightness">Helligkeit</string>
     <string name="level_volume">Lautstärke</string>
     <string name="action_private">In Privat verschieben</string>
+    <string name="action_private_short">Privat</string>
     <string name="vault_title">Private Ordner</string>
     <string name="vault_hint">Vor anderen Apps auf diesem Handy verborgen</string>
     <string name="vault_warning">Wenn du die App deinstallierst oder ihre Daten löschst, sind private Dateien endgültig weg.</string>

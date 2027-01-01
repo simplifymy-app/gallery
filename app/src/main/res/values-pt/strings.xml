@@ -5,7 +5,7 @@
     <string name="action_search">Pesquisar</string>
     <string name="action_more">Mais opções</string>
     <string name="action_ignore">Ignorar</string>
-    <string name="action_pin">Fixar</string>
+    <string name="action_pin">Fixar no topo</string>
     <string name="action_unpin">Desafixar</string>
     <string name="pinned">Fixada</string>
     <string name="action_delete">Eliminar</string>
@@ -46,7 +46,7 @@
 
     <!-- Settings sections -->
     <string name="settings_title">Definições</string>
-    <string name="settings_search">Pesquisar em %d definições</string>
+    <string name="settings_search">Pesquisar definições</string>
     <string name="settings_no_matches">Sem resultados</string>
     <string name="settings_appearance">Aspeto</string>
     <string name="settings_library">Pastas e fotos</string>
@@ -126,6 +126,8 @@
     <string name="order_photos_gifs">Fotos primeiro</string>
     <string name="order_gifs_photos">GIFs primeiro</string>
     <string name="setting_folder_columns">Colunas de pastas</string>
+    <string name="setting_folder_layout">Vista</string>
+    <string name="folder_layout_list">Lista</string>
     <string name="setting_media_columns">Colunas de multimédia</string>
     <string name="setting_group_media">Agrupar multimédia por</string>
     <string name="setting_scroll_direction">Direção do deslocamento</string>
@@ -138,10 +140,13 @@
     <string name="setting_ignored">Pastas ignoradas</string>
     <string name="setting_preview_spacing">Espaçamento das miniaturas</string>
     <string name="setting_crop">Recortar em quadrados</string>
+    <string name="setting_crop_covers">Recortar capas</string>
     <string name="setting_crop_hint">Desligado mantém a forma original</string>
     <string name="setting_video_duration">Duração do vídeo</string>
     <string name="setting_autoplay">Reproduzir o vídeo seguinte</string>
     <string name="setting_autoplay_hint">Desligado repete o atual</string>
+    <string name="setting_center_play">Botão de reprodução ao centro</string>
+    <string name="setting_center_play_hint">Aparece com o vídeo em pausa</string>
     <string name="setting_start_muted">Vídeos sem som</string>
     <string name="setting_background_playback">Continuar a reproduzir ao minimizar</string>
     <string name="setting_background_playback_hint">Controlado a partir da notificação</string>
@@ -400,6 +405,8 @@
     <string name="files_access_denied">Sem acesso a «%1$s». Nada foi movido nem copiado.</string>
     <string name="files_access_wrong_folder">Esta é outra pasta. Para continuar, escolha «%1$s».</string>
     <string name="menu_rename_folder">Mudar o nome da pasta</string>
+    <string name="menu_pin_folder">Fixar pasta no topo</string>
+    <string name="menu_unpin_folder">Desafixar pasta</string>
     <string name="folders_rename_failed">Não foi possível mudar o nome da pasta</string>
     <string name="new_folder_hint">Selecione os itens a mover para a nova pasta</string>
     <string name="action_create">Criar</string>
@@ -540,6 +547,7 @@
     <string name="level_brightness">Brilho</string>
     <string name="level_volume">Volume</string>
     <string name="action_private">Mover para privado</string>
+    <string name="action_private_short">Privado</string>
     <string name="vault_title">Pastas privadas</string>
     <string name="vault_hint">Ocultas das outras apps neste telemóvel</string>
     <string name="vault_warning">Desinstalar a app ou limpar os seus dados elimina os ficheiros privados para sempre.</string>

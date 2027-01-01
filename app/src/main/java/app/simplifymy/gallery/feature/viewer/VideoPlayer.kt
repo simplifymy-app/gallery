@@ -5,6 +5,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
@@ -48,6 +52,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -76,10 +81,12 @@ import app.simplifymy.gallery.core.codec.softwareDecoderCanRecover
 import app.simplifymy.gallery.core.media.Panorama
 import app.simplifymy.gallery.core.model.HoldSpeed
 import app.simplifymy.gallery.ui.component.GalleryIcons
+import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.iconSize
 import app.simplifymy.gallery.ui.formatDuration
 import app.simplifymy.gallery.ui.theme.ControlRadius
 import app.simplifymy.gallery.ui.theme.GalleryTheme
+import app.simplifymy.gallery.ui.theme.Spacing
 import kotlinx.coroutines.delay
 import me.saket.telephoto.zoomable.DoubleClickToZoomListener
 import me.saket.telephoto.zoomable.rememberZoomableState
@@ -88,7 +95,7 @@ import me.saket.telephoto.zoomable.zoomable
 private val CHROME = Color(0xFFEDEDEF)
 private val SPEEDS = List(8) { 0.25f * (it + 1) }
 internal val VIDEO_CONTROLS_BOTTOM = 96.dp
-internal val VIDEO_CONTROLS_HEIGHT = 28.dp
+internal val VIDEO_CONTROLS_HEIGHT = Spacing.hitTarget
 private val SKIP_SECONDS = listOf(5, 10, 30, 60, 120, 300)
 private const val SKIP_CHAIN_MS = 1500L
 
@@ -111,6 +118,7 @@ fun VideoPlayer(
     onMutedChange: (Boolean) -> Unit,
     backgroundPlayback: Boolean,
     holdSpeed: HoldSpeed,
+    centerPlayButton: Boolean,
     onToggleChrome: () -> Unit,
     onEnded: () -> Unit,
     onZoomedChange: (Boolean) -> Unit,
@@ -130,6 +138,7 @@ fun VideoPlayer(
     val currentOnEnded by rememberUpdatedState(onEnded)
     val currentOnLeave by rememberUpdatedState(onLeave)
     var playing by rememberSaveable(uri) { mutableStateOf(true) }
+    var paused by remember(uri) { mutableStateOf(!playing) }
     var position by rememberSaveable(uri) { mutableLongStateOf(resumeAt) }
     var duration by remember { mutableLongStateOf(0L) }
     var ratio by remember { mutableFloatStateOf(16f / 9f) }
@@ -147,6 +156,8 @@ fun VideoPlayer(
     val currentHoldSpeed by rememberUpdatedState(holdSpeed)
     val currentPlayer by rememberUpdatedState(player)
     var held by remember(uri) { mutableStateOf(false) }
+
+    val scrubbing = rememberVideoScrubbing(player)
 
     fun skip(direction: Int) {
         val level = skip?.takeIf { it.direction == direction }?.let { (it.level + 1).coerceAtMost(SKIP_SECONDS.lastIndex) } ?: 0
@@ -180,9 +191,12 @@ fun VideoPlayer(
         player.volume = if (muted) 0f else 1f
         player.prepare()
         player.playWhenReady = playing
+        paused = !playing
         var retrying = false
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) { if (!retrying) playing = isPlaying }
+
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { paused = !playWhenReady }
 
             override fun onVideoSizeChanged(videoSize: VideoSize) {
                 if (videoSize.width > 0 && videoSize.height > 0) {
@@ -230,7 +244,7 @@ fun VideoPlayer(
 
     LaunchedEffect(player) {
         while (true) {
-            position = player.currentPosition
+            if (!scrubbing.active) position = player.currentPosition
             duration = player.duration.coerceAtLeast(0L)
             delay(250)
         }
@@ -319,17 +333,22 @@ fun VideoPlayer(
 
         shownLevel?.let { (level, value) -> LevelIndicator(level, value, Modifier.align(Alignment.TopCenter).padding(top = 96.dp)) }
 
-        AnimatedVisibility(visible = controlsVisible && !failed && shownLevel == null, enter = fadeIn(), exit = fadeOut()) {
+        AnimatedVisibility(
+            visible = centerPlayButton && paused && !scrubbing.active && !scrubbing.resumes && controlsVisible && !failed && shownLevel == null,
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
             Box(
                 modifier = Modifier
                     .size(64.dp)
-                    .background(Color(0x99000000), CircleShape)
-                    .clickable { if (playing) player.pause() else player.play() },
+                    .clip(CircleShape)
+                    .background(Color(0x99000000))
+                    .clickable { player.play() },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    if (playing) GalleryIcons.Pause else GalleryIcons.Play,
-                    contentDescription = null,
+                    GalleryIcons.Play,
+                    contentDescription = stringResource(R.string.action_play),
                     tint = CHROME,
                     modifier = Modifier.iconSize(26.dp),
                 )
@@ -346,21 +365,29 @@ fun VideoPlayer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color.Black.copy(alpha = scrim))
-                    .padding(horizontal = 20.dp),
+                    .padding(start = 8.dp, end = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                IconAction(
+                    if (playing || scrubbing.resumes) GalleryIcons.Pause else GalleryIcons.Play,
+                    onClick = { if (playing) player.pause() else player.play() },
+                    label = stringResource(if (playing || scrubbing.resumes) R.string.action_pause else R.string.action_play),
+                    tint = CHROME,
+                    enabled = !failed,
+                )
                 Text(formatDuration(position), style = GalleryTheme.type.meta, color = CHROME)
                 Scrubber(
                     progress = if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f,
                     modifier = Modifier.weight(1f),
-                ) { fraction ->
-                    if (duration > 0) {
-                        val target = (fraction.coerceIn(0f, 1f) * duration).toLong()
-                        player.seekTo(target)
-                        position = target
-                    }
-                }
+                    onSeek = { fraction ->
+                        if (duration > 0) {
+                            position = (fraction.coerceIn(0f, 1f) * duration).toLong()
+                            scrubbing.moveTo(position)
+                        }
+                    },
+                    onSeekEnd = scrubbing::finish,
+                )
                 Text(formatDuration(duration), style = GalleryTheme.type.meta, color = CHROME)
 
                 SpeedPicker(speed) {
@@ -419,16 +446,32 @@ private fun LevelIndicator(level: Level, value: Float, modifier: Modifier = Modi
 }
 
 @Composable
-private fun Scrubber(progress: Float, modifier: Modifier = Modifier, onSeek: (Float) -> Unit) {
+private fun Scrubber(progress: Float, modifier: Modifier = Modifier, onSeek: (Float) -> Unit, onSeekEnd: () -> Unit) {
     val accent = GalleryTheme.colors.accent
+    val seek by rememberUpdatedState(onSeek)
+    val finish by rememberUpdatedState(onSeekEnd)
     Box(
         modifier = modifier
             .height(VIDEO_CONTROLS_HEIGHT)
             .pointerInput(Unit) {
-                detectTapGestures { onSeek(it.x / size.width) }
+                detectTapGestures {
+                    seek(it.x / size.width)
+                    finish()
+                }
             }
             .pointerInput(Unit) {
-                detectHorizontalDragGestures { change, _ -> onSeek(change.position.x / size.width) }
+                detectHorizontalDragGestures(
+                    onDragEnd = { finish() },
+                    onDragCancel = { finish() },
+                ) { change, _ -> seek(change.position.x / size.width) }
+            }
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f)
+                setProgress { target ->
+                    seek(target)
+                    finish()
+                    true
+                }
             },
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -444,9 +487,7 @@ private fun Scrubber(progress: Float, modifier: Modifier = Modifier, onSeek: (Fl
                 .height(3.dp)
                 .background(accent, RoundedCornerShape(2.dp))
         )
-        Box(Modifier.fillMaxWidth(progress), contentAlignment = Alignment.CenterEnd) {
-            Box(Modifier.size(11.dp).clip(CircleShape).background(accent))
-        }
+        Box(Modifier.align(BiasAlignment(horizontalBias = progress * 2 - 1, verticalBias = 0f)).size(11.dp).clip(CircleShape).background(accent))
     }
 }
 

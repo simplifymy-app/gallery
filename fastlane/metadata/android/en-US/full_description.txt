@@ -3,7 +3,7 @@ A gallery that opens on your folders, the way they are on the phone, instead of 
 Free. No ads, no account, no analytics, no crash reporting.
 
 <b>Folders</b>
-Every folder with photos or videos, with its cover, item count and size. Pin the ones you open most, ignore the ones you never want to see. Optionally a Recent tile first, with everything newest first.
+Every folder with photos or videos, with its cover, item count and size. Show them as a grid or as a list, in one column or several. Pin the ones you open most to the top, ignore the ones you never want to see, arrange them by hand. Optionally a Recent tile first, with everything newest first.
 
 <b>Media</b>
 A grid per folder or across everything, grouped by day or month, sorted by date taken, modified, name, size or type, filtered to images or videos.
@@ -14,11 +14,20 @@ Pinch and double-tap zoom, swipe between items, swipe up for details with camera
 <b>Video</b>
 Built-in player with seeking, mute, playback speed from 0.25× to 2×, and autoplay of the next video in the folder.
 
-<b>Edit</b>
+<b>Edit photos</b>
 Crop, rotate, mirror, straighten and fix perspective. Light and colour sliders, tone curve, colour mix, split tone. Presets, retro camera looks, film effects, markup and text. Saved as a copy, the original stays.
+
+<b>Edit videos</b>
+Trim, crop, rotate, mute the sound, and use the same presets and sliders as for photos. Saved as a copy, the original stays.
 
 <b>Select and manage</b>
 Long press to start, keep holding and slide to select a run. Share, favourite, copy, move or delete many at once. Create and rename folders, rename files in place. Android asks before anything you didn't create is changed.
+
+<b>Private folders</b>
+Move photos and videos out of the gallery, behind a PIN, password, pattern or fingerprint.
+
+<b>Widgets</b>
+Photos on the home screen, from your favourites or chosen folders, as a single photo, a mosaic or a strip.
 
 <b>Trash</b>
 Deleting goes to the system's own trash, so a deleted photo can come back.
@@ -27,7 +36,9 @@ Deleting goes to the system's own trash, so a deleted photo can come back.
 Find any photo or video by file name.
 
 <b>Make it yours</b>
-Light, dark or pure black, five accents, text contrast, corner radius, four fonts, text size, six app icons, grid columns, spacing, square or original thumbnails, scroll direction.
+Light, dark or pure black, five accents, text contrast, corner radius, four fonts, text size, six app icons, columns, spacing, cropped or original thumbnails, scroll direction.
 
 <b>Language</b>
 English, Ukrainian, German, Spanish, French and Portuguese, picked in the app regardless of the system.
+
+More free apps in the same design: <a href="https://www.simplifymy.app/">www.simplifymy.app</a>

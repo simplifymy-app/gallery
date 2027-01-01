@@ -43,6 +43,7 @@ data class MediaUiState(
     val settings: GallerySettings = GallerySettings(),
     val view: FolderView = FolderView(),
     val recent: Boolean = false,
+    val pinned: Boolean = false,
     val target: String? = null,
     val refreshing: Boolean = false,
 ) {
@@ -73,7 +74,7 @@ class MediaViewModel @Inject constructor(
     }.flowOn(Dispatchers.Default)
 
     val state: StateFlow<MediaUiState> =
-        combine(arranged, view, selected, refreshing) { library, folderView, picked, busy ->
+        combine(arranged, view, selected, refreshing, repository.isPinned(route.bucketId)) { library, folderView, picked, busy, pinned ->
             loaded = library.sorted
             positions = library.positions
             MediaUiState(
@@ -85,6 +86,7 @@ class MediaViewModel @Inject constructor(
                 settings = library.settings,
                 view = folderView,
                 recent = route.bucketId == RECENT_BUCKET_ID,
+                pinned = pinned,
                 target = route.target,
                 refreshing = busy,
             )
@@ -133,6 +135,8 @@ class MediaViewModel @Inject constructor(
         if (found.isNotEmpty()) copy(shellQuoted(found))
         clearSelection()
     }
+
+    fun togglePinned() = viewModelScope.launch { repository.setPinned(listOf(route.bucketId), pin = !state.value.pinned) }
 
     fun ignoreFolder() = viewModelScope.launch {
         repository.ignoreFolder(route.bucketId, route.title)

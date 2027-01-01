@@ -46,7 +46,7 @@
 
     <!-- Розділи налаштувань -->
     <string name="settings_title">Налаштування</string>
-    <string name="settings_search">Пошук серед %d налаштувань</string>
+    <string name="settings_search">Пошук налаштувань</string>
     <string name="settings_no_matches">Нічого не знайдено</string>
     <string name="settings_appearance">Вигляд</string>
     <string name="settings_library">Папки і фото</string>
@@ -128,6 +128,8 @@
     <string name="order_photos_gifs">Спершу фото</string>
     <string name="order_gifs_photos">Спершу GIF</string>
     <string name="setting_folder_columns">Стовпців тек</string>
+    <string name="setting_folder_layout">Вигляд папок</string>
+    <string name="folder_layout_list">Список</string>
     <string name="setting_media_columns">Стовпців медіа</string>
     <string name="setting_group_media">Групувати медіа за</string>
     <string name="setting_scroll_direction">Напрямок прокручування</string>
@@ -140,10 +142,13 @@
     <string name="setting_ignored">Ігноровані теки</string>
     <string name="setting_preview_spacing">Відступ між мініатюрами</string>
     <string name="setting_crop">Обрізати у квадрат</string>
+    <string name="setting_crop_covers">Обрізати обкладинки</string>
     <string name="setting_crop_hint">Якщо вимкнено, зберігається початкова форма</string>
     <string name="setting_video_duration">Тривалість відео</string>
     <string name="setting_autoplay">Автовідтворення наступного відео</string>
     <string name="setting_autoplay_hint">Якщо вимкнено, повторюється поточне</string>
+    <string name="setting_center_play">Кнопка відтворення по центру</string>
+    <string name="setting_center_play_hint">Показується, коли відео на паузі</string>
     <string name="setting_start_muted">Відео без звуку</string>
     <string name="setting_background_playback">Відтворювати у згорнутому застосунку</string>
     <string name="setting_background_playback_hint">Керування зі сповіщення</string>
@@ -405,6 +410,8 @@
     <string name="files_access_denied">Немає доступу до «%1$s». Нічого не переміщено й не скопійовано.</string>
     <string name="files_access_wrong_folder">Це інша папка. Щоб продовжити, виберіть «%1$s».</string>
     <string name="menu_rename_folder">Перейменувати папку</string>
+    <string name="menu_pin_folder">Закріпити папку вгорі</string>
+    <string name="menu_unpin_folder">Відкріпити папку</string>
     <string name="folders_rename_failed">Не вдалося перейменувати папку</string>
     <string name="new_folder_hint">Виберіть файли, які треба перемістити в нову папку</string>
     <string name="action_create">Створити</string>
@@ -546,6 +553,7 @@
     <string name="level_brightness">Яскравість</string>
     <string name="level_volume">Гучність</string>
     <string name="action_private">Перенести в приватне</string>
+    <string name="action_private_short">Приватне</string>
     <string name="vault_title">Приватні папки</string>
     <string name="vault_hint">Сховані від інших застосунків на цьому телефоні</string>
     <string name="vault_warning">Видалення застосунку або очищення його даних назавжди знищить приватні файли.</string>

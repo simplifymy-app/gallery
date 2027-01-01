@@ -5,7 +5,7 @@
     <string name="action_search">Buscar</string>
     <string name="action_more">Más opciones</string>
     <string name="action_ignore">Ignorar</string>
-    <string name="action_pin">Fijar</string>
+    <string name="action_pin">Fijar arriba</string>
     <string name="action_unpin">Desfijar</string>
     <string name="pinned">Fijada</string>
     <string name="action_delete">Eliminar</string>
@@ -46,7 +46,7 @@
 
     <!-- Settings sections -->
     <string name="settings_title">Ajustes</string>
-    <string name="settings_search">Buscar en %d ajustes</string>
+    <string name="settings_search">Buscar ajustes</string>
     <string name="settings_no_matches">Sin resultados</string>
     <string name="settings_appearance">Apariencia</string>
     <string name="settings_library">Carpetas y fotos</string>
@@ -126,6 +126,8 @@
     <string name="order_photos_gifs">Fotos primero</string>
     <string name="order_gifs_photos">GIF primero</string>
     <string name="setting_folder_columns">Columnas de carpetas</string>
+    <string name="setting_folder_layout">Vista</string>
+    <string name="folder_layout_list">Lista</string>
     <string name="setting_media_columns">Columnas de medios</string>
     <string name="setting_group_media">Agrupar medios por</string>
     <string name="setting_scroll_direction">Dirección de desplazamiento</string>
@@ -138,10 +140,13 @@
     <string name="setting_ignored">Carpetas ignoradas</string>
     <string name="setting_preview_spacing">Espaciado de miniaturas</string>
     <string name="setting_crop">Recortar en cuadrados</string>
+    <string name="setting_crop_covers">Recortar portadas</string>
     <string name="setting_crop_hint">Desactivado conserva la forma original</string>
     <string name="setting_video_duration">Duración del vídeo</string>
     <string name="setting_autoplay">Reproducir el siguiente vídeo</string>
     <string name="setting_autoplay_hint">Desactivado repite el actual</string>
+    <string name="setting_center_play">Botón de reproducción en el centro</string>
+    <string name="setting_center_play_hint">Se muestra con el vídeo en pausa</string>
     <string name="setting_start_muted">Vídeos sin sonido</string>
     <string name="setting_background_playback">Seguir reproduciendo al minimizar</string>
     <string name="setting_background_playback_hint">Se controla desde la notificación</string>
@@ -400,6 +405,8 @@
     <string name="files_access_denied">Sin acceso a «%1$s». No se ha movido ni copiado nada.</string>
     <string name="files_access_wrong_folder">Es otra carpeta. Para continuar, elige «%1$s».</string>
     <string name="menu_rename_folder">Cambiar el nombre de la carpeta</string>
+    <string name="menu_pin_folder">Fijar carpeta arriba</string>
+    <string name="menu_unpin_folder">Desfijar carpeta</string>
     <string name="folders_rename_failed">No se pudo cambiar el nombre de la carpeta</string>
     <string name="new_folder_hint">Selecciona los elementos que quieres mover a la carpeta nueva</string>
     <string name="action_create">Crear</string>
@@ -540,6 +547,7 @@
     <string name="level_brightness">Brillo</string>
     <string name="level_volume">Volumen</string>
     <string name="action_private">Mover a privado</string>
+    <string name="action_private_short">Privado</string>
     <string name="vault_title">Carpetas privadas</string>
     <string name="vault_hint">Ocultas para otras apps de este teléfono</string>
     <string name="vault_warning">Si desinstalas la app o borras sus datos, los archivos privados se eliminan para siempre.</string>

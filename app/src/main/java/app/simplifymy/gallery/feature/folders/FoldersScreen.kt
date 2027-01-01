@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -43,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import app.simplifymy.gallery.ui.theme.captionShade
 import androidx.compose.ui.graphics.Color
@@ -56,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simplifymy.gallery.core.model.Folder
+import app.simplifymy.gallery.core.model.FolderLayout
 import app.simplifymy.gallery.core.model.FolderSortKey
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.feature.vault.MoveToPrivate
@@ -70,12 +73,15 @@ import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.ui.component.iconSize
 import app.simplifymy.gallery.ui.component.pinchColumns
 import app.simplifymy.gallery.ui.component.rememberPinchColumns
-import app.simplifymy.gallery.core.model.FOLDER_COLUMN_RANGE
+import app.simplifymy.gallery.ui.component.FolderRow
+import app.simplifymy.gallery.ui.component.LabelledAction
 import app.simplifymy.gallery.ui.component.MediaThumbnail
 import app.simplifymy.gallery.ui.component.MenuEntry
 import app.simplifymy.gallery.ui.component.OverflowMenu
 import app.simplifymy.gallery.ui.component.PullToRefresh
+import app.simplifymy.gallery.ui.component.coverRatio
 import app.simplifymy.gallery.ui.component.fadedOut
+import app.simplifymy.gallery.ui.component.folderRowEdge
 import app.simplifymy.gallery.ui.component.island
 import app.simplifymy.gallery.ui.component.islandGap
 import app.simplifymy.gallery.ui.component.shadowed
@@ -108,7 +114,8 @@ fun FoldersScreen(
     var sortingOpen by remember { mutableStateOf(false) }
     val labelled = state.settings.showFolderNames
     val below = state.settings.detailsPlacement == DetailsPlacement.Below
-    val gap = state.settings.thumbnailSpacing.gap
+    val listed = state.settings.folderLayout == FolderLayout.List
+    val gap = if (listed) 0.dp else state.settings.thumbnailSpacing.gap
     val captioned = labelled || state.settings.showFolderDetails
 
     val overlay = state.settings.overlayUi
@@ -122,7 +129,7 @@ fun FoldersScreen(
         arrangement.open(state.folders)
     }
     BackHandler(enabled = arrangement.active, onBack = arrangement::close)
-    val pinch = rememberPinchColumns(state.settings.folderColumns, FOLDER_COLUMN_RANGE, viewModel::setColumns)
+    val pinch = rememberPinchColumns(state.settings.shownFolderColumns, state.settings.folderLayout.columnRange, viewModel::setColumns)
     val density = LocalDensity.current
     val scrolled by remember { derivedStateOf { gridState.canScrollBackward } }
 
@@ -235,45 +242,74 @@ fun FoldersScreen(
             indicatorOffset = if (overlay) barHeight else 0.dp,
             modifier = Modifier.weight(1f),
         ) {
+            val edge = if (listed) folderRowEdge(pinch.columns) else gap
             LazyVerticalGrid(
                 columns = GridCells.Fixed(pinch.columns),
                 state = gridState,
-                modifier = Modifier.fillMaxSize().pinchColumns(pinch).arrangeable(arrangement, viewModel::arrange),
-                contentPadding = PaddingValues(start = gap, end = gap, top = if (overlay) barHeight else 0.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pinchColumns(pinch)
+                    .arrangeable(arrangement, viewModel::arrange),
+                contentPadding = PaddingValues(start = edge, end = edge, top = if (overlay) barHeight else 0.dp),
                 horizontalArrangement = Arrangement.spacedBy(gap),
-                verticalArrangement = Arrangement.spacedBy(if (captioned && below) gap + 14.dp else gap),
+                verticalArrangement = Arrangement.spacedBy(if (captioned && below && !listed) gap + 14.dp else gap),
             ) {
                 items(folders, key = { it.bucketId }) { folder ->
                     val lifted = folder.bucketId == arrangement.dragged
-                    FolderCard(
-                        modifier = if (arrangement.active) {
-                            Modifier
-                                .zIndex(if (lifted) 1f else 0f)
-                                .graphicsLayer {
-                                    val shift = arrangement.translation(folder.bucketId)
-                                    translationX = shift.x
-                                    translationY = shift.y
-                                    if (lifted) {
-                                        scaleX = LIFTED_SCALE
-                                        scaleY = LIFTED_SCALE
-                                    }
+                    val selected = folder.bucketId in state.selected
+                    val onLongClick = { viewModel.toggle(folder.bucketId) }
+                    val onClick = { if (state.selecting) viewModel.toggle(folder.bucketId) else onOpenFolder(folder) }
+                    val placement = if (arrangement.active) {
+                        Modifier
+                            .zIndex(if (lifted) 1f else 0f)
+                            .graphicsLayer {
+                                val shift = arrangement.translation(folder.bucketId)
+                                translationX = shift.x
+                                translationY = shift.y
+                                if (lifted) {
+                                    scaleX = LIFTED_SCALE
+                                    scaleY = LIFTED_SCALE
                                 }
-                                .animateItem(placementSpec = if (lifted) null else spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold))
-                        } else Modifier,
+                            }
+                            .animateItem(placementSpec = if (lifted) null else spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold))
+                    } else Modifier
+                    if (listed) {
+                        FolderRow(
+                            name = folder.name,
+                            cover = folder.coverUri,
+                            details = when {
+                                !state.settings.showFolderDetails -> null
+                                pinch.columns < 3 -> folder.details()
+                                else -> formatCount(folder.itemCount)
+                            },
+                            columns = pinch.columns,
+                            onClick = onClick,
+                            modifier = placement,
+                            enabled = !arrangement.active,
+                            pinned = folder.isPinned,
+                            selected = selected,
+                            onLongClick = onLongClick,
+                        ) {
+                            if (arrangement.active) {
+                                Icon(GalleryIcons.Grip, contentDescription = null, tint = colors.textMuted, modifier = Modifier.iconSize(20.dp))
+                            } else if (state.selecting && !folder.isRecent) {
+                                SelectionMark(selected)
+                            }
+                        }
+                    } else FolderCard(
+                        modifier = placement,
                         arranging = arrangement.active,
                         folder = folder,
-                        selected = folder.bucketId in state.selected,
-                        selecting = state.selecting,
-                        onLongClick = { viewModel.toggle(folder.bucketId) },
+                        selected = selected,
+                        onLongClick = onLongClick,
+                        ratio = coverRatio(pinch.columns),
                         crop = state.settings.cropThumbnails,
                         showName = labelled,
                         showDetails = state.settings.showFolderDetails,
                         below = below,
                         shade = state.settings.viewerScrim,
                         compact = pinch.columns >= 4,
-                        onClick = {
-                            if (state.selecting) viewModel.toggle(folder.bucketId) else onOpenFolder(folder)
-                        },
+                        onClick = onClick,
                     )
                 }
             }
@@ -292,25 +328,30 @@ fun FoldersScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(colors.surface)
-                    .padding(vertical = Spacing.base),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                    .padding(horizontal = Spacing.base, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconAction(
+                val slot = Modifier.weight(1f)
+                LabelledAction(
                     GalleryIcons.Pin,
-                    onClick = viewModel::pinSelected,
                     label = stringResource(if (state.selectionPinned) R.string.action_unpin else R.string.action_pin),
+                    onClick = viewModel::pinSelected,
+                    modifier = slot,
                 )
                 if (state.selected.size == 1) {
-                    IconAction(GalleryIcons.Rename, label = stringResource(R.string.action_rename), onClick = {
+                    LabelledAction(GalleryIcons.Rename, label = stringResource(R.string.action_rename), modifier = slot, onClick = {
                         renaming = folders.firstOrNull { it.bucketId in state.selected }?.let { FolderToRename(it.bucketId, it.name) }
                     })
                 }
-                IconAction(GalleryIcons.Hide, onClick = viewModel::ignoreSelected, label = stringResource(R.string.action_ignore))
-                IconAction(GalleryIcons.Lock, label = stringResource(R.string.action_private), onClick = {
-                    viewModel.selectedForPrivate { media, names -> privateMove = media to names }
-                })
-                IconAction(GalleryIcons.Trash, label = stringResource(R.string.action_delete), onClick = {
+                LabelledAction(GalleryIcons.Hide, label = stringResource(R.string.action_ignore), onClick = viewModel::ignoreSelected, modifier = slot)
+                LabelledAction(
+                    GalleryIcons.Lock,
+                    label = stringResource(R.string.action_private),
+                    caption = stringResource(R.string.action_private_short),
+                    modifier = slot,
+                    onClick = { viewModel.selectedForPrivate { media, names -> privateMove = media to names } },
+                )
+                LabelledAction(GalleryIcons.Trash, label = stringResource(R.string.action_delete), modifier = slot, onClick = {
                     viewModel.trashSelected { sender ->
                         trashLauncher.launch(IntentSenderRequest.Builder(sender).build())
                     }
@@ -322,8 +363,10 @@ fun FoldersScreen(
     if (sortingOpen) {
         FolderSortDialog(
             sorting = state.settings.folderSorting,
-            columns = state.settings.folderColumns,
+            layout = state.settings.folderLayout,
+            columns = state.settings.shownFolderColumns,
             onSort = viewModel::setSorting,
+            onLayout = viewModel::setLayout,
             onColumns = viewModel::setColumns,
             onArrange = arrange,
             onDismiss = { sortingOpen = false },
@@ -368,8 +411,8 @@ private fun FolderCard(
     arranging: Boolean,
     folder: Folder,
     selected: Boolean,
-    selecting: Boolean,
     onLongClick: () -> Unit,
+    ratio: Float,
     crop: Boolean,
     showName: Boolean,
     showDetails: Boolean,
@@ -383,7 +426,7 @@ private fun FolderCard(
 
     if (captioned && !below) {
         Box(modifier.selectable(selected, !arranging, onClick, onLongClick)) {
-            MediaThumbnail(model = folder.coverUri, crop = crop, modifier = Modifier.fillMaxWidth())
+            MediaThumbnail(model = folder.coverUri, crop = crop, aspectRatio = ratio, modifier = Modifier.fillMaxWidth())
             if (folder.isPinned) PinBadge(Modifier.align(Alignment.TopEnd))
             Box(
                 modifier = Modifier
@@ -403,12 +446,28 @@ private fun FolderCard(
         verticalArrangement = Arrangement.spacedBy(Spacing.base),
     ) {
         Box {
-            MediaThumbnail(model = folder.coverUri, crop = crop, modifier = Modifier.fillMaxWidth())
+            MediaThumbnail(model = folder.coverUri, crop = crop, aspectRatio = ratio, modifier = Modifier.fillMaxWidth())
             if (folder.isPinned) PinBadge(Modifier.align(Alignment.TopEnd))
         }
         if (captioned) {
             Caption(folder, showName, showDetails, compact, colors.text, colors.textMuted)
         }
+    }
+}
+
+private fun Folder.details() = "${formatCount(itemCount)} · ${formatSize(size)}"
+
+@Composable
+private fun SelectionMark(selected: Boolean) {
+    val colors = GalleryTheme.colors
+    Box(
+        modifier = Modifier
+            .size(20.dp)
+            .background(if (selected) colors.accent else Color.Transparent, CircleShape)
+            .border(1.5.dp, if (selected) colors.accent else colors.textMuted, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) Icon(GalleryIcons.Check, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(12.dp))
     }
 }
 
@@ -460,7 +519,7 @@ private fun Caption(
         }
         if (showDetails) {
             Text(
-                "${formatCount(folder.itemCount)} · ${formatSize(folder.size)}",
+                folder.details(),
                 style = GalleryTheme.type.meta,
                 color = secondary,
                 maxLines = 1,

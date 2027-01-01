@@ -88,6 +88,8 @@ class MediaRepository @Inject constructor(
             folders.filter { it.bucketId in ignoredIds }.map { IgnoredFolderEntity(it.bucketId, it.name) },
         ) { saved -> ignoredRoots(folders, ignoredIds, saved) }
 
+    fun isPinned(bucketId: Long): Flow<Boolean> = pinned.ids().map { bucketId in it }
+
     suspend fun setPinned(bucketIds: List<Long>, pin: Boolean) =
         if (pin) pinned.addAll(bucketIds.map(::PinnedFolderEntity)) else pinned.removeAll(bucketIds)
 

@@ -17,11 +17,13 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
+import app.simplifymy.gallery.core.model.FolderLayout
 import app.simplifymy.gallery.core.settings.SettingsRepository
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -49,13 +51,17 @@ class VaultE2eTest {
     @Before
     fun seed() {
         AppState.reset(context)
-        runBlocking { SettingsRepository(context).setStartFolder(null) }
+        runBlocking {
+            SettingsRepository(context).setStartFolder(null)
+            SettingsRepository(context).setFolderLayout(FolderLayout.Grid)
+        }
         MediaSeed.clear(context)
         MediaSeed.insert(context, listOf(PHOTO))
     }
 
     @After
     fun clear() {
+        runBlocking { SettingsRepository(context).setFolderLayout(FolderLayout.Grid) }
         MediaSeed.clear(context)
         AppState.reset(context)
     }
@@ -95,6 +101,10 @@ class VaultE2eTest {
             compose.onNodeWithText(str(R.string.action_save)).performClick()
 
             awaitText(VAULT_FOLDER)
+            val screen = context.resources.displayMetrics.widthPixels
+            assertTrue(folderWidth() < screen / 2)
+            runBlocking { SettingsRepository(context).setFolderLayout(FolderLayout.List) }
+            compose.waitUntil(TIMEOUT) { folderWidth() == screen }
             compose.onNodeWithText(VAULT_FOLDER).performClick()
             awaitDescription(PHOTO)
             compose.onNodeWithContentDescription(PHOTO).performTouchInput { longClick() }
@@ -103,6 +113,9 @@ class VaultE2eTest {
             compose.waitUntil(TIMEOUT) { compose.onAllNodesWithContentDescription(PHOTO).fetchSemanticsNodes().isEmpty() }
         }
     }
+
+    private fun folderWidth(): Int =
+        compose.onAllNodesWithText(VAULT_FOLDER).fetchSemanticsNodes().firstOrNull()?.size?.width ?: 0
 
     private fun str(id: Int) = context.getString(id)
 

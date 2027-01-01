@@ -46,7 +46,7 @@
 
     <!-- Settings sections -->
     <string name="settings_title">Paramètres</string>
-    <string name="settings_search">Rechercher parmi %d réglages</string>
+    <string name="settings_search">Rechercher un réglage</string>
     <string name="settings_no_matches">Aucun résultat</string>
     <string name="settings_appearance">Apparence</string>
     <string name="settings_library">Dossiers et photos</string>
@@ -126,6 +126,8 @@
     <string name="order_photos_gifs">Photos d’abord</string>
     <string name="order_gifs_photos">GIF d’abord</string>
     <string name="setting_folder_columns">Colonnes des dossiers</string>
+    <string name="setting_folder_layout">Affichage</string>
+    <string name="folder_layout_list">Liste</string>
     <string name="setting_media_columns">Colonnes des médias</string>
     <string name="setting_group_media">Grouper les médias par</string>
     <string name="setting_scroll_direction">Sens de défilement</string>
@@ -138,10 +140,13 @@
     <string name="setting_ignored">Dossiers ignorés</string>
     <string name="setting_preview_spacing">Espacement des vignettes</string>
     <string name="setting_crop">Recadrer en carrés</string>
+    <string name="setting_crop_covers">Recadrer les couvertures</string>
     <string name="setting_crop_hint">Désactivé, la forme d’origine est conservée</string>
     <string name="setting_video_duration">Durée des vidéos</string>
     <string name="setting_autoplay">Lire la vidéo suivante</string>
     <string name="setting_autoplay_hint">Désactivé, la vidéo en cours se répète</string>
+    <string name="setting_center_play">Bouton de lecture au centre</string>
+    <string name="setting_center_play_hint">Affiché quand la vidéo est en pause</string>
     <string name="setting_start_muted">Vidéos sans son</string>
     <string name="setting_background_playback">Continuer la lecture en arrière-plan</string>
     <string name="setting_background_playback_hint">Contrôlée depuis la notification</string>
@@ -400,6 +405,8 @@
     <string name="files_access_denied">Pas d’accès à « %1$s ». Rien n’a été déplacé ni copié.</string>
     <string name="files_access_wrong_folder">C’est un autre dossier. Pour continuer, choisissez « %1$s ».</string>
     <string name="menu_rename_folder">Renommer le dossier</string>
+    <string name="menu_pin_folder">Épingler le dossier en haut</string>
+    <string name="menu_unpin_folder">Désépingler le dossier</string>
     <string name="folders_rename_failed">Impossible de renommer le dossier</string>
     <string name="new_folder_hint">Sélectionnez les éléments à déplacer dans le nouveau dossier</string>
     <string name="action_create">Créer</string>
@@ -540,6 +547,7 @@
     <string name="level_brightness">Luminosité</string>
     <string name="level_volume">Volume</string>
     <string name="action_private">Déplacer vers privé</string>
+    <string name="action_private_short">Privé</string>
     <string name="vault_title">Dossiers privés</string>
     <string name="vault_hint">Masqués aux autres applis de ce téléphone</string>
     <string name="vault_warning">Désinstaller l’app ou effacer ses données supprime définitivement les fichiers privés.</string>

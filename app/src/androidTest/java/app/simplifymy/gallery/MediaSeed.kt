@@ -20,6 +20,7 @@ object MediaSeed {
     private val VIDEOS = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
     private const val VIDEO_ASSET = "e2e_clip.mp4"
     const val EDITABLE_VIDEO_ASSET = "e2e_clip_long.mp4"
+    const val BLUE_THEN_RED_VIDEO_ASSET = "e2e_clip_scrub.mp4"
 
     fun insert(
         context: Context,

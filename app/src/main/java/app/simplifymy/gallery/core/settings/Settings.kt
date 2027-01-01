@@ -19,6 +19,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import app.simplifymy.gallery.core.model.BarAction
 import app.simplifymy.gallery.core.model.BarLayout
 import app.simplifymy.gallery.core.model.DateFormat
+import app.simplifymy.gallery.core.model.FolderLayout
 import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.core.model.Grouping
 import app.simplifymy.gallery.core.model.HoldSpeed
@@ -53,7 +54,9 @@ data class GallerySettings(
     val touchFeedback: Boolean = true,
     val density: RowDensity = RowDensity.Comfortable,
     val appIcon: AppIcon = AppIcon.Carbon,
+    val folderLayout: FolderLayout = FolderLayout.Grid,
     val folderColumns: Int = 3,
+    val folderListColumns: Int = 1,
     val mediaColumns: Int = 3,
     val sorting: Sorting = Sorting(),
     val folderSorting: FolderSorting = FolderSorting(),
@@ -71,6 +74,7 @@ data class GallerySettings(
     val showVideoDuration: Boolean = true,
     val autoplayNextVideo: Boolean = false,
     val startVideosMuted: Boolean = false,
+    val centerPlayButton: Boolean = false,
     val backgroundPlayback: Boolean = false,
     val holdSpeed: HoldSpeed = HoldSpeed.Twice,
     val panoramaForAll: Boolean = false,
@@ -86,7 +90,13 @@ data class GallerySettings(
     val language: Language = Language.System,
     val dateFormat: DateFormat = DateFormat.Device,
     val startFolder: Long? = null,
-)
+) {
+    val shownFolderColumns: Int
+        get() = when (folderLayout) {
+            FolderLayout.Grid -> folderColumns
+            FolderLayout.List -> folderListColumns
+        }
+}
 
 @Serializable
 data class SettingsSnapshot(
@@ -112,6 +122,8 @@ private object Keys {
     val touchFeedback = booleanPreferencesKey("touch_feedback")
     val density = stringPreferencesKey("row_density")
     val appIcon = stringPreferencesKey("app_icon")
+    val folderLayout = stringPreferencesKey("folder_layout")
+    val folderListColumns = intPreferencesKey("folder_list_columns")
     val folderColumns = intPreferencesKey("folder_columns")
     val mediaColumns = intPreferencesKey("media_columns")
     val sortKey = stringPreferencesKey("sort_key")
@@ -131,6 +143,7 @@ private object Keys {
     val thumbnailSpacing = stringPreferencesKey("thumbnail_spacing")
     val showVideoDuration = booleanPreferencesKey("show_video_duration")
     val autoplayNextVideo = booleanPreferencesKey("autoplay_next_video")
+    val centerPlayButton = booleanPreferencesKey("center_play_button")
     val startVideosMuted = booleanPreferencesKey("start_videos_muted")
     val backgroundPlayback = booleanPreferencesKey("background_playback")
     val holdSpeed = stringPreferencesKey("hold_speed")
@@ -176,6 +189,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             touchFeedback = p[Keys.touchFeedback] ?: defaults.touchFeedback,
             density = p.enum(Keys.density, defaults.density),
             appIcon = p.enum(Keys.appIcon, defaults.appIcon),
+            folderLayout = p.enum(Keys.folderLayout, defaults.folderLayout),
+            folderListColumns = p[Keys.folderListColumns] ?: defaults.folderListColumns,
             folderColumns = p[Keys.folderColumns] ?: defaults.folderColumns,
             mediaColumns = p[Keys.mediaColumns] ?: defaults.mediaColumns,
             sorting = sorting,
@@ -196,6 +211,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             thumbnailSpacing = p.enum(Keys.thumbnailSpacing, defaults.thumbnailSpacing),
             showVideoDuration = p[Keys.showVideoDuration] ?: defaults.showVideoDuration,
             autoplayNextVideo = p[Keys.autoplayNextVideo] ?: defaults.autoplayNextVideo,
+            centerPlayButton = p[Keys.centerPlayButton] ?: defaults.centerPlayButton,
             startVideosMuted = p[Keys.startVideosMuted] ?: defaults.startVideosMuted,
             backgroundPlayback = p[Keys.backgroundPlayback] ?: defaults.backgroundPlayback,
             holdSpeed = p.enum(Keys.holdSpeed, defaults.holdSpeed),
@@ -227,7 +243,14 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setTouchFeedback(value: Boolean) = put(Keys.touchFeedback, value)
     suspend fun setDensity(value: RowDensity) = put(Keys.density, value.name)
     suspend fun setAppIcon(value: AppIcon) = put(Keys.appIcon, value.name)
-    suspend fun setFolderColumns(value: Int) = put(Keys.folderColumns, value)
+    suspend fun setFolderLayout(value: FolderLayout) = put(Keys.folderLayout, value.name)
+    suspend fun setFolderColumns(layout: FolderLayout, value: Int) = put(
+        when (layout) {
+            FolderLayout.Grid -> Keys.folderColumns
+            FolderLayout.List -> Keys.folderListColumns
+        },
+        value,
+    )
     suspend fun setMediaColumns(value: Int) = put(Keys.mediaColumns, value)
     suspend fun setGrouping(value: Grouping) = put(Keys.grouping, value.name)
     suspend fun setCropThumbnails(value: Boolean) = put(Keys.cropThumbnails, value)
@@ -242,6 +265,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setThumbnailSpacing(value: ThumbnailSpacing) = put(Keys.thumbnailSpacing, value.name)
     suspend fun setShowVideoDuration(value: Boolean) = put(Keys.showVideoDuration, value)
     suspend fun setAutoplayNextVideo(value: Boolean) = put(Keys.autoplayNextVideo, value)
+    suspend fun setCenterPlayButton(value: Boolean) = put(Keys.centerPlayButton, value)
     suspend fun setStartVideosMuted(value: Boolean) = put(Keys.startVideosMuted, value)
     suspend fun setBackgroundPlayback(value: Boolean) = put(Keys.backgroundPlayback, value)
     suspend fun setHoldSpeed(value: HoldSpeed) = put(Keys.holdSpeed, value.name)

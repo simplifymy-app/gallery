@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import app.simplifymy.gallery.core.data.MediaRepository
 import app.simplifymy.gallery.core.data.MediaWriter
 import app.simplifymy.gallery.core.model.Folder
+import app.simplifymy.gallery.core.model.FolderLayout
 import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.core.model.MediaFilter
 import app.simplifymy.gallery.core.model.Medium
@@ -127,7 +128,9 @@ class FoldersViewModel @Inject constructor(
         settings.setMediaFilter(MediaFilter.entries[(current.ordinal + 1) % MediaFilter.entries.size])
     }
 
-    fun setColumns(columns: Int) = viewModelScope.launch { settings.setFolderColumns(columns) }
+    fun setLayout(layout: FolderLayout) = viewModelScope.launch { settings.setFolderLayout(layout) }
+
+    fun setColumns(columns: Int) = viewModelScope.launch { settings.setFolderColumns(state.value.settings.folderLayout, columns) }
 
     fun setSorting(sorting: FolderSorting) = viewModelScope.launch { settings.setFolderSorting(sorting) }
 

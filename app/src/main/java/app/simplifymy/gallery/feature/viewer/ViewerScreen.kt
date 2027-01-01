@@ -239,6 +239,7 @@ fun ViewerScreen(
                         onMutedChange = { videoMuted = it },
                         backgroundPlayback = state.backgroundPlayback,
                         holdSpeed = state.holdSpeed,
+                        centerPlayButton = state.centerPlayButton,
                         onToggleChrome = { chrome = !chrome },
                         onEnded = {
                             val ahead = state.media.drop(page + 1).indexOfFirst { it.type == MediaType.Video }
@@ -373,7 +374,7 @@ fun ViewerScreen(
 }
 
 @Composable
-fun StandaloneViewer(uri: Uri, isVideo: Boolean, panoramaForAll: Boolean, scrim: Float, sharpPixels: Boolean, holdSpeed: HoldSpeed, startMuted: Boolean, onBack: () -> Unit) {
+fun StandaloneViewer(uri: Uri, isVideo: Boolean, panoramaForAll: Boolean, scrim: Float, sharpPixels: Boolean, holdSpeed: HoldSpeed, startMuted: Boolean, centerPlayButton: Boolean, onBack: () -> Unit) {
     var chrome by remember { mutableStateOf(true) }
     var muted by rememberSaveable { mutableStateOf(startMuted) }
     val panorama = rememberPanoramaMode(uri, isVideo, panoramaForAll)
@@ -392,6 +393,7 @@ fun StandaloneViewer(uri: Uri, isVideo: Boolean, panoramaForAll: Boolean, scrim:
                 onMutedChange = { muted = it },
                 backgroundPlayback = false,
                 holdSpeed = holdSpeed,
+                centerPlayButton = centerPlayButton,
                 onToggleChrome = { chrome = !chrome },
                 onEnded = {},
                 onZoomedChange = {},

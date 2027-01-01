@@ -2,7 +2,6 @@ package app.simplifymy.gallery.core.model
 
 import app.simplifymy.gallery.core.settings.GallerySettings
 
-val FOLDER_COLUMN_RANGE = 2..6
 val MEDIA_COLUMN_RANGE = 2..8
 
 data class FolderView(val sorting: Sorting? = null, val grouping: Grouping? = null, val columns: Int? = null) {

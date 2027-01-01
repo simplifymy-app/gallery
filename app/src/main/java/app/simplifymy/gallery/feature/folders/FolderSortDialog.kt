@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.simplifymy.gallery.R
-import app.simplifymy.gallery.core.model.FOLDER_COLUMN_RANGE
+import app.simplifymy.gallery.core.model.FolderLayout
 import app.simplifymy.gallery.core.model.FolderSortKey
 import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.ui.component.DialogButton
@@ -26,14 +26,18 @@ import app.simplifymy.gallery.ui.theme.Spacing
 @Composable
 fun FolderSortDialog(
     sorting: FolderSorting,
+    layout: FolderLayout,
     columns: Int,
     onSort: (FolderSorting) -> Unit,
+    onLayout: (FolderLayout) -> Unit,
     onColumns: (Int) -> Unit,
     onArrange: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     DialogCard(stringResource(R.string.menu_sort_layout), onDismiss) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            DialogSection(stringResource(R.string.setting_folder_layout))
+            SegmentedPicker(FolderLayout.entries, layout, onLayout) { stringResource(it.labelRes) }
             DialogSection(stringResource(R.string.menu_sort))
             FolderSortKey.entries.forEach { key ->
                 DialogOption(stringResource(key.labelRes), selected = key == sorting.key) { onSort(sorting.copy(key = key)) }
@@ -47,7 +51,7 @@ fun FolderSortDialog(
                 ) { stringResource(directions.directionRes(it)) }
             }
             DialogSection(stringResource(R.string.setting_folder_columns))
-            SegmentedPicker(FOLDER_COLUMN_RANGE.toList(), columns, onColumns)
+            SegmentedPicker(layout.columnRange.toList(), columns, onColumns)
         }
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 18.dp),

@@ -250,6 +250,10 @@ fun MediaScreen(
                             arranging = true
                         }
                         if (!state.recent) {
+                            MenuEntry(stringResource(if (state.pinned) R.string.menu_unpin_folder else R.string.menu_pin_folder)) {
+                                dismiss()
+                                viewModel.togglePinned()
+                            }
                             MenuEntry(stringResource(R.string.menu_rename_folder)) { dismiss(); renamingFolder = true }
                             MenuEntry(stringResource(R.string.menu_ignore_folder)) { dismiss(); viewModel.ignoreFolder(); onBack() }
                         }

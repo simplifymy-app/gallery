@@ -10,6 +10,7 @@ import app.simplifymy.gallery.core.backup.BackupRepository
 import app.simplifymy.gallery.core.model.BarLayout
 import app.simplifymy.gallery.core.model.DateFormat
 import app.simplifymy.gallery.core.model.Grouping
+import app.simplifymy.gallery.core.model.FolderLayout
 import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.core.model.Sorting
 import app.simplifymy.gallery.core.settings.AppIconManager
@@ -70,7 +71,8 @@ class SettingsViewModel @Inject constructor(
     fun setGrouping(value: Grouping) = update { repository.setGrouping(value) }
     fun setSorting(value: Sorting) = update { repository.setSorting(value) }
     fun setFolderSorting(value: FolderSorting) = update { repository.setFolderSorting(value) }
-    fun setFolderColumns(value: Int) = update { repository.setFolderColumns(value) }
+    fun setFolderLayout(value: FolderLayout) = update { repository.setFolderLayout(value) }
+    fun setFolderColumns(value: Int) = update { repository.setFolderColumns(settings.value.folderLayout, value) }
     fun setMediaColumns(value: Int) = update { repository.setMediaColumns(value) }
     fun setScrollDirection(value: ScrollDirection) = update { repository.setScrollDirection(value) }
     fun setOverlayUi(value: Boolean) = update { repository.setOverlayUi(value) }
@@ -84,6 +86,7 @@ class SettingsViewModel @Inject constructor(
     fun setThumbnailSpacing(value: ThumbnailSpacing) = update { repository.setThumbnailSpacing(value) }
     fun setShowVideoDuration(value: Boolean) = update { repository.setShowVideoDuration(value) }
     fun setAutoplayNextVideo(value: Boolean) = update { repository.setAutoplayNextVideo(value) }
+    fun setCenterPlayButton(value: Boolean) = update { repository.setCenterPlayButton(value) }
     fun setStartVideosMuted(value: Boolean) = update { repository.setStartVideosMuted(value) }
     fun setBackgroundPlayback(value: Boolean) = update { repository.setBackgroundPlayback(value) }
     fun setHoldSpeed(value: HoldSpeed) = update { repository.setHoldSpeed(value) }

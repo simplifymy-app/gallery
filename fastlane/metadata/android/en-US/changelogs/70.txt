@@ -1,0 +1,8 @@
+Show folders as a list, pin them from the menu, and see video frames while seeking
+
+- Folders can be a grid or a list, private ones too; one grid column gives wide covers
+- Pin a folder from its menu; selection buttons now have labels
+- Dragging the video bar shows the frame right away
+- Pause sits below the video; a middle play button is optional
+- Turning off cropping updates photos at once
+- New F-Droid banner, screenshots and description

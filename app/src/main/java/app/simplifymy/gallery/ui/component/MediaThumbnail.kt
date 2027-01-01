@@ -21,6 +21,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import coil3.size.Scale
 import app.simplifymy.gallery.core.media.Thumbnail
 import app.simplifymy.gallery.ui.theme.GalleryTheme
 
@@ -33,8 +34,9 @@ fun MediaThumbnail(
     description: String? = null,
 ) {
     val context = LocalPlatformContext.current
-    val request = remember(model) {
-        model?.let { ImageRequest.Builder(context).data(Thumbnail(it)).crossfade(false).build() }
+    val scale = if (crop) Scale.FILL else Scale.FIT
+    val request = remember(model, scale) {
+        model?.let { ImageRequest.Builder(context).data(Thumbnail(it)).scale(scale).crossfade(false).build() }
     }
     var failed by remember(model) { mutableStateOf(false) }
     Box(
@@ -56,5 +58,9 @@ fun MediaThumbnail(
         }
     }
 }
+
+private const val WIDE_COVER_RATIO = 2f
+
+fun coverRatio(columns: Int): Float = if (columns == 1) WIDE_COVER_RATIO else 1f
 
 private fun Uri.isVideo() = toString().startsWith(MediaStore.Video.Media.EXTERNAL_CONTENT_URI.toString())
