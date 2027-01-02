@@ -74,6 +74,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.video.VideoFrameMetadataListener
 import androidx.media3.ui.compose.PlayerSurface
 import app.simplifymy.gallery.core.codec.GalleryExtractorsFactory
 import app.simplifymy.gallery.core.codec.GalleryRenderersFactory
@@ -91,6 +92,7 @@ import kotlinx.coroutines.delay
 import me.saket.telephoto.zoomable.DoubleClickToZoomListener
 import me.saket.telephoto.zoomable.rememberZoomableState
 import me.saket.telephoto.zoomable.zoomable
+import java.util.concurrent.atomic.AtomicLong
 
 private val CHROME = Color(0xFFEDEDEF)
 private val SPEEDS = List(8) { 0.25f * (it + 1) }
@@ -105,6 +107,11 @@ enum class VideoFit(@StringRes val labelRes: Int) {
     Fit(R.string.fit_fit),
     Fill(R.string.fit_fill),
     Stretch(R.string.fit_stretch),
+}
+
+class VideoClock {
+    internal var read: (() -> Long)? = null
+    val position: Long? get() = read?.invoke()
 }
 
 @OptIn(UnstableApi::class)
@@ -127,6 +134,7 @@ fun VideoPlayer(
     controlsBottom: Dp = VIDEO_CONTROLS_BOTTOM,
     scrim: Float = 0f,
     resumeAt: Long = 0L,
+    clock: VideoClock? = null,
     onLeave: (position: Long, duration: Long) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
@@ -219,7 +227,13 @@ fun VideoPlayer(
             }
         }
         player.addListener(listener)
+        val shown = AtomicLong(-1)
+        val onFrame = VideoFrameMetadataListener { time, _, _, _ -> shown.set(time / 1000) }
+        if (panorama == null) player.setVideoFrameMetadataListener(onFrame)
+        val reading = { shown.get().takeIf { it >= 0 } ?: player.currentPosition }
+        clock?.read = reading
         onDispose {
+            if (clock?.read === reading) clock.read = null
             currentOnLeave(player.currentPosition, player.duration)
             player.removeListener(listener)
             player.release()

@@ -4,6 +4,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.wrapContentSize
 import app.simplifymy.gallery.core.model.HoldSpeed
 import app.simplifymy.gallery.R
+import app.simplifymy.gallery.core.data.CopyPlace
 import app.simplifymy.gallery.core.model.BarAction
 import app.simplifymy.gallery.core.model.BarLayout
 import androidx.compose.ui.res.stringResource
@@ -86,6 +87,7 @@ import app.simplifymy.gallery.ui.component.IconAction
 import app.simplifymy.gallery.feature.files.FileAction
 import app.simplifymy.gallery.feature.files.FileActions
 import app.simplifymy.gallery.feature.files.rememberMoveToTrash
+import app.simplifymy.gallery.feature.share.rememberShare
 import app.simplifymy.gallery.feature.vault.MoveToPrivate
 import app.simplifymy.gallery.ui.formatSize
 import app.simplifymy.gallery.ui.theme.GalleryTheme
@@ -155,6 +157,8 @@ fun ViewerScreen(
     val swipeThreshold = with(density) { SWIPE_THRESHOLD.toPx() }
     val scope = rememberCoroutineScope()
 
+    val clock = remember { VideoClock() }
+    val share = rememberShare()
     val moveToTrash = rememberMoveToTrash { allGone ->
         if (allGone && state.media.size <= 1) onBack()
     }
@@ -170,6 +174,7 @@ fun ViewerScreen(
     val sphere = panorama.sphere
     val locked by rememberUpdatedState(zoomed || sphere != null)
     val video = current.type == MediaType.Video
+    val onVideo by rememberUpdatedState(video)
     var openedVideo by remember { mutableStateOf<Boolean?>(null) }
     if (openedVideo != video) {
         openedVideo = video
@@ -199,7 +204,7 @@ fun ViewerScreen(
             .fillMaxSize()
             .background(Color.Black)
             .verticalSwipe(
-                enabled = { start, size -> !locked && !(current.type == MediaType.Video && isSideZone(start.x, size.width)) },
+                enabled = { start, size -> !locked && !(onVideo && isSideZone(start.x, size.width)) },
                 onDrag = { _, dy -> if (!info) scope.launch { pull.snapTo(dy.coerceAtLeast(0f)) } },
                 onRelease = { dy ->
                     when {
@@ -231,6 +236,7 @@ fun ViewerScreen(
                     VideoPlayer(
                         uri = medium.uri,
                         title = medium.name,
+                        clock = clock,
                         resumeAt = remember(medium.id) { viewModel.resumeAt(medium) },
                         onLeave = { position, duration -> viewModel.savePosition(medium, position, duration) },
                         controlsVisible = chrome,
@@ -315,7 +321,7 @@ fun ViewerScreen(
                 layout = state.actions.only { it.fits(current.type) },
                 onAction = { action ->
                     when (action) {
-                        BarAction.Share -> context.startActivity(Intent.createChooser(shareIntent(current), null))
+                        BarAction.Share -> share(listOf(current))
                         BarAction.Edit -> onEdit(current)
                         BarAction.SetAs -> runCatching { context.startActivity(setAsIntent(current)) }
                         BarAction.Delete -> moveToTrash(listOf(current))
@@ -325,6 +331,16 @@ fun ViewerScreen(
                         BarAction.Metadata -> metadata = true
                         BarAction.Wallpaper -> wallpaper = true
                         BarAction.Private -> privateMove = true
+                        BarAction.Frame -> clock.position?.let { at ->
+                            viewModel.saveFrame(current, at) { place ->
+                                val message = when (place) {
+                                    null -> R.string.frame_save_failed
+                                    CopyPlace.BesideOriginal -> R.string.frame_saved
+                                    else -> R.string.editor_saved_to_pictures
+                                }
+                                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                            }
+                        }
                         else -> Unit
                     }
                 },
@@ -676,12 +692,6 @@ private fun DetailRow(label: String, value: String) {
 }
 
 private fun mimeOf(medium: Medium) = if (medium.type == MediaType.Video) "video/*" else "image/*"
-
-private fun shareIntent(medium: Medium) = Intent(Intent.ACTION_SEND).apply {
-    type = mimeOf(medium)
-    putExtra(Intent.EXTRA_STREAM, medium.uri)
-    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-}
 
 private fun setAsIntent(medium: Medium) = Intent(Intent.ACTION_ATTACH_DATA).apply {
     setDataAndType(medium.uri, mimeOf(medium))

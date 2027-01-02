@@ -21,7 +21,9 @@ import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.model.PRIMARY_VOLUME
 import app.simplifymy.gallery.core.model.Place
 import java.io.File
+import java.io.InputStream
 import java.io.OutputStream
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -56,6 +58,17 @@ class MediaWriter @Inject constructor(
         }
     }
 
+    suspend fun saveFrame(source: Medium, frame: Bitmap, at: Long): CopyPlace? = withContext(Dispatchers.IO) {
+        saveBeside(source, MediaType.Image, frameName(source.name, at), "image/jpeg", PICTURES, CopyPlace.Pictures) { output ->
+            writeWithExif(output, { frame.compress(Bitmap.CompressFormat.JPEG, 95, it) }) {
+                if (source.dateTaken > 0) {
+                    write(MetadataEdit(taken = source.dateTaken + at))
+                    saveAttributes()
+                }
+            }
+        }
+    }
+
     suspend fun saveVideoCopy(source: Medium, video: File): CopyPlace? = withContext(Dispatchers.IO) {
         saveBeside(source, MediaType.Video, editedName(source.name, "mp4"), "video/mp4", MOVIES, CopyPlace.Movies) { output ->
             video.inputStream().use { it.copyTo(output) }
@@ -71,21 +84,19 @@ class MediaWriter @Inject constructor(
         fallbackPlace: CopyPlace,
         write: (OutputStream) -> Unit,
     ): CopyPlace? {
-        val beside = resolver.query(source.uri, arrayOf(MediaStore.MediaColumns.RELATIVE_PATH), null, null, null)
-            ?.use { if (it.moveToFirst()) it.getString(0) else null }
-            ?: fallback
+        val beside = placeOf(source) ?: Place(fallback)
         return when {
-            insert(type, name, mime, beside, write = write) != null ->
-                if (beside == fallback) fallbackPlace else CopyPlace.BesideOriginal
+            insert(type, name, mime, beside.path, volume = beside.volume, write = write) != null ->
+                if (beside == Place(fallback)) fallbackPlace else CopyPlace.BesideOriginal
             insert(type, name, mime, fallback, write = write) != null -> fallbackPlace
             else -> null
         }
     }
 
-    suspend fun restore(file: File, type: MediaType, name: String, mime: String, folder: String, dateTaken: Long): Boolean = withContext(Dispatchers.IO) {
+    suspend fun restore(open: () -> InputStream, type: MediaType, name: String, mime: String, folder: String, dateTaken: Long): Boolean = withContext(Dispatchers.IO) {
         val fallback = if (type == MediaType.Video) MOVIES else PICTURES
         listOf(folder, fallback).any { target ->
-            insert(type, name, mime, target, dateTaken) { output -> file.inputStream().use { it.copyTo(output) } } != null
+            insert(type, name, mime, target, dateTaken) { output -> open().use { it.copyTo(output) } } != null
         }
     }
 
@@ -107,7 +118,7 @@ class MediaWriter @Inject constructor(
     }
 
     suspend fun move(medium: Medium, place: Place): String? {
-        val staysOnVolume = volumeOf(medium) == place.volume
+        val staysOnVolume = placeOf(medium)?.volume == place.volume
         return if (staysOnVolume && update(medium, MediaStore.MediaColumns.RELATIVE_PATH, place.path)) medium.name
         else moveByCopy(medium, place)
     }
@@ -189,9 +200,9 @@ class MediaWriter @Inject constructor(
         return insert(source.type, source.name, mime, place.path, modified, place.volume, content)
     }
 
-    private fun volumeOf(medium: Medium): String? =
-        resolver.query(medium.uri, arrayOf(MediaStore.MediaColumns.VOLUME_NAME), null, null, null)
-            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+    private fun placeOf(medium: Medium): Place? =
+        resolver.query(medium.uri, arrayOf(MediaStore.MediaColumns.RELATIVE_PATH, MediaStore.MediaColumns.VOLUME_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) Place(it.getString(0) ?: return null, it.getString(1) ?: PRIMARY_VOLUME) else null }
 
     private fun displayNameOf(uri: Uri): String? =
         resolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)
@@ -240,6 +251,12 @@ class MediaWriter @Inject constructor(
             if (cursor.moveToFirst()) cursor.getString(0)?.let { File(it).setLastModified(time) }
         }
     }
+}
+
+internal fun frameName(name: String, at: Long): String {
+    val stem = name.substringBeforeLast('.', name)
+    val seconds = at / 1000
+    return "%s_%02d-%02d-%03d.jpg".format(Locale.ROOT, stem, seconds / 60, seconds % 60, at % 1000)
 }
 
 private fun editedName(name: String, extension: String): String {

@@ -109,6 +109,7 @@ private val Credits = listOf(
     Credit("AndroidSVG", "Paul LeBeau", "Apache-2.0"),
     Credit("FFmpeg", "FFmpeg developers", "LGPL-2.1-or-later"),
     Credit("Telephoto", "Saket Narayan", "Apache-2.0"),
+    Credit("Tink", "Google", "Apache-2.0"),
     Credit("Kotlin & kotlinx.serialization", "JetBrains", "Apache-2.0"),
     Credit("Space Grotesk", "Florian Karsten", "OFL-1.1"),
     Credit("Outfit", "Rodrigo Fuenzalida", "OFL-1.1"),

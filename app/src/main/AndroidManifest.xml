@@ -17,6 +17,8 @@
     <application
         android:name=".GalleryApp"
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
@@ -200,6 +202,21 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/photo_widget_strip_info" />
         </receiver>
+
+        <provider
+            android:name=".core.vault.VaultProvider"
+            android:authorities="${applicationId}.private"
+            android:exported="false" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.shared"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_paths" />
+        </provider>
 
         <service
             android:name=".feature.viewer.PlaybackService"

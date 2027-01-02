@@ -14,9 +14,12 @@ import app.simplifymy.gallery.core.media.ThumbnailFetcher
 import app.simplifymy.gallery.core.media.ThumbnailKeyer
 import app.simplifymy.gallery.core.settings.AppIconManager
 import app.simplifymy.gallery.core.settings.SettingsRepository
+import app.simplifymy.gallery.core.vault.VaultLock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -28,11 +31,21 @@ class GalleryApp : Application(), SingletonImageLoader.Factory {
 
     @Inject lateinit var appIcons: AppIconManager
 
+    @Inject lateinit var vaultLock: VaultLock
+
     override fun onCreate() {
         super.onCreate()
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             appIcons.request(settings.settings.first().appIcon)
         }
+        CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
+            vaultLock.cipher.drop(1).filter { it == null }.collect { forgetPrivatePictures() }
+        }
+    }
+
+    private fun forgetPrivatePictures() {
+        val cache = SingletonImageLoader.get(this).memoryCache ?: return
+        cache.keys.filter { "$packageName.private" in it.key }.forEach(cache::remove)
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

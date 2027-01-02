@@ -78,6 +78,10 @@ jobs:
             echo "**Full changelog**: https://github.com/$GITHUB_REPOSITORY/compare/$previous...$GITHUB_REF_NAME" >> notes.md
           fi
           cat notes.md
+          mkdir -p dist/whatsnew
+          sh scripts/changelog.sh "$range" > dist/whatsnew/whatsnew-en-US
+          [ -s dist/whatsnew/whatsnew-en-US ] || echo "Fixes and improvements" > dist/whatsnew/whatsnew-en-US
+          cat dist/whatsnew/whatsnew-en-US
 
       - name: Publish the release
         env:
@@ -90,4 +94,27 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: play-bundle-${{ github.ref_name }}
-          path: dist/*.aab
+          path: |
+            dist/*.aab
+            dist/whatsnew
+
+  play:
+    needs: release
+    if: vars.PLAY_TRACK != ''
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: play-bundle-${{ github.ref_name }}
+          path: dist
+
+      - name: Release to the Google Play testers
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: app.simplifymy.gallery
+          releaseFiles: dist/*.aab
+          tracks: ${{ vars.PLAY_TRACK }}
+          status: completed
+          whatsNewDirectory: dist/whatsnew

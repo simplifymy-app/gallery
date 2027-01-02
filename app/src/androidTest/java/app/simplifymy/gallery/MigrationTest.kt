@@ -17,7 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val DB = "migration-test.db"
-private const val LATEST = 6
+private const val LATEST = 7
 
 @RunWith(AndroidJUnit4::class)
 class MigrationTest {
@@ -67,6 +67,9 @@ class MigrationTest {
         helper.runMigrationsAndValidate(DB, LATEST, true, *GalleryDatabase.MIGRATIONS).use { db ->
             assertEquals(listOf("Secret:IMG_9.jpg:DCIM/Camera/"), db.strings(
                 "SELECT f.name || ':' || m.name || ':' || m.original_path FROM vault_media m JOIN vault_folders f ON f.id = m.folder_id"
+            ))
+            assertEquals(listOf("0:0"), db.strings(
+                "SELECT f.encrypted || ':' || m.encrypted FROM vault_media m JOIN vault_folders f ON f.id = m.folder_id"
             ))
             assertEquals(listOf("7:Name:0:Month:4"), db.strings(
                 "SELECT bucket_id || ':' || sort_key || ':' || sort_descending || ':' || grouping || ':' || columns FROM folder_views"

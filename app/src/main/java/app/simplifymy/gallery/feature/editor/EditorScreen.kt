@@ -1,6 +1,9 @@
 package app.simplifymy.gallery.feature.editor
 
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.produceState
 
 import androidx.compose.foundation.clickable
 
@@ -362,6 +365,10 @@ private fun Preview(
     var live by remember { mutableStateOf(emptyList<Offset>()) }
     var canvas by remember { mutableStateOf(Size.Zero) }
     val drawing = overlay == Overlay.Draw
+    val hiding = edits.strokes.any { it.tool.hides } || (drawing && state.markup.hides)
+    val veils by produceState<Veils?>(null, source, hiding, edits.turns, edits.flipped, edits.straighten, edits.quad) {
+        if (hiding) value = withContext(Dispatchers.Default) { veilsOf(source, edits, grading = null) }
+    }
 
     Box(
         Modifier
@@ -433,8 +440,9 @@ private fun Preview(
             }
             drawIntoCanvas { it.nativeCanvas.drawBitmap(source, matrix, paint) }
             if (cropping) return@Canvas
-            drawIntoCanvas { drawFinish(it.nativeCanvas, size.width, size.height, edits, state.date, viewModel.fonts) }
             val shown = edits.strokes + liveStroke(live, state.markup, state.ink, nib, size, window)
+            veils?.let { ready -> drawIntoCanvas { drawVeils(it.nativeCanvas, shown, ready, window, size.width, size.height) } }
+            drawIntoCanvas { drawFinish(it.nativeCanvas, size.width, size.height, edits, state.date, viewModel.fonts) }
             drawIntoCanvas { drawStrokes(it.nativeCanvas, shown, window, size.width, size.height) }
             if (drawing && state.markup == MarkupTool.Eraser && live.isNotEmpty()) {
                 drawCircle(

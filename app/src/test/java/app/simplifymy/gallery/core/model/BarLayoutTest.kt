@@ -64,7 +64,10 @@ class BarLayoutTest {
     fun hiddenActionsDisappearFromBarAndMenu() {
         val visible = BarLayout.Viewer.shown(BarAction.Edit, false).shown(BarAction.Metadata, false).only { true }
         assertEquals(listOf(BarAction.Share, BarAction.SetAs, BarAction.Delete), visible.bar)
-        assertEquals(listOf(BarAction.Wallpaper, BarAction.Copy, BarAction.Move, BarAction.Rename, BarAction.Private), visible.menu)
+        assertEquals(
+            listOf(BarAction.Frame, BarAction.Wallpaper, BarAction.Copy, BarAction.Move, BarAction.Rename, BarAction.Private),
+            visible.menu,
+        )
     }
 
     @Test
@@ -95,5 +98,10 @@ class BarLayoutTest {
             decoded.menu,
         )
         assertEquals(setOf(BarAction.CopyPath), decoded.hidden)
+    }
+
+    @Test
+    fun savingAFrameIsOfferedForVideosOnly() {
+        assertEquals(listOf(MediaType.Video), MediaType.entries.filter { BarAction.Frame.fits(it) })
     }
 }

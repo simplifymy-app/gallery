@@ -46,6 +46,26 @@ fun panoramaFromXmp(xmp: String): Panorama? {
     )
 }
 
+private val PANORAMA_FIELDS = listOf(
+    "ProjectionType", "UsePanoramaViewer",
+    "FullPanoWidthPixels", "FullPanoHeightPixels",
+    "CroppedAreaImageWidthPixels", "CroppedAreaImageHeightPixels", "CroppedAreaLeftPixels", "CroppedAreaTopPixels",
+)
+private val PLAIN_VALUE = Regex("[A-Za-z0-9.]+")
+
+fun panoramaXmp(xmp: String): String? {
+    if (panoramaFromXmp(xmp) == null) return null
+    val fields = PANORAMA_FIELDS.mapNotNull { name ->
+        gpano(xmp, name)?.takeIf(PLAIN_VALUE::matches)?.let { "GPano:$name=\"$it\"" }
+    }
+    return "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">" +
+        "<rdf:Description rdf:about=\"\" xmlns:GPano=\"http://ns.google.com/photos/1.0/panorama/\" " +
+        fields.joinToString(" ") + "/></rdf:RDF></x:xmpmeta>"
+}
+
+fun ExifInterface.panoramaXmp(): String? =
+    getAttributeBytes(ExifInterface.TAG_XMP)?.toString(Charsets.UTF_8)?.let(::panoramaXmp)
+
 private fun gpano(xmp: String, name: String): String? =
     Regex("""GPano:$name\s*(?:=\s*["']|>)\s*([^"'<]+)""").find(xmp)?.groupValues?.get(1)?.trim()
 

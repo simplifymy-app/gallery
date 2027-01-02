@@ -23,6 +23,8 @@ import app.simplifymy.gallery.core.data.MediaWriter
 import app.simplifymy.gallery.core.media.MetadataEdit
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.settings.SettingsRepository
+import app.simplifymy.gallery.core.vault.LockType
+import app.simplifymy.gallery.core.vault.VaultLock
 import app.simplifymy.gallery.core.vault.VaultStore
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -59,6 +61,7 @@ class LocationE2eTest {
     @Inject lateinit var repository: MediaRepository
     @Inject lateinit var writer: MediaWriter
     @Inject lateinit var vault: VaultStore
+    @Inject lateinit var lock: VaultLock
 
     @get:Rule
     val rules: RuleChain = RuleChain
@@ -109,6 +112,10 @@ class LocationE2eTest {
 
     @Test
     fun aPhotoRestoredFromPrivateKeepsTheLocation() {
+        runBlocking {
+            lock.set(LockType.Pin, "2468")
+            lock.setEncrypts(false)
+        }
         ActivityScenario.launch(MainActivity::class.java).use {
             openPhotoMenu(R.string.action_private)
             nameNewFolder(R.string.vault_new_folder, "E2E Located")

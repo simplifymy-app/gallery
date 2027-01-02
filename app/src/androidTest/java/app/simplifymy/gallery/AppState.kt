@@ -5,6 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import java.io.File
 import java.util.regex.Pattern
 
 object AppState {
@@ -12,6 +13,7 @@ object AppState {
     fun reset(context: Context) {
         context.deleteDatabase("gallery.db")
         context.getSharedPreferences("vault_lock", Context.MODE_PRIVATE).edit().clear().commit()
+        File(context.noBackupFilesDir, "vault").deleteRecursively()
     }
 }
 

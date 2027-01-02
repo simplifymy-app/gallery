@@ -105,7 +105,7 @@ class FoldersViewModel @Inject constructor(
     private var trashing = emptyList<Medium>()
 
     fun trashSelected(onReady: (IntentSender) -> Unit) = viewModelScope.launch {
-        val media = repository.mediaForFolders(selected.value.toList())
+        val media = repository.mediaForFolders(selected.value.toList(), shownFilter())
         trashing = media
         if (media.isNotEmpty()) onReady(writer.trashRequest(media, trashed = true))
     }
@@ -119,12 +119,14 @@ class FoldersViewModel @Inject constructor(
 
     fun selectedForPrivate(onReady: (List<Medium>, Map<Long, String>) -> Unit) = viewModelScope.launch {
         val folders = loaded.filter { it.bucketId in selected.value }
-        val media = repository.mediaForFolders(folders.map(Folder::bucketId))
+        val media = repository.mediaForFolders(folders.map(Folder::bucketId), shownFilter())
         if (media.isNotEmpty()) onReady(media, folders.associate { it.bucketId to it.name })
     }
 
+    private suspend fun shownFilter() = settings.settings.first().mediaFilter
+
     fun cycleFilter() = viewModelScope.launch {
-        val current = settings.settings.first().mediaFilter
+        val current = shownFilter()
         settings.setMediaFilter(MediaFilter.entries[(current.ordinal + 1) % MediaFilter.entries.size])
     }
 

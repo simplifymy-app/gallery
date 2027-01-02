@@ -18,6 +18,7 @@ serialization = "1.8.1"
 media3 = "1.7.1"
 telephoto = "0.16.0"
 exifinterface = "1.4.1"
+tink = "1.18.0"
 junit = "4.13.2"
 androidxTestJunit = "1.2.1"
 androidxTestRunner = "1.6.2"
@@ -72,6 +73,7 @@ media3-effect = { module = "androidx.media3:media3-effect", version.ref = "media
 
 telephoto-zoomable = { module = "me.saket.telephoto:zoomable-image-coil3", version.ref = "telephoto" }
 androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "exifinterface" }
+tink-android = { module = "com.google.crypto.tink:tink-android", version.ref = "tink" }
 junit = { module = "junit:junit", version.ref = "junit" }
 androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestJunit" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }

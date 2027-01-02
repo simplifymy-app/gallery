@@ -88,6 +88,7 @@ import app.simplifymy.gallery.feature.files.FileActions
 import app.simplifymy.gallery.feature.files.rememberMoveToTrash
 import app.simplifymy.gallery.feature.files.FolderRename
 import app.simplifymy.gallery.feature.files.FolderToRename
+import app.simplifymy.gallery.feature.share.rememberShare
 import app.simplifymy.gallery.feature.vault.MoveToPrivate
 import app.simplifymy.gallery.ui.dateLabel
 import app.simplifymy.gallery.ui.component.GalleryIcons
@@ -131,6 +132,7 @@ fun MediaScreen(
     val colors = GalleryTheme.colors
     val context = LocalContext.current
 
+    val share = rememberShare()
     val moveToTrash = rememberMoveToTrash { viewModel.clearSelection() }
     BackHandler(enabled = state.selecting && state.target == null, onBack = viewModel::clearSelection)
 
@@ -371,12 +373,7 @@ fun MediaScreen(
                 },
                 onAction = { action ->
                     when (action) {
-                        BarAction.Share -> {
-                            val media = viewModel.selectedMedia()
-                            if (media.isNotEmpty()) {
-                                context.startActivity(Intent.createChooser(shareIntent(media), null))
-                            }
-                        }
+                        BarAction.Share -> share(viewModel.selectedMedia())
                         BarAction.Favorite -> viewModel.toggleFavorite()
                         BarAction.Copy -> fileAction = FileAction.Copy
                         BarAction.Move -> fileAction = FileAction.Move
@@ -660,9 +657,3 @@ private fun LazyGridState.mediumAt(point: Offset, contentOrigin: IntOffset): Lon
 
 internal fun isUnder(point: Offset, contentOrigin: IntOffset, itemOffset: IntOffset, itemSize: IntSize) =
     IntRect(contentOrigin + itemOffset, itemSize).contains(point.round())
-
-private fun shareIntent(media: List<Medium>) = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-    type = if (media.all { it.type == MediaType.Video }) "video/*" else "*/*"
-    putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(media.map(Medium::uri)))
-    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-}

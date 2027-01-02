@@ -29,7 +29,7 @@ internal object FfmpegFrames {
     }
 
     @OptIn(UnstableApi::class)
-    fun frame(context: Context, uri: Uri, target: Size, atMs: Long? = null): Bitmap? = withTrack(context, uri) { extractor, format ->
+    fun frame(context: Context, uri: Uri, target: Size, atMs: Long? = null, exact: Boolean = false): Bitmap? = withTrack(context, uri) { extractor, format ->
         val time = atMs?.times(1_000) ?: (format.durationUs() / 3)
         if (time > 0) extractor.seekTo(time, MediaExtractorCompat.SEEK_TO_PREVIOUS_SYNC)
         val handle = FfmpegNative.open(
@@ -41,7 +41,7 @@ internal object FfmpegFrames {
         )
         if (handle == 0L) return@withTrack null
         try {
-            decodeFirst(extractor, handle, target)
+            decodeFirst(extractor, handle, target, until = if (exact) time else null)
         } finally {
             FfmpegNative.close(handle)
         }
@@ -70,15 +70,18 @@ internal object FfmpegFrames {
     private fun MediaFormat.durationUs(): Long = getLong(MediaFormat.KEY_DURATION, 0L)
 
     @OptIn(UnstableApi::class)
-    private fun decodeFirst(extractor: MediaExtractorCompat, handle: Long, target: Size): Bitmap? {
+    private fun decodeFirst(extractor: MediaExtractorCompat, handle: Long, target: Size, until: Long?): Bitmap? {
         var buffer = ByteBuffer.allocateDirect(0)
-        for (sample in 0 until MAX_SAMPLES) {
+        var decoded = false
+        for (sample in 0 until if (until == null) MAX_SAMPLES else MAX_EXACT_SAMPLES) {
             val size = extractor.sampleSize.toInt()
-            if (size < 0) return null
+            if (size < 0) return if (decoded) toBitmap(handle, target) else null
             if (buffer.capacity() < size) buffer = ByteBuffer.allocateDirect(size)
             buffer.clear()
             extractor.readSampleData(buffer, 0)
-            if (FfmpegNative.decode(handle, buffer, size, extractor.sampleTime) == 1) return toBitmap(handle, target)
+            val time = extractor.sampleTime
+            if (FfmpegNative.decode(handle, buffer, size, time) == 1) decoded = true
+            if (decoded && (until == null || time >= until)) return toBitmap(handle, target)
             extractor.advance()
         }
         return null
@@ -108,3 +111,4 @@ internal object FfmpegFrames {
 }
 
 private const val MAX_SAMPLES = 60
+private const val MAX_EXACT_SAMPLES = 900

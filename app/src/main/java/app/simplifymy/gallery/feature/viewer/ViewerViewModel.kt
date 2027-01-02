@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import app.simplifymy.gallery.core.data.CopyPlace
+import app.simplifymy.gallery.core.data.FrameSaver
 import app.simplifymy.gallery.core.data.MediaRepository
 import app.simplifymy.gallery.core.data.PlaybackPositions
 import app.simplifymy.gallery.core.data.WallpaperSetter
@@ -61,6 +63,7 @@ class ViewerViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val wallpapers: WallpaperSetter,
     private val positions: PlaybackPositions,
+    private val frames: FrameSaver,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -105,6 +108,10 @@ class ViewerViewModel @Inject constructor(
 
     fun setWallpaper(medium: Medium, target: WallpaperTarget, onDone: (Boolean) -> Unit) = viewModelScope.launch {
         onDone(wallpapers.set(medium, target))
+    }
+
+    fun saveFrame(medium: Medium, at: Long, onDone: (CopyPlace?) -> Unit) = viewModelScope.launch {
+        onDone(frames.save(medium, at))
     }
 
     fun resumeAt(medium: Medium): Long = positions.get(medium.id)

@@ -1,0 +1,8 @@
+Share without your location, encrypt private folders, and blur parts of a photo
+
+- Shared photos and videos no longer carry location, camera or author; can be turned off
+- Private folders can be encrypted and saved to a copy with its own password
+- Repeated wrong PINs pause the lock
+- Blur and pixelate brushes in the photo editor
+- Save a video frame as a photo
+- With only photos or only videos shown, search and folder actions skip the hidden files

@@ -48,6 +48,9 @@ suspend fun render(source: Bitmap, edits: PhotoEdits, date: Long, fonts: EditorF
     val canvas = Canvas(out)
     val width = out.width.toFloat()
     val height = out.height.toFloat()
+    if (edits.strokes.any { it.tool.hides }) {
+        drawVeils(canvas, edits.strokes, veilsOf(source, edits, edits), edits.crop, width, height)
+    }
     drawFinish(canvas, width, height, edits, date, fonts)
     drawStrokes(canvas, edits.strokes, edits.crop, width, height)
     drawTexts(canvas, width, height, edits.texts, fonts)

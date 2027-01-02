@@ -22,10 +22,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,6 +58,11 @@ fun VaultScreen(onBack: () -> Unit, onOpenFolder: (VaultFolder) -> Unit, viewMod
     val context = LocalContext.current
     val fingerprint = remember { context.canAuthenticate(FINGERPRINT) }
     var changing by remember { mutableStateOf(false) }
+    var switching by remember { mutableStateOf<Boolean?>(null) }
+    var saving by rememberSaveable { mutableStateOf(false) }
+    var restoring by rememberSaveable { mutableStateOf(false) }
+    val conversion by viewModel.conversion.collectAsStateWithLifecycle()
+    val uncopied by viewModel.uncopied.collectAsStateWithLifecycle()
     val leave = {
         viewModel.lock()
         onBack()
@@ -67,6 +74,15 @@ fun VaultScreen(onBack: () -> Unit, onOpenFolder: (VaultFolder) -> Unit, viewMod
             onDone = { type, secret, biometric -> viewModel.setLock(type, secret, biometric) { changing = false } },
         )
         return
+    }
+    switching?.let { on ->
+        EncryptionSwitch(on, onDone = { switching = null }, onCancel = { switching = null }, viewModel = viewModel)
+    }
+    if (saving) SaveCopy(onDone = { saving = false })
+    if (restoring && config?.encrypts == null) {
+        EncryptionSwitch(on = true, onDone = {}, onCancel = { restoring = false }, viewModel = viewModel)
+    } else if (restoring) {
+        RestoreCopy(onDone = { restoring = false })
     }
     BackHandler(onBack = leave)
 
@@ -82,6 +98,12 @@ fun VaultScreen(onBack: () -> Unit, onOpenFolder: (VaultFolder) -> Unit, viewMod
                         viewModel.setBiometric(config?.biometric != true)
                     }
                 }
+                MenuEntry(stringResource(R.string.vault_encryption), value = if (config?.encrypts == true) "✓" else null) {
+                    dismiss()
+                    switching = config?.encrypts != true
+                }
+                if (folders.isNotEmpty()) MenuEntry(stringResource(R.string.copy_save)) { dismiss(); saving = true }
+                MenuEntry(stringResource(R.string.copy_restore)) { dismiss(); restoring = true }
             }
         },
     ) {
@@ -91,6 +113,14 @@ fun VaultScreen(onBack: () -> Unit, onOpenFolder: (VaultFolder) -> Unit, viewMod
             color = GalleryTheme.colors.textMuted,
             modifier = Modifier.padding(horizontal = Spacing.screen).padding(bottom = 14.dp),
         )
+        conversion?.let { ConversionNote(it, onRetry = viewModel::resumeConversion) }
+        if (uncopied > 0 && conversion == null) {
+            VaultNote(
+                text = pluralStringResource(R.plurals.copy_missing, uncopied, uncopied),
+                action = stringResource(R.string.copy_save_short),
+                onClick = { saving = true },
+            )
+        }
         if (folders.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(Spacing.screen), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.vault_empty), style = GalleryTheme.type.body, color = GalleryTheme.colors.textMuted, textAlign = TextAlign.Center)

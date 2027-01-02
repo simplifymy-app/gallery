@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -40,6 +41,7 @@ import app.simplifymy.gallery.core.model.FolderSorting
 import app.simplifymy.gallery.core.model.MediaFilter
 import app.simplifymy.gallery.core.settings.SettingsRepository
 import app.simplifymy.gallery.feature.editor.CropRatio
+import app.simplifymy.gallery.navigation.StartFolderViewModel
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.first
@@ -104,6 +106,7 @@ class LibraryE2eTest {
         MediaManagement.set(context, allowed = false)
         MediaSeed.clear(context)
         runBlocking {
+            settings.setStartFolder(null)
             settings.setMediaFilter(MediaFilter.All)
             settings.setFolderLayout(FolderLayout.Grid)
             settings.setCenterPlayButton(false)
@@ -383,6 +386,76 @@ class LibraryE2eTest {
             compose.waitUntil(TIMEOUT) { compose.onAllNodesWithText(MediaSeed.FOLDER).fetchSemanticsNodes().isEmpty() }
             compose.waitUntil(TIMEOUT) { runBlocking { pinned.ids().first() }.size == 1 }
             assertTrue(compose.onAllNodesWithContentDescription(str(R.string.pinned)).fetchSemanticsNodes().isNotEmpty())
+        }
+    }
+
+    @Test
+    fun aRenamedFolderStaysTheOneOpenedOnLaunch() {
+        val renamed = "${MediaSeed.FOLDER}Renamed"
+        launch {
+            awaitText(MediaSeed.FOLDER)
+            runBlocking { settings.setStartFolder(bucketOf(FOLDER_PATH)) }
+            compose.onNodeWithText(MediaSeed.FOLDER).performTouchInput { longClick() }
+            compose.onNodeWithContentDescription(str(R.string.action_rename)).performClick()
+            awaitTextField()
+            compose.onNode(hasSetTextAction()).performTextReplacement(renamed)
+            compose.onNodeWithText(str(R.string.action_done)).performClick()
+            SystemDialog.confirm()
+            awaitText(renamed)
+            compose.waitUntil(TIMEOUT) {
+                runBlocking { settings.settings.first().startFolder } == bucketOf("Pictures/$renamed/")
+            }
+        }
+        val opened = runBlocking { StartFolderViewModel(settings, library).route("") }
+        assertEquals(renamed, opened?.title)
+    }
+
+    @Test
+    fun deletingAFolderKeepsTheVideosHiddenByTheFilter() {
+        val clip = "e2e_lib_clip.mp4"
+        MediaSeed.insertVideo(context, clip, folder = FOLDER_PATH)
+        runBlocking { settings.setMediaFilter(MediaFilter.Images) }
+        launch {
+            awaitText(MediaSeed.FOLDER)
+            compose.onNodeWithText(MediaSeed.FOLDER).performTouchInput { longClick() }
+            compose.onNodeWithContentDescription(str(R.string.action_delete)).performClick()
+            SystemDialog.confirm()
+            compose.waitUntil(TIMEOUT) { PHOTOS.all { MediaSeed.isTrashed(context, it) } }
+        }
+        assertEquals(FOLDER_PATH, MediaSeed.folderOf(context, clip))
+    }
+
+    @Test
+    fun searchLeavesOutIgnoredFoldersAndHiddenTypes() = runBlocking {
+        MediaSeed.insertVideo(context, "e2e_lib_clip.mp4", folder = FOLDER_PATH)
+        library.sync()
+        assertEquals(4, library.search("e2e_lib", MediaFilter.All).first().size)
+        assertEquals(PHOTOS.toSet(), library.search("e2e_lib", MediaFilter.Images).first().map { it.name }.toSet())
+        library.ignoreFolder(bucketOf(FOLDER_PATH), MediaSeed.FOLDER)
+        assertTrue(library.search("e2e_lib", MediaFilter.All).first().isEmpty())
+    }
+
+    @Test
+    fun aSideSwipeOnAVideoReachedFromAPhotoKeepsTheViewerOpen() {
+        val clip = "e2e_lib_clip.mp4"
+        MediaSeed.insertVideo(context, clip, folder = FOLDER_PATH, asset = MediaSeed.EDITABLE_VIDEO_ASSET)
+        launch {
+            openFolder()
+            awaitDescription(clip)
+            val order = (PHOTOS + clip).sortedBy { item ->
+                compose.onNodeWithContentDescription(item).fetchSemanticsNode().boundsInRoot.let { it.top * 10_000 + it.left }
+            }
+            val place = order.indexOf(clip)
+            val neighbour = order[if (place > 0) place - 1 else 1]
+            compose.onNodeWithContentDescription(neighbour).performClick()
+            awaitText(neighbour)
+            compose.onRoot().performTouchInput { if (place > 0) swipeLeft() else swipeRight() }
+            awaitText(clip)
+            compose.onRoot().performTouchInput {
+                swipe(Offset(width * 0.1f, height * 0.3f), Offset(width * 0.1f, height * 0.7f), durationMillis = 400)
+            }
+            Thread.sleep(1_000)
+            assertTrue(compose.onAllNodesWithText(clip).fetchSemanticsNodes().isNotEmpty())
         }
     }
 

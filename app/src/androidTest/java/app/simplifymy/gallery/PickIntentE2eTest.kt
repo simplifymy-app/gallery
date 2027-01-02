@@ -4,17 +4,20 @@ import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import app.simplifymy.gallery.core.settings.SettingsRepository
+import app.simplifymy.gallery.ui.formatCount
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
@@ -73,6 +76,18 @@ class PickIntentE2eTest {
             val clip = scenario.result.resultData.clipData!!
             val returned = (0 until clip.itemCount).map { clip.getItemAt(it).uri }.toSet()
             assertEquals(SEEDED.map { MediaSeed.uriOf(context, it) }.toSet(), returned)
+        }
+    }
+
+    @Test
+    fun searchOffersOnlyWhatTheCallingAppAskedFor() {
+        MediaSeed.insertVideo(context, "e2e_pick_clip.mp4")
+        ActivityScenario.launchActivityForResult<MainActivity>(pickIntent(multiple = false)).use {
+            compose.waitUntil(TIMEOUT) { compose.onAllNodesWithText(MediaSeed.FOLDER).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithContentDescription(context.getString(R.string.action_search)).performClick()
+            compose.onNode(hasSetTextAction()).performTextInput("e2e_pick")
+            val found = context.getString(R.string.search_results, formatCount(SEEDED.size))
+            compose.waitUntil(TIMEOUT) { compose.onAllNodesWithText(found).fetchSemanticsNodes().isNotEmpty() }
         }
     }
 

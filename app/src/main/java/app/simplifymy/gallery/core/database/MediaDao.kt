@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -42,11 +43,18 @@ interface MediaDao {
     @Query("SELECT * FROM media WHERE type IN (:types) AND bucket_id NOT IN (SELECT bucket_id FROM ignored_folders)")
     fun recent(types: List<Int>): Flow<List<MediumEntity>>
 
-    @Query("SELECT * FROM media WHERE name LIKE '%' || :query || '%' ORDER BY date_taken DESC LIMIT 300")
-    fun search(query: String): Flow<List<MediumEntity>>
+    @Query(
+        """
+        SELECT * FROM media
+        WHERE name LIKE '%' || :query || '%' AND type IN (:types)
+          AND bucket_id NOT IN (SELECT bucket_id FROM ignored_folders)
+        ORDER BY date_taken DESC LIMIT 300
+        """
+    )
+    fun search(query: String, types: List<Int>): Flow<List<MediumEntity>>
 
-    @Query("SELECT * FROM media WHERE bucket_id IN (:bucketIds)")
-    suspend fun mediaForFolders(bucketIds: List<Long>): List<MediumEntity>
+    @Query("SELECT * FROM media WHERE bucket_id IN (:bucketIds) AND type IN (:types)")
+    suspend fun mediaForFolders(bucketIds: List<Long>, types: List<Int>): List<MediumEntity>
 
     @Query("SELECT * FROM media WHERE volume = :volume AND substr(relative_path, 1, length(:path)) = :path")
     suspend fun mediaInside(path: String, volume: String): List<MediumEntity>
@@ -218,8 +226,9 @@ interface FolderViewDao {
 interface VaultDao {
     @Query(
         """
-        SELECT f.id, f.name, COUNT(m.id) AS item_count,
-               (SELECT c.file FROM vault_media c WHERE c.folder_id = f.id ORDER BY c.date_taken DESC LIMIT 1) AS cover_file
+        SELECT f.id, f.name, f.encrypted, COUNT(m.id) AS item_count,
+               (SELECT c.file FROM vault_media c WHERE c.folder_id = f.id ORDER BY c.date_taken DESC LIMIT 1) AS cover_file,
+               (SELECT c.mime FROM vault_media c WHERE c.folder_id = f.id ORDER BY c.date_taken DESC LIMIT 1) AS cover_mime
         FROM vault_folders f LEFT JOIN vault_media m ON m.folder_id = f.id
         GROUP BY f.id ORDER BY f.name COLLATE NOCASE
         """
@@ -232,8 +241,23 @@ interface VaultDao {
     @Query("SELECT * FROM vault_media WHERE id IN (:ids)")
     suspend fun media(ids: List<Long>): List<VaultMediumEntity>
 
-    @Query("SELECT id FROM vault_folders WHERE name = :name LIMIT 1")
-    suspend fun folderId(name: String): Long?
+    @Query("SELECT * FROM vault_media ORDER BY id")
+    suspend fun allMedia(): List<VaultMediumEntity>
+
+    @Query("SELECT * FROM vault_folders")
+    suspend fun allFolders(): List<VaultFolderEntity>
+
+    @Query("SELECT file FROM vault_media WHERE id = :id")
+    fun fileOf(id: Long): String?
+
+    @Query("SELECT COUNT(*) FROM vault_media WHERE id > :id")
+    fun countAfter(id: Long): Flow<Int>
+
+    @Update
+    suspend fun update(folder: VaultFolderEntity)
+
+    @Update
+    suspend fun update(medium: VaultMediumEntity)
 
     @Insert
     suspend fun insert(folder: VaultFolderEntity): Long

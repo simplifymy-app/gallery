@@ -29,6 +29,7 @@ import app.simplifymy.gallery.core.data.MediaRepository
 import app.simplifymy.gallery.core.data.MediaWriter
 import app.simplifymy.gallery.core.model.Medium
 import app.simplifymy.gallery.core.vault.Hidden
+import app.simplifymy.gallery.core.vault.LockConfig
 import app.simplifymy.gallery.core.vault.VaultFolder
 import app.simplifymy.gallery.core.vault.VaultStore
 import app.simplifymy.gallery.feature.files.isValidName
@@ -65,6 +66,7 @@ class MoveToPrivateViewModel @Inject constructor(
 
     fun finish(onDone: () -> Unit) = viewModelScope.launch {
         repository.sync()
+        store.forgetOriginals()
         onDone()
     }
 
@@ -77,6 +79,18 @@ fun MoveToPrivate(
     onDone: () -> Unit,
     onDismiss: () -> Unit,
     folderNames: Map<Long, String>? = null,
+) {
+    VaultGateDialog(unlocks = LockConfig::sealed, asks = media.isNotEmpty(), onCancel = onDismiss) {
+        MoveIntoVault(media, onDone, onDismiss, folderNames)
+    }
+}
+
+@Composable
+private fun MoveIntoVault(
+    media: List<Medium>,
+    onDone: () -> Unit,
+    onDismiss: () -> Unit,
+    folderNames: Map<Long, String>?,
     viewModel: MoveToPrivateViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current

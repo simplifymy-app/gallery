@@ -61,6 +61,7 @@ import app.simplifymy.gallery.ui.component.LinkRow
 import app.simplifymy.gallery.ui.component.ScreenHeader
 import app.simplifymy.gallery.ui.component.Section
 import app.simplifymy.gallery.ui.component.SheetRow
+import app.simplifymy.gallery.ui.component.ToggleRow
 import app.simplifymy.gallery.ui.component.iconSize
 import app.simplifymy.gallery.ui.component.settingLabel
 import app.simplifymy.gallery.ui.formatCount
@@ -127,6 +128,7 @@ private val SEARCH_INDEX: List<Pair<Int, SettingsPage?>> = listOf(
     R.string.setting_hold_speed to SettingsPage.Viewer,
     R.string.setting_language to null,
     R.string.setting_date_format to null,
+    R.string.setting_clean_shares to null,
     R.string.setting_skip_prompts to null,
     R.string.setting_export to null,
     R.string.setting_import to null,
@@ -227,6 +229,12 @@ fun SettingsScreen(
                     selected = settings.dateFormat,
                     onSelect = viewModel::setDateFormat,
                 ) { if (it == DateFormat.Device) stringResource(R.string.date_format_device) else it.format(SAMPLE_DATE, Locale.ROOT) }
+                ToggleRow(
+                    stringResource(R.string.setting_clean_shares),
+                    stringResource(R.string.setting_clean_shares_hint),
+                    settings.cleanShares,
+                    viewModel::setCleanShares,
+                )
                 SkipMediaPromptsRow()
             }
             Section(stringResource(R.string.section_backup)) {

@@ -90,6 +90,7 @@ data class GallerySettings(
     val language: Language = Language.System,
     val dateFormat: DateFormat = DateFormat.Device,
     val startFolder: Long? = null,
+    val cleanShares: Boolean = true,
 ) {
     val shownFolderColumns: Int
         get() = when (folderLayout) {
@@ -161,6 +162,7 @@ private object Keys {
     val language = stringPreferencesKey("language")
     val dateFormat = stringPreferencesKey("date_format")
     val startFolder = longPreferencesKey("start_folder")
+    val cleanShares = booleanPreferencesKey("clean_shares")
 }
 
 inline fun <reified T : Enum<T>> Preferences.enum(key: Preferences.Key<String>, fallback: T): T =
@@ -231,6 +233,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             language = p.enum(Keys.language, defaults.language),
             dateFormat = p.enum(Keys.dateFormat, defaults.dateFormat),
             startFolder = p[Keys.startFolder],
+            cleanShares = p[Keys.cleanShares] ?: defaults.cleanShares,
         )
     }
 
@@ -280,6 +283,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setSelectionBar(value: BarLayout) = put(Keys.selectionBar, value.encode())
     suspend fun setViewerBar(value: BarLayout) = put(Keys.viewerBar, value.encode())
     suspend fun setDateFormat(value: DateFormat) = put(Keys.dateFormat, value.name)
+    suspend fun setCleanShares(value: Boolean) = put(Keys.cleanShares, value)
     suspend fun setStartFolder(bucketId: Long?) {
         context.dataStore.edit { if (bucketId == null) it.remove(Keys.startFolder) else it[Keys.startFolder] = bucketId }
     }

@@ -53,6 +53,7 @@ data class FolderViewEntity(
 data class VaultFolderEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
+    @ColumnInfo(defaultValue = "0") val encrypted: Boolean = false,
 )
 
 @Entity(
@@ -71,13 +72,16 @@ data class VaultMediumEntity(
     val size: Long,
     @ColumnInfo(name = "date_taken") val dateTaken: Long,
     @ColumnInfo(name = "duration_ms") val durationMs: Long,
+    @ColumnInfo(defaultValue = "0") val encrypted: Boolean = false,
 )
 
 data class VaultFolderRow(
     val id: Long,
     val name: String,
+    val encrypted: Boolean,
     @ColumnInfo(name = "item_count") val itemCount: Int,
     @ColumnInfo(name = "cover_file") val coverFile: String?,
+    @ColumnInfo(name = "cover_mime") val coverMime: String?,
 )
 
 @Entity(tableName = "favorites")

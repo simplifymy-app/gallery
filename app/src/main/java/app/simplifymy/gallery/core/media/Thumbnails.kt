@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.graphics.Rect
+import android.media.MediaMetadataRetriever
 import android.media.ThumbnailUtils
 import android.net.Uri
 import android.os.CancellationSignal
@@ -13,6 +14,7 @@ import android.webkit.MimeTypeMap
 import app.simplifymy.gallery.core.codec.FfmpegFrames
 import coil3.ImageLoader
 import coil3.asImage
+import coil3.decode.ContentMetadata
 import coil3.decode.DataSource
 import coil3.decode.ImageSource
 import coil3.fetch.FetchResult
@@ -23,6 +25,7 @@ import coil3.key.Keyer
 import coil3.request.Options
 import coil3.size.Scale
 import coil3.size.pxOrElse
+import coil3.toCoilUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
@@ -65,12 +68,25 @@ class ThumbnailFetcher(
             ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(data.uri.lastPathSegment?.substringAfterLast('.')?.lowercase())
     }
 
+    private val isPrivate get() = data.uri.authority == "${context.packageName}.private"
+
     private fun thumbnail(size: Size, signal: CancellationSignal): Bitmap {
+        if (isPrivate && mime?.startsWith("video/") == true) return privateFrame(size)
         if (data.uri.scheme != ContentResolver.SCHEME_FILE) return context.contentResolver.loadThumbnail(data.uri, size, signal)
         val file = File(checkNotNull(data.uri.path))
         return if (mime?.startsWith("video/") == true) ThumbnailUtils.createVideoThumbnail(file, size, signal)
         else ThumbnailUtils.createImageThumbnail(file, size, signal)
     }
+
+    private fun privateFrame(size: Size): Bitmap = try {
+        MediaMetadataRetriever().use { video ->
+            video.setDataSource(context, data.uri)
+            val duration = video.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            video.getScaledFrameAtTime(duration * 1000 / 3, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, size.width, size.height)
+        }
+    } catch (error: RuntimeException) {
+        throw IOException(error)
+    } ?: throw IOException("No frame in ${data.uri}.")
 
     private fun videoFrame(size: Size): Bitmap? =
         if (mime?.startsWith("video/") == true) FfmpegFrames.frame(context, data.uri, size) else null
@@ -102,7 +118,11 @@ class ThumbnailFetcher(
             "Unable to open ${data.uri}."
         }
         return SourceFetchResult(
-            source = ImageSource(descriptor.createInputStream().source().buffer(), options.fileSystem),
+            source = ImageSource(
+                source = descriptor.createInputStream().source().buffer(),
+                fileSystem = options.fileSystem,
+                metadata = ContentMetadata(data.uri.toCoilUri(), descriptor),
+            ),
             mimeType = mime,
             dataSource = DataSource.DISK,
         )

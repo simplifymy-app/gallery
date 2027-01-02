@@ -69,6 +69,12 @@ object GalleryIcons {
     val Ellipse = icon("M3 10a7 5.5 0 1 0 14 0a7 5.5 0 1 0 -14 0")
     val Shapes = icon("M3 3.5h9.5v7M3 3.5v9.5h4.5M8 13a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0")
     val Eraser = icon("M11.5 3.5l5 5-7.5 7.5H6l-2.5-2.5zM7.5 7.5l5 5M9 16h7.5")
+    val Blur = icon("M10 2.8c3 3.3 5 5.8 5 8.9a5 5 0 0 1-10 0c0-3.1 2-5.6 5-8.9zM7.6 12a2.5 2.5 0 0 0 2.2 2.4")
+    val Pixelate = icon(
+        "M3 3h4.67v4.67H3zM12.33 3H17v4.67h-4.67zM7.67 7.67h4.66v4.66H7.67zM3 12.33h4.67V17H3zM12.33 12.33H17V17h-4.67z",
+        filled = true,
+    )
+    val Frame = icon("M3 4h14v12H3zM6.2 4v12M13.8 4v12M3 8h3.2M3 12h3.2M13.8 8H17M13.8 12H17")
     val Undo = icon("M7 4.5L3.5 8L7 11.5M3.5 8h8.25a4.25 4.25 0 0 1 0 8.5H9")
     val Redo = icon("M13 4.5L16.5 8L13 11.5M16.5 8H8.25a4.25 4.25 0 0 0 0 8.5H11")
     val Reset = icon("M4 10a6 6 0 1 0 1.9-4.4M3.4 3.6v3.4h3.4")

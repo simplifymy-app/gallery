@@ -33,6 +33,7 @@ import app.simplifymy.gallery.core.model.ignoredRoots
 import app.simplifymy.gallery.core.model.mediaUri
 import app.simplifymy.gallery.core.model.mergedOrder
 import app.simplifymy.gallery.core.model.renamedFolderPath
+import app.simplifymy.gallery.core.settings.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -55,6 +56,7 @@ class MediaRepository @Inject constructor(
     private val paths: MediaPaths,
     private val writer: MediaWriter,
     private val access: FolderAccess,
+    private val settings: SettingsRepository,
 ) {
 
     val changes: Flow<Unit> = scanner.changes
@@ -107,7 +109,7 @@ class MediaRepository @Inject constructor(
     fun mediaIn(bucketId: Long, filter: MediaFilter): Flow<List<Medium>> =
         (if (bucketId == RECENT_BUCKET_ID) media.recent(filter.types) else media.mediaIn(bucketId, filter.types)).withFavorites()
 
-    fun search(query: String): Flow<List<Medium>> = media.search(query).withFavorites()
+    fun search(query: String, filter: MediaFilter): Flow<List<Medium>> = media.search(query, filter.types).withFavorites()
 
     private fun Flow<List<MediumEntity>>.withFavorites(): Flow<List<Medium>> =
         combine(this, favorites.paths()) { items, favPaths ->
@@ -133,8 +135,8 @@ class MediaRepository @Inject constructor(
         }
     }
 
-    suspend fun mediaForFolders(bucketIds: List<Long>): List<Medium> =
-        media.mediaForFolders(bucketIds).map { it.toMedium(false) }
+    suspend fun mediaForFolders(bucketIds: List<Long>, filter: MediaFilter = MediaFilter.All): List<Medium> =
+        media.mediaForFolders(bucketIds, filter.types).map { it.toMedium(false) }
 
     suspend fun favorites(): List<Medium> = media.favorites().map { it.toMedium(true) }
 
@@ -212,6 +214,7 @@ class MediaRepository @Inject constructor(
         ignored.remove(from)
         views.delete(from)
         order.remove(from)
+        if (settings.settings.first().startFolder == from) settings.setStartFolder(to)
     }
 
     suspend fun rename(medium: Medium, name: String): Boolean =

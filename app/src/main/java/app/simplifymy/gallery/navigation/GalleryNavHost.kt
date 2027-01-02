@@ -61,7 +61,7 @@ object LibrarySettings
 object ViewerSettings
 
 @Serializable
-object Search
+data class Search(val only: MediaFilter? = null)
 
 @Serializable
 object IgnoredFolders
@@ -107,7 +107,7 @@ fun GalleryNavHost(
     val navController = rememberNavController()
     if (openStartFolder) OpenStartFolder(navController, pick?.filter)
     val openSettings = { navController.navigate(Settings) }
-    val openSearch = { navController.navigate(Search) }
+    val openSearch = { navController.navigate(Search(pick?.filter)) }
     val back: () -> Unit = { if (!navController.popBackStack()) onExit() }
     val leaveVault: () -> Unit = { navController.popBackStack<Folders>(inclusive = false) }
     val openEditor: (Medium) -> Unit = { navController.navigate(if (it.type == MediaType.Video) VideoEditor(it.id) else Editor(it.id)) }

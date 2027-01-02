@@ -26,7 +26,9 @@ import app.simplifymy.gallery.ui.theme.Spacing
 
 import androidx.compose.foundation.clickable
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
 
 import androidx.compose.foundation.layout.Box
 
@@ -86,6 +88,7 @@ import kotlin.math.sin
 
 
 private val PEN_TOOLS = listOf(MarkupTool.Pen, MarkupTool.Pencil, MarkupTool.Marker, MarkupTool.Highlighter)
+private val HIDING_TOOLS = listOf(MarkupTool.Blur, MarkupTool.Pixelate)
 private val SHAPES = listOf(MarkupTool.Arrow, MarkupTool.Line, MarkupTool.Rectangle, MarkupTool.Ellipse)
 
 @Composable
@@ -94,11 +97,15 @@ fun MarkupPanel(state: EditorUiState, viewModel: EditorViewModel) {
     val erasing = state.markup == MarkupTool.Eraser
     val shaping = state.markup.shape
     PanelColumn {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             val item: @Composable (ImageVector, Int, Boolean, () -> Unit) -> Unit = { icon, label, on, pick ->
-                ToolItem(icon, stringResource(label), selected = on, onClick = pick, modifier = Modifier.weight(1f))
+                ToolItem(icon, stringResource(label), selected = on, onClick = pick)
             }
             PEN_TOOLS.forEach { tool -> item(tool.icon, tool.labelRes, state.markup == tool) { viewModel.pickMarkup(tool) } }
+            HIDING_TOOLS.forEach { tool -> item(tool.icon, tool.labelRes, state.markup == tool) { viewModel.pickMarkup(tool) } }
             item(GalleryIcons.Shapes, R.string.markup_shapes, shaping) { viewModel.pickMarkup(state.shape) }
             item(MarkupTool.Eraser.icon, MarkupTool.Eraser.labelRes, erasing) { viewModel.pickMarkup(MarkupTool.Eraser) }
         }
@@ -133,7 +140,7 @@ fun MarkupPanel(state: EditorUiState, viewModel: EditorViewModel) {
                             .size(dot)
                             .clip(CircleShape)
                             .then(
-                                if (erasing) Modifier.border(1.5.dp, colors.text, CircleShape)
+                                if (erasing || state.markup.hides) Modifier.border(1.5.dp, colors.text, CircleShape)
                                 else Modifier.alpha(state.markup.opacity).background(Color(state.ink))
                             )
                     )
@@ -167,7 +174,7 @@ fun MarkupPanel(state: EditorUiState, viewModel: EditorViewModel) {
                 },
             )
         }
-        InkRow(selected = state.ink, onPick = viewModel::pickInk, enabled = !erasing)
+        InkRow(selected = state.ink, onPick = viewModel::pickInk, enabled = !erasing && !state.markup.hides)
     }
 }
 
@@ -182,6 +189,8 @@ val MarkupTool.icon: ImageVector
         MarkupTool.Rectangle -> GalleryIcons.Rectangle
         MarkupTool.Ellipse -> GalleryIcons.Ellipse
         MarkupTool.Eraser -> GalleryIcons.Eraser
+        MarkupTool.Blur -> GalleryIcons.Blur
+        MarkupTool.Pixelate -> GalleryIcons.Pixelate
     }
 
 fun drawStrokes(canvas: Canvas, strokes: List<Stroke>, window: Rect, width: Float, height: Float) {
@@ -191,10 +200,7 @@ fun drawStrokes(canvas: Canvas, strokes: List<Stroke>, window: Rect, width: Floa
         strokeJoin = Paint.Join.ROUND
     }
     strokes.forEach { stroke ->
-        if (stroke.points.size < 2) return@forEach
-        val points = stroke.points.map {
-            Offset((it.x - window.left) / window.width * width, (it.y - window.top) / window.height * height)
-        }
+        if (stroke.tool.hides) return@forEach
         val tool = stroke.tool
         paint.color = stroke.color
         paint.alpha = (android.graphics.Color.alpha(stroke.color) * tool.opacity).roundToInt()
@@ -203,8 +209,16 @@ fun drawStrokes(canvas: Canvas, strokes: List<Stroke>, window: Rect, width: Floa
         paint.pathEffect = if (tool == MarkupTool.Pencil) {
             DiscretePathEffect((paint.strokeWidth * 1.5f).coerceAtLeast(2f), paint.strokeWidth * 0.3f)
         } else null
-        canvas.drawPath(tool.path(points, paint.strokeWidth), paint)
+        stroke.pathIn(window, width, height, paint.strokeWidth)?.let { canvas.drawPath(it, paint) }
     }
+}
+
+internal fun Stroke.pathIn(window: Rect, width: Float, height: Float, strokeWidth: Float): Path? {
+    if (points.size < 2) return null
+    val shown = points.map {
+        Offset((it.x - window.left) / window.width * width, (it.y - window.top) / window.height * height)
+    }
+    return tool.path(shown, strokeWidth)
 }
 
 private fun MarkupTool.path(points: List<Offset>, strokeWidth: Float): Path {
@@ -228,7 +242,8 @@ private fun MarkupTool.path(points: List<Offset>, strokeWidth: Float): Path {
             }
             MarkupTool.Rectangle -> addRect(boundsOf(start, end), Path.Direction.CW)
             MarkupTool.Ellipse -> addOval(boundsOf(start, end), Path.Direction.CW)
-            MarkupTool.Pen, MarkupTool.Pencil, MarkupTool.Marker, MarkupTool.Highlighter, MarkupTool.Eraser -> {
+            MarkupTool.Pen, MarkupTool.Pencil, MarkupTool.Marker, MarkupTool.Highlighter, MarkupTool.Eraser,
+            MarkupTool.Blur, MarkupTool.Pixelate -> {
                 moveTo(start.x, start.y)
                 points.zipWithNext().drop(1).forEach { (from, to) ->
                     quadTo(from.x, from.y, (from.x + to.x) / 2f, (from.y + to.y) / 2f)

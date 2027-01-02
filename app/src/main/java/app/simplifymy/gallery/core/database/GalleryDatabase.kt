@@ -21,7 +21,7 @@ import app.simplifymy.gallery.core.model.fullyIgnoredNodes
         VaultFolderEntity::class,
         VaultMediumEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class GalleryDatabase : RoomDatabase() {
@@ -33,6 +33,14 @@ abstract class GalleryDatabase : RoomDatabase() {
     abstract fun folderOrderDao(): FolderOrderDao
     abstract fun vaultDao(): VaultDao
     abstract fun backupDao(): BackupDao
+
+    fun wipeDeleted() {
+        val db = openHelper.writableDatabase
+        runCatching {
+            db.execSQL("VACUUM")
+            db.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+        }
+    }
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -105,7 +113,14 @@ abstract class GalleryDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE vault_folders ADD COLUMN encrypted INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE vault_media ADD COLUMN encrypted INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         val MIGRATIONS: Array<Migration> =
-            arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+            arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
     }
 }

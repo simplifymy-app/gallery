@@ -2,11 +2,14 @@ package app.simplifymy.gallery
 
 import android.Manifest
 import android.content.Context
+import android.graphics.Bitmap
 import android.provider.MediaStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
+import app.simplifymy.gallery.core.data.CopyPlace
 import app.simplifymy.gallery.core.data.MediaRepository
+import app.simplifymy.gallery.core.data.MediaWriter
 import app.simplifymy.gallery.core.model.Folder
 import app.simplifymy.gallery.core.model.MediaFilter
 import app.simplifymy.gallery.core.model.MediaType
@@ -41,6 +44,7 @@ class VolumeE2eTest {
     private val card by lazy { MediaStore.getExternalVolumeNames(context).firstOrNull { it != PRIMARY_VOLUME } }
 
     @Inject lateinit var repository: MediaRepository
+    @Inject lateinit var writer: MediaWriter
 
     @get:Rule
     val rules: RuleChain = RuleChain
@@ -81,6 +85,17 @@ class VolumeE2eTest {
         val (phone, onCard) = folders()
         assertEquals(1, repository.copy(repository.mediaForFolders(listOf(phone.bucketId)), onCard.place))
         assertEquals(setOf(PRIMARY_VOLUME, card), volumesOf(PHOTO))
+    }
+
+    @Test
+    fun anEditedCopyStaysOnTheCard() = runBlocking {
+        val (_, onCard) = folders()
+        val source = repository.mediaForFolders(listOf(onCard.bucketId)).single()
+        val bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+        assertEquals(CopyPlace.BesideOriginal, writer.saveCopy(source, bitmap))
+        repository.sync()
+        val copy = repository.mediaForFolders(listOf(onCard.bucketId)).single { "_edited_" in it.name }
+        assertEquals(setOf(card), volumesOf(copy.name))
     }
 
     @Test

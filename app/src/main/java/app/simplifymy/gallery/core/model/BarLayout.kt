@@ -15,12 +15,14 @@ enum class BarAction(@StringRes val labelRes: Int) {
     CopyPath(R.string.action_copy_path),
     Metadata(R.string.action_metadata),
     Private(R.string.action_private),
+    Frame(R.string.action_save_frame),
     Delete(R.string.action_delete),
 }
 
 fun BarAction.fits(type: MediaType) = when (this) {
     BarAction.Edit -> type != MediaType.Gif
     BarAction.Wallpaper -> type == MediaType.Image
+    BarAction.Frame -> type == MediaType.Video
     else -> true
 }
 
@@ -57,7 +59,7 @@ data class BarLayout(
         )
         val Viewer = BarLayout(
             bar = listOf(BarAction.Share, BarAction.Edit, BarAction.SetAs, BarAction.Delete),
-            menu = listOf(BarAction.Wallpaper, BarAction.Copy, BarAction.Move, BarAction.Rename, BarAction.Metadata, BarAction.Private),
+            menu = listOf(BarAction.Frame, BarAction.Wallpaper, BarAction.Copy, BarAction.Move, BarAction.Rename, BarAction.Metadata, BarAction.Private),
         )
 
         fun decode(raw: String?, fallback: BarLayout): BarLayout {

@@ -100,6 +100,7 @@ class SettingsViewModel @Inject constructor(
     fun setSharpPixels(value: Boolean) = update { repository.setSharpPixels(value) }
     fun setSelectionBar(value: BarLayout) = update { repository.setSelectionBar(value) }
     fun setViewerBar(value: BarLayout) = update { repository.setViewerBar(value) }
+    fun setCleanShares(value: Boolean) = update { repository.setCleanShares(value) }
     fun setDateFormat(value: DateFormat) = update { repository.setDateFormat(value) }
     fun setLanguage(value: Language, onApplied: () -> Unit) = viewModelScope.launch {
         repository.setLanguage(value)

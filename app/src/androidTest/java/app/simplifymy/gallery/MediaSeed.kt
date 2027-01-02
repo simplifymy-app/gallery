@@ -85,6 +85,9 @@ object MediaSeed {
             null,
         )?.use { if (it.moveToFirst()) ContentUris.withAppendedId(COLLECTION, it.getLong(0)) else null }
 
+    fun bytesOf(context: Context, name: String): ByteArray =
+        context.contentResolver.openInputStream(checkNotNull(uriOf(context, name)))!!.use { it.readBytes() }
+
     fun moveTo(context: Context, name: String, folder: String) {
         val uri = uriOf(context, name) ?: return
         context.contentResolver.update(

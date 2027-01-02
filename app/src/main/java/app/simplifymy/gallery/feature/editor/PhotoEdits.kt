@@ -40,7 +40,7 @@ enum class AdjustGroup(@StringRes val labelRes: Int) {
 }
 
 @Serializable
-enum class MarkupTool(@StringRes val labelRes: Int, val scale: Float, val opacity: Float, val shape: Boolean = false) {
+enum class MarkupTool(@StringRes val labelRes: Int, val scale: Float, val opacity: Float, val shape: Boolean = false, val hides: Boolean = false) {
     Pen(R.string.markup_pen, 1f, 1f),
     Pencil(R.string.markup_pencil, 0.6f, 0.85f),
     Marker(R.string.markup_marker, 2.2f, 0.9f),
@@ -50,6 +50,8 @@ enum class MarkupTool(@StringRes val labelRes: Int, val scale: Float, val opacit
     Rectangle(R.string.markup_rectangle, 1f, 1f, shape = true),
     Ellipse(R.string.markup_ellipse, 1f, 1f, shape = true),
     Eraser(R.string.markup_eraser, 3f, 0f),
+    Blur(R.string.markup_blur, 5f, 1f, hides = true),
+    Pixelate(R.string.markup_pixelate, 5f, 1f, hides = true),
 }
 
 @Serializable

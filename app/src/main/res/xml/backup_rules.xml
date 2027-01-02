@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11: the database lists private items by name, and the lock only fits this phone. -->
+<full-backup-content>
+    <exclude domain="database" path="gallery.db" />
+    <exclude domain="database" path="gallery.db-wal" />
+    <exclude domain="database" path="gallery.db-shm" />
+    <exclude domain="database" path="gallery.db-journal" />
+    <exclude domain="sharedpref" path="vault_lock.xml" />
+</full-backup-content>

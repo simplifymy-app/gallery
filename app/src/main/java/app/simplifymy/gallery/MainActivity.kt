@@ -26,10 +26,15 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var vaultLock: VaultLock
 
+    override fun onStart() {
+        super.onStart()
+        vaultLock.onShown()
+    }
+
     override fun onStop() {
         super.onStop()
         appIcons.flush()
-        if (!isChangingConfigurations) vaultLock.lock()
+        if (!isChangingConfigurations) vaultLock.onHidden()
     }
 
     override fun attachBaseContext(base: Context) {
